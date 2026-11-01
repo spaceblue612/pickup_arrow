@@ -43,6 +43,11 @@ export async function runSmoke(
         result = await runLayout(context, fixture);
         break;
       }
+      case "validation": {
+        const { runSolutionHighlight } = await import("./solution-highlight-smoke.mjs");
+        result = await runSolutionHighlight(context);
+        break;
+      }
       case "placement": {
         await prepareSmokeFixture(context);
         const { runPlacementControls } =

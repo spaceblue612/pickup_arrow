@@ -29,7 +29,7 @@ export async function createSmokeDraft(id) {
 }
 
 // Seed the isolated library directly rather than replaying unrelated UI actions.
-export async function prepareSmokeFixture(context) {
+export async function prepareSmokeFixture(context, makeDraft = createSmokeDraft) {
   const { store, window, ready, page, until } = context;
   await store.queue;
   const library = await store.load();
@@ -37,7 +37,7 @@ export async function prepareSmokeFixture(context) {
     Math.max(0, ...library.stages.map((stage) => Number(stage.id.slice(6)))) +
     1;
   const id = `STAGE-${String(number).padStart(3, "0")}`;
-  const draft = await createSmokeDraft(id);
+  const draft = await makeDraft(id);
   library.stages.push({
     id,
     archived: false,

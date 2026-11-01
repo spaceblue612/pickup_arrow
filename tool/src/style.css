@@ -398,6 +398,15 @@ main {
 .status-notice[data-kind="error"] .notice-icon {
   color: var(--magenta);
 }
+.status-notice[data-kind="error"],
+.validation-panel.unsolvable {
+  color: #ff7d85;
+  border-color: #ff646e;
+  background: #391b2b;
+}
+.validation-panel.unsolvable p {
+  color: #ffb3b8;
+}
 .notice-dialog {
   width: min(720px, 94vw);
   max-height: min(640px, 80dvh);
@@ -738,6 +747,28 @@ svg.editable-board .selected-arrow {
   padding: 5px 8px;
   max-height: 80px;
   overflow-y: auto;
+}
+.board-validation-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.conflict-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  max-height: 86px;
+  overflow-y: auto;
+  flex: none;
+  font-size: calc(11px + var(--text-size-offset));
+}
+.conflict-group {
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: #11152e;
 }
 .validation-panel h3 {
   font-size: calc(11px + var(--text-size-offset));

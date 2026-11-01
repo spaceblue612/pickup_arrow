@@ -21,6 +21,7 @@
     "smoke": "npm run build && electron . --smoke-test",
     "smoke:preferences": "npm run build && electron . --smoke-test=preferences",
     "smoke:workflow": "npm run build && electron . --smoke-test=workflow",
+    "smoke:validation": "npm run build && electron . --smoke-test=validation",
     "smoke:layout": "npm run build && electron . --smoke-test=layout",
     "smoke:placement": "npm run build && electron . --smoke-test=placement",
     "smoke:editing": "npm run build && electron . --smoke-test=editing",

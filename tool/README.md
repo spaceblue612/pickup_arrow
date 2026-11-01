@@ -119,6 +119,7 @@ sudo apparmor_parser --replace --skip-cache /etc/apparmor.d/arrow-studio
 | `npm run smoke:layout` | 창 크기별 화면 배치·인스펙터·영역 분석 창 |
 | `npm run smoke:preferences` | 글자 크기·환경설정 저장·재시작 후 유지 |
 | `npm run smoke:workflow` | 코어 검증·기본 그리기·후보/버전 저장·제거 재생 흐름 |
+| `npm run smoke:validation` | 꼬임별 색상·G번호·공통 영향 표시·빨간 안내·강조 해제·이동 후 자동 해제 |
 | `npm run smoke:editing` | 수동 편집·드래그·회전·복제·끝점·코너 조작·입력 취소 |
 | `npm run smoke:all` | 위 화면 모듈 전체, 명시적으로 선택할 때만 실행 |
 

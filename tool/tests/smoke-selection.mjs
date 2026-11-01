@@ -2,6 +2,7 @@ export const SMOKE_SUITES = Object.freeze([
   "startup",
   "preferences",
   "workflow",
+  "validation",
   "layout",
   "placement",
   "editing",

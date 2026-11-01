@@ -1,0 +1,129 @@
+<div id="placement-controls-preview" class="viz-dotted-background">
+  <style>
+    #placement-controls-preview { padding: 16px 0; }
+    #placement-controls-preview .pa-window { --pa-bg: light-dark(#fafafa, #24262b); --pa-surface: light-dark(#ffffff, #2d3036); --pa-ink: light-dark(#252830, #eef0f4); --pa-muted: light-dark(#626873, #b6bcc7); --pa-line: light-dark(#dfe2e7, #444953); --pa-track: light-dark(#e8ebef, #444953); --pa-active: light-dark(#555c79, #b4bce0); color: var(--pa-ink); background: var(--pa-bg); border: 1px solid var(--pa-line); border-radius: 10px; font: 400 14px/1.5 system-ui, sans-serif; overflow: hidden; }
+    #placement-controls-preview * { box-sizing: border-box; }
+    #placement-controls-preview .pa-top { padding: 14px 16px; border-bottom: 1px solid var(--pa-line); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    #placement-controls-preview .pa-title { font-weight: 500; }
+    #placement-controls-preview .pa-note { color: var(--pa-muted); font-size: 12px; }
+    #placement-controls-preview .pa-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 350px); }
+    #placement-controls-preview .pa-workspace { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    #placement-controls-preview .pa-board { min-height: 420px; flex: 1; display: grid; place-items: center; background-color: var(--pa-surface); background-image: linear-gradient(to right, var(--pa-line) 1px, transparent 1px), linear-gradient(to bottom, var(--pa-line) 1px, transparent 1px); background-size: 24px 24px; border: 1px solid var(--pa-line); }
+    #placement-controls-preview .pa-board span { background: var(--pa-surface); padding: 12px 18px; color: var(--pa-muted); }
+    #placement-controls-preview .pa-panel { background: var(--pa-surface); border-left: 1px solid var(--pa-line); padding: 16px; min-width: 0; }
+    #placement-controls-preview .pa-heading { font-size: 15px; font-weight: 500; margin: 0 0 4px; }
+    #placement-controls-preview .pa-group { border: 0; padding: 0; margin: 20px 0 0; min-width: 0; }
+    #placement-controls-preview legend { font-weight: 500; padding: 0; margin-bottom: 10px; }
+    #placement-controls-preview .pa-field { margin-bottom: 12px; }
+    #placement-controls-preview .pa-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    #placement-controls-preview .pa-value { display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+    #placement-controls-preview input[type=number] { width: 58px; padding: 4px 5px; font: inherit; text-align: right; color: var(--pa-ink); background: var(--pa-bg); border: 1px solid var(--pa-line); border-radius: 4px; }
+    #placement-controls-preview input[type=range] { width: 100%; display: block; accent-color: var(--pa-active); margin: 0; }
+    #placement-controls-preview .pa-lengths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+    #placement-controls-preview .pa-lengths label { display: flex; flex-direction: column; gap: 4px; }
+    #placement-controls-preview .pa-lengths .pa-value { justify-content: flex-start; }
+    #placement-controls-preview .pa-lengths input { width: 55px; }
+    #placement-controls-preview .pa-total { margin: 6px 0 0; color: var(--pa-muted); font-size: 12px; }
+    #placement-controls-preview .pa-total[data-valid=false] { color: light-dark(#a72e27, #ffb2aa); }
+    #placement-controls-preview .pa-bottom { border-top: 1px solid var(--pa-line); margin-top: 16px; padding-top: 12px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    @media(max-width: 600px) { #placement-controls-preview .pa-layout { grid-template-columns: minmax(0, 1fr); } #placement-controls-preview .pa-board { min-height: 150px; } #placement-controls-preview .pa-panel { border-left: 0; border-top: 1px solid var(--pa-line); } }
+    @media(pointer: coarse) { #placement-controls-preview input[type=number] { min-height: 44px; font-size: 16px; } #placement-controls-preview input[type=range] { min-height: 44px; } }
+  </style>
+  <section class="pa-window" aria-label="보드 옆 배치 조절 패널 배치안">
+    <div class="pa-top"><span class="pa-title">스테이지 편집</span><span class="pa-note">UI 배치안 · 입력값은 예시</span></div>
+    <div class="pa-layout">
+      <div class="pa-workspace">
+        <span class="pa-title">보드</span>
+        <div class="pa-board" role="img" aria-label="기존 보드가 놓이는 공간"><span>편집 중인 보드</span></div>
+      </div>
+      <aside class="pa-panel" aria-label="배치 조절">
+        <h3 class="pa-heading">배치 조절</h3>
+        <div class="pa-note">수치 입력 + 슬라이더</div>
+        <fieldset class="pa-group">
+          <legend>공간 채우기</legend>
+          <div class="pa-field" data-control="fill">
+            <div class="pa-label"><label for="pa-fill">채움률</label><span class="pa-value"><input id="pa-fill" type="number" min="0" max="100" value="70">%</span></div>
+            <input class="cursor-interaction" type="range" aria-label="채움률 슬라이더" min="0" max="100" value="70">
+          </div>
+          <div class="pa-field" data-control="uniformity">
+            <div class="pa-label"><label for="pa-uniformity">분포 균일도</label><span class="pa-value"><input id="pa-uniformity" type="number" min="0" max="100" value="90">%</span></div>
+            <input class="cursor-interaction" type="range" aria-label="분포 균일도 슬라이더" min="0" max="100" value="90">
+          </div>
+        </fieldset>
+        <fieldset class="pa-group">
+          <legend>화살 모양</legend>
+          <div class="pa-field">
+            <div>길이 구성비</div>
+            <div class="pa-lengths">
+              <label for="pa-short">짧음<span class="pa-value"><input id="pa-short" data-length="short" type="number" min="0" max="100" value="40">%</span></label>
+              <label for="pa-medium">중간<span class="pa-value"><input id="pa-medium" data-length="medium" type="number" min="0" max="100" value="40">%</span></label>
+              <label for="pa-long">김<span class="pa-value"><input id="pa-long" data-length="long" type="number" min="0" max="100" value="20">%</span></label>
+            </div>
+            <div class="pa-total" aria-live="polite" data-valid="true">합계 100 / 100%</div>
+          </div>
+          <div class="pa-field" data-control="bends">
+            <div class="pa-label"><label for="pa-bends">굴곡 정도</label><span class="pa-value"><input id="pa-bends" type="number" min="0" max="100" value="45">/ 100</span></div>
+            <input class="cursor-interaction" type="range" aria-label="굴곡 정도 슬라이더" min="0" max="100" value="45">
+          </div>
+        </fieldset>
+        <fieldset class="pa-group">
+          <legend>맞물림과 연쇄</legend>
+          <div class="pa-field" data-control="wrapping">
+            <div class="pa-label"><label for="pa-wrapping">감싸기 비율</label><span class="pa-value"><input id="pa-wrapping" type="number" min="0" max="100" value="30">%</span></div>
+            <input class="cursor-interaction" type="range" aria-label="감싸기 비율 슬라이더" min="0" max="100" value="30">
+          </div>
+          <div class="pa-field" data-control="participation">
+            <div class="pa-label"><label for="pa-participation">연쇄 참여율</label><span class="pa-value"><input id="pa-participation" type="number" min="0" max="100" value="60">%</span></div>
+            <input class="cursor-interaction" type="range" aria-label="연쇄 참여율 슬라이더" min="0" max="100" value="60">
+          </div>
+          <div class="pa-field" data-control="depth">
+            <div class="pa-label"><label for="pa-depth">연쇄 깊이</label><span class="pa-value"><input id="pa-depth" type="number" min="1" step="1" value="4">단계</span></div>
+          </div>
+        </fieldset>
+        <div class="pa-bottom"><span class="pa-note">생성 기능 연결 전</span><span class="pa-note">굴곡 척도는 임시</span></div>
+      </aside>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const root = document.getElementById('placement-controls-preview');
+      const controls = [...root.querySelectorAll('[data-control]')];
+      const lengths = [...root.querySelectorAll('[data-length]')];
+      const total = root.querySelector('.pa-total');
+      function updateTotal() {
+        const sum = lengths.reduce((value, input) => value + Number(input.value), 0);
+        total.textContent = `합계 ${sum} / 100%${sum === 100 ? '' : ' · 합계를 맞춰 주세요'}`;
+        total.dataset.valid = String(sum === 100);
+      }
+      function snapshot() {
+        const state = {};
+        controls.forEach(field => { state[field.dataset.control] = Number(field.querySelector('input[type=number]').value); });
+        state.lengths = Object.fromEntries(lengths.map(input => [input.dataset.length, Number(input.value)]));
+        if (window.openai?.setWidgetState) window.openai.setWidgetState({ modelContent: { placementUiExample: state } }).catch(() => {});
+      }
+      function applyState(state) {
+        if (!state || typeof state !== 'object') return;
+        controls.forEach(field => {
+          const number = field.querySelector('input[type=number]');
+          const range = field.querySelector('input[type=range]');
+          const value = state[field.dataset.control];
+          if (!Number.isFinite(value)) return;
+          const min = Number(number.min), max = number.max ? Number(number.max) : Infinity;
+          number.value = String(Math.max(min, Math.min(max, Math.round(value))));
+          if (range) range.value = number.value;
+        });
+        lengths.forEach(input => { const value = state.lengths?.[input.dataset.length]; if (Number.isFinite(value)) input.value = String(Math.max(0, Math.min(100, Math.round(value)))); });
+        updateTotal();
+      }
+      controls.forEach(field => {
+        const number = field.querySelector('input[type=number]');
+        const range = field.querySelector('input[type=range]');
+        number.addEventListener('input', () => { if (number.validity.valid && number.value !== '') { if (range) range.value = number.value; snapshot(); } });
+        if (range) range.addEventListener('input', () => { number.value = range.value; snapshot(); });
+      });
+      lengths.forEach(input => input.addEventListener('input', () => { updateTotal(); if (lengths.every(item => item.validity.valid && item.value !== '')) snapshot(); }));
+      applyState(window.openai?.widgetState?.modelContent?.placementUiExample);
+      window.addEventListener('openai:set_globals', event => applyState(event.detail?.globals?.widgetState?.modelContent?.placementUiExample));
+    })();
+  </script>
+</div>

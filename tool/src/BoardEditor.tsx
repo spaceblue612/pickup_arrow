@@ -77,6 +77,7 @@ type Props = {
   selected: string;
   mode: BoardMode;
   analysis: Analysis | null;
+  conflictMarks?: Record<string, import("./solution-feedback.mjs").ConflictMark>;
   free: string[];
   links: boolean;
   showArrowIds?: boolean;
@@ -831,6 +832,8 @@ export function BoardEditor(p: Props) {
             : `${operation.part === "head" ? "머리" : "꼬리"} 연장·축소`
     : "";
   function drawArrow(arrow: Arrow, ghost = false) {
+    const mark = !ghost ? p.conflictMarks?.[arrow.id] : undefined;
+    const conflict = Boolean(mark);
     const phase = p.placementGroups?.[arrow.id] ?? "existing";
     const phaseColor = p.phaseColors && p.placementGroups ? { existing: "#ffffff", primary: "#ffc466", filler: "#54d7ef", manual: "#dba2ff" }[phase] : "#ffffff";
     const dimmed = p.placementGroups && p.phaseView && p.phaseView !== "all" && p.phaseView !== phase;
@@ -841,6 +844,9 @@ export function BoardEditor(p: Props) {
       <g
         key={arrow.id}
         data-arrow-id={ghost ? undefined : arrow.id}
+        data-conflict={conflict ? "true" : undefined}
+        data-conflict-groups={mark?.groups.join(",")}
+        data-conflict-role={mark ? mark.cause ? "cause" : "affected" : undefined}
         data-placement-phase={ghost ? undefined : phase}
         style={!ghost && dimmed ? { display: "none" } : undefined}
         className={!ghost && p.selected === arrow.id ? "selected-arrow" : ""}
@@ -850,20 +856,28 @@ export function BoardEditor(p: Props) {
           points={centers(arrow.cells)}
           fill="none"
           stroke={
-            ghost ? "#ec48bd" : p.selected === arrow.id ? "#5865f2" : phaseColor
+            ghost ? "#ec48bd" : mark ? mark.color : p.selected === arrow.id ? "#5865f2" : phaseColor
           }
           strokeWidth="6"
+          strokeDasharray={mark && !mark.cause ? "9 5" : undefined}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
           d={`M${x + dx * 13},${y + dy * 13} L${x - dx * 6 - dy * 9},${y - dy * 6 + dx * 9} L${x - dx * 6 + dy * 9},${y - dy * 6 - dx * 9} Z`}
-          fill={!ghost && p.free.includes(arrow.id) ? "#fff" : "#0a0d3a"}
-          stroke={phaseColor}
+          fill={mark ? mark.color : !ghost && p.free.includes(arrow.id) ? "#fff" : "#0a0d3a"}
+          stroke={mark ? mark.color : phaseColor}
           strokeWidth="2"
         />
+        {mark && (
+          <g className="conflict-label" pointerEvents="none" aria-label={`${arrow.id}: ${mark.label}`}>
+            <title>{`${arrow.id}: ${mark.label}${mark.cause ? " · 막힘 원인" : " · 꼬임의 영향으로 제거 불가"}`}</title>
+            <rect x={x + 12} y={y - 29} width={Math.max(28, mark.label.length * 8 + 10)} height={18} rx={4} fill="#11152e" stroke={mark.color} />
+            <text x={x + 17} y={y - 16} style={{ fill: mark.color, fontSize: 11 }}>{mark.label}</text>
+          </g>
+        )}
         {!ghost && p.showArrowIds && (
-          <text x={x + 12} y={y - 12}>
+          <text x={x + 12} y={y - (mark ? 38 : 12)}>
             {arrow.id.slice(0, 12)}
           </text>
         )}

@@ -1,0 +1,182 @@
+<div id="length-rule-scope">
+  <style>
+    #length-rule-scope { --ls-bg: light-dark(#f2f3fa,#0a0d3a); --ls-panel: light-dark(#ffffff,#1e2353); --ls-ink: light-dark(#282c46,#ffffff); --ls-muted: light-dark(#626b86,#b6b9d0); --ls-line: light-dark(#d9ddea,#414571); --ls-active: light-dark(#e5e8ff,#343e86); --ls-brand: light-dark(#4c56cf,#8390ff); --ls-go: light-dark(#15663b,#35ed7e); --ls-go-ink: light-dark(#ffffff,#0a2517); --ls-warn: light-dark(#9b342b,#ffb7ae); font: 400 13px/1.45 system-ui,sans-serif; color: var(--ls-ink); }
+    #length-rule-scope * { box-sizing: border-box; }
+    #length-rule-scope .ls-app { background: var(--ls-bg); border: 1px solid var(--ls-line); border-radius: 9px; overflow: hidden; }
+    #length-rule-scope button,#length-rule-scope input,#length-rule-scope select { font: inherit; color: inherit; }
+    #length-rule-scope button { background: var(--ls-panel); border: 1px solid var(--ls-line); padding: 5px 9px; border-radius: 4px; }
+    #length-rule-scope button[aria-pressed=true] { background: var(--ls-active); border-color: var(--ls-brand); }
+    #length-rule-scope button:disabled { opacity: .6; }
+    #length-rule-scope input,#length-rule-scope select { padding: 5px; border: 1px solid var(--ls-line); background: var(--ls-bg); border-radius: 4px; max-width: 100%; min-width: 0; }
+    #length-rule-scope input[type=number] { width: 100%; font-variant-numeric: tabular-nums; }
+    #length-rule-scope .ls-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--ls-line); }
+    #length-rule-scope .ls-brand { font-weight: 500; }
+    #length-rule-scope .ls-hint { color: var(--ls-muted); font-size: 12px; }
+    #length-rule-scope .ls-header { padding: 12px 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    #length-rule-scope .ls-stage { font-weight: 500; margin-right: auto; }
+    #length-rule-scope .ls-work { padding: 0 12px; display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 10px; }
+    #length-rule-scope .ls-board-card { border: 1px solid var(--ls-line); border-radius: 6px; background: var(--ls-panel); display: flex; flex-direction: column; min-width: 0; }
+    #length-rule-scope .ls-toolbar { padding: 7px 9px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--ls-line); }
+    #length-rule-scope .ls-board { margin: 16px; min-height: 310px; flex: 1; display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); grid-template-rows: repeat(8,minmax(0,1fr)); background-color: var(--ls-bg); background-image: linear-gradient(to right,var(--ls-line) 1px,transparent 1px),linear-gradient(to bottom,var(--ls-line) 1px,transparent 1px); background-size: calc(100% / 12) calc(100% / 8); }
+    #length-rule-scope .ls-region { margin: 7px; padding: 10px 5px; background: var(--ls-panel); border: 1px dashed var(--ls-muted); display: flex; flex-direction: column; gap: 6px; justify-content: center; align-items: center; }
+    #length-rule-scope .ls-region[aria-pressed=true] { border: 2px solid var(--ls-brand); }
+    #length-rule-scope .ls-a { grid-column: 1 / 7; grid-row: 1 / 5; }
+    #length-rule-scope .ls-b { grid-column: 7 / 13; grid-row: 1 / 5; }
+    #length-rule-scope .ls-c { grid-column: 1 / 13; grid-row: 5 / 9; }
+    #length-rule-scope .ls-bottom-note { padding: 7px 10px; border-top: 1px solid var(--ls-line); font-size: 12px; color: var(--ls-muted); }
+    #length-rule-scope .ls-detail { padding: 12px; background: var(--ls-panel); border: 1px solid var(--ls-line); border-radius: 6px; min-width: 0; }
+    #length-rule-scope h3 { font: 500 14px/1.45 system-ui,sans-serif; margin: 0 0 9px; }
+    #length-rule-scope .ls-target { display: grid; gap: 5px; margin: 10px 0; }
+    #length-rule-scope .ls-numbers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 12px 0; }
+    #length-rule-scope .ls-numbers label { display: grid; gap: 4px; font-size: 12px; }
+    #length-rule-scope .ls-length-section { border-block: 1px solid var(--ls-line); margin: 14px 0; padding: 12px 0; }
+    #length-rule-scope .ls-section-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    #length-rule-scope .ls-section-head h3 { margin: 0; }
+    #length-rule-scope .ls-base { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+    #length-rule-scope .ls-base input { width: 42px; }
+    #length-rule-scope .ls-base strong { font-weight: 500; }
+    #length-rule-scope .ls-rule-labels,#length-rule-scope .ls-rule { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 50px 30px; gap: 4px; align-items: center; }
+    #length-rule-scope .ls-rule-labels { color: var(--ls-muted); font-size: 12px; margin: 10px 0 5px; }
+    #length-rule-scope .ls-rule { margin: 6px 0; }
+    #length-rule-scope .ls-rule button { padding: 5px 0; }
+    #length-rule-scope .ls-empty { color: var(--ls-muted); padding: 10px 0; }
+    #length-rule-scope .ls-scope-note { color: var(--ls-brand); font-size: 12px; margin-top: 9px; }
+    #length-rule-scope .ls-error { color: var(--ls-warn); font-size: 12px; margin-top: 9px; }
+    #length-rule-scope .ls-fold { margin: 10px 0; }
+    #length-rule-scope .ls-fold summary { padding: 3px 0; }
+    #length-rule-scope .ls-dock { margin: 10px 12px 12px; border: 1px solid var(--ls-line); border-radius: 5px; background: var(--ls-panel); min-width: 0; }
+    #length-rule-scope .ls-history { border: 0; border-bottom: 1px solid var(--ls-line); padding: 7px 10px; color: var(--ls-muted); }
+    #length-rule-scope .ls-dock-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--ls-line); }
+    #length-rule-scope .ls-generate { background: var(--ls-go); color: var(--ls-go-ink); }
+    #length-rule-scope table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12px; }
+    #length-rule-scope th,#length-rule-scope td { text-align: center; padding: 9px 5px; border-bottom: 1px solid var(--ls-line); overflow-wrap: anywhere; }
+    #length-rule-scope th { font-weight: 500; color: var(--ls-muted); }
+    #length-rule-scope th:first-child { width: 94px; }
+    #length-rule-scope th:nth-child(4) { width: 225px; }
+    #length-rule-scope .ls-selected { background: var(--ls-active); }
+    #length-rule-scope .ls-name { font-size: inherit; padding: 4px 6px; border: 0; background: transparent; }
+    #length-rule-scope .ls-rule-summary { text-align: left; }
+    #length-rule-scope .ls-rule-summary span { display: block; margin: 2px 0; }
+    #length-rule-scope .ls-rule-summary small { color: var(--ls-muted); font-size: 12px; }
+    #length-rule-scope .ls-footer { font-size: 12px; color: var(--ls-muted); padding: 7px 10px; }
+    #length-rule-scope [hidden] { display: none !important; }
+    @media(max-width: 760px) { #length-rule-scope .ls-work { grid-template-columns: minmax(0,1fr); } #length-rule-scope .ls-board { min-height: 210px; } #length-rule-scope table,#length-rule-scope tbody { display: block; } #length-rule-scope thead { display: none; } #length-rule-scope tr { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 8px; border-bottom: 1px solid var(--ls-line); } #length-rule-scope td { border: 0; } #length-rule-scope td:first-child,#length-rule-scope td:nth-child(4) { grid-column: 1 / -1; } #length-rule-scope td[data-label]::before { content: attr(data-label); display: block; color: var(--ls-muted); margin-bottom: 4px; } }
+    @media(pointer: coarse) { #length-rule-scope button { min-height: 44px; } #length-rule-scope input,#length-rule-scope select { min-height: 44px; font-size: 16px; } }
+  </style>
+  <section class="ls-app" aria-label="현재 화면을 기준으로 한 길이 규칙 설정안">
+    <header class="ls-top"><span class="ls-brand">↗ arrow / studio</span><span>맵 작업</span><span class="ls-hint">길이 규칙 배치안 · 수치는 예시</span></header>
+    <div class="ls-header"><span class="ls-stage">STAGE-001</span><span class="ls-hint">기본: 기초 랜덤 · 관리할 길이만 추가</span></div>
+    <div class="ls-work">
+      <section class="ls-board-card" aria-label="보드와 영역 위치">
+        <div class="ls-toolbar"><span>화살 배치</span><span>영역 관리</span><button type="button" aria-pressed="true" class="cursor-interaction">자동 배치</button><span class="ls-hint">영역 위치 개념도</span></div>
+        <div class="ls-board">
+          <button type="button" class="ls-region ls-a cursor-interaction" data-region="a" aria-pressed="false"><span>A · 왼쪽 위</span><span class="ls-hint" data-map="a"></span></button>
+          <button type="button" class="ls-region ls-b cursor-interaction" data-region="b" aria-pressed="false"><span>B · 오른쪽 위</span><span class="ls-hint" data-map="b"></span></button>
+          <button type="button" class="ls-region ls-c cursor-interaction" data-region="c" aria-pressed="false"><span>C · 아래</span><span class="ls-hint" data-map="c"></span></button>
+        </div>
+        <div class="ls-bottom-note">규칙을 추가하지 않은 부분은 기초 랜덤으로 채움</div>
+      </section>
+      <aside class="ls-detail" aria-label="자동 배치 상세 조절">
+        <h3>자동 배치</h3>
+        <label class="ls-target" for="ls-scope">조절 대상<select id="ls-scope"><option value="whole">전체 보드</option><option value="a">A · 왼쪽 위</option><option value="b">B · 오른쪽 위</option><option value="c">C · 아래</option></select></label>
+        <div class="ls-numbers"><label>채움률 %<input id="ls-fill" type="number" min="0" max="100" value="70"></label><label>분포 균일도 %<input id="ls-uniformity" type="number" min="0" max="100" value="90"></label></div>
+        <section class="ls-length-section" aria-label="길이 규칙">
+          <div class="ls-section-head"><h3>길이 규칙</h3><button type="button" id="ls-add" class="cursor-interaction">＋ 길이 추가</button></div>
+          <div class="ls-base"><strong>기초 랜덤</strong><input id="ls-base-min" type="number" min="2" value="2" aria-label="기초 랜덤 최소 길이"><span>~</span><input id="ls-base-max" type="number" min="2" value="5" aria-label="기초 랜덤 최대 길이"><span>타일</span></div>
+          <div class="ls-hint" id="ls-base-note">공통 기본 · 지정 길이를 제외한 나머지</div>
+          <div id="ls-rule-labels" class="ls-rule-labels"><span>길이 · 타일</span><span>수량</span><span>기준</span><span></span></div>
+          <div id="ls-rules"></div>
+          <div id="ls-empty" class="ls-empty" hidden>추가한 길이 없음 · 기초 랜덤으로 채움</div>
+          <div class="ls-hint">개수는 정확히 · %는 목표 비율</div>
+          <div id="ls-scope-note" class="ls-scope-note" aria-live="polite"></div>
+          <div id="ls-error" class="ls-error" role="alert" hidden></div>
+        </section>
+        <details class="ls-fold"><summary class="cursor-interaction">굴곡 · 감싸기 · 연쇄</summary><div class="ls-numbers"><label>굴곡 정도<input type="number" min="0" max="100" value="40"></label><label>감싸기 비율 %<input type="number" min="0" max="100" value="30"></label><label>연쇄 참여율 %<input type="number" min="0" max="100" value="60"></label><label>연쇄 깊이<input type="number" min="1" value="4"></label></div></details>
+      </aside>
+    </div>
+    <section class="ls-dock" aria-label="전체 보드와 영역별 생성 설정 비교">
+      <div class="ls-history">▸ 후보와 저장 이력</div>
+      <div class="ls-dock-title"><span>▾ 자동 배치 · 영역별 설정표</span><button type="button" class="ls-generate" disabled>랜덤 생성 · 준비 중</button></div>
+      <table aria-label="대상별 길이 규칙과 기존 생성 항목"><thead><tr><th scope="col">대상</th><th scope="col">채움률</th><th scope="col">균일도</th><th scope="col">길이 규칙</th><th scope="col">굴곡</th><th scope="col">감싸기</th><th scope="col">연쇄 참여</th><th scope="col">깊이</th></tr></thead><tbody id="ls-overview"></tbody></table>
+      <div class="ls-footer" id="ls-quota" aria-live="polite"></div>
+    </section>
+  </section>
+  <script>
+    (() => {
+      const root = document.getElementById('length-rule-scope');
+      const names = { whole:'전체 보드', a:'A · 왼쪽 위', b:'B · 오른쪽 위', c:'C · 아래' };
+      const scope = root.querySelector('#ls-scope'), list = root.querySelector('#ls-rules');
+      const overview = root.querySelector('#ls-overview');
+      let selected = 'whole', base = {min:2,max:5};
+      let rules = {whole:[{id:'whole-example',length:20,amount:5,unit:'count'}],a:[{id:'a-example',length:20,amount:2,unit:'count'}],b:[],c:[]};
+      let numbers = {whole:[70,90],a:[60,90],b:[80,90],c:[70,90]};
+      let serial = 0;
+      function node(tag, cls, text) { const n=document.createElement(tag); if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n; }
+      function state() { if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{lengthRuleUi:{selected,base,rules,numbers}}}).catch(()=>{}); }
+      function ruleText(rule) { return `${rule.length??'—'}타일 · ${rule.amount??'—'}${rule.unit==='count'?'개':'% 목표'}`; }
+      function complete(rule) { return Number.isInteger(rule.length)&&rule.length>=2&&Number.isFinite(rule.amount)&&rule.amount>=0&&(rule.unit==='count'?Number.isInteger(rule.amount):rule.amount<=100); }
+      function ownSummary(id) { return rules[id].length?rules[id].map(ruleText).join(' / '):'기초 랜덤'; }
+      function renderRules() {
+        list.replaceChildren();
+        rules[selected].forEach(rule=>{
+          const row=node('div','ls-rule');
+          ['length','amount'].forEach(key=>{
+            const input=node('input');input.type='number';input.min=key==='length'?2:0;input.step=key==='amount'&&rule.unit==='percent'?'0.1':'1';
+            if(key==='amount'&&rule.unit==='percent')input.max=100;
+            input.value=rule[key]??'';input.placeholder=key==='length'?'타일':'수량';input.setAttribute('aria-label',`${names[selected]} ${key==='length'?'지정 길이':'지정 수량'}`);
+            input.addEventListener('input',()=>{if(input.value===''||input.validity.valid){rule[key]=input.value===''?null:Number(input.value);refreshOverview();state();}});row.append(input);
+          });
+          const unit=node('select');unit.setAttribute('aria-label','개수 또는 비율');
+          [['count','개'],['percent','%']].forEach(([value,text])=>{const option=node('option','',text);option.value=value;unit.append(option);});unit.value=rule.unit;
+          unit.addEventListener('change',()=>{rule.unit=unit.value;renderRules();refreshOverview();state();});row.append(unit);
+          const remove=node('button','cursor-interaction','×');remove.type='button';remove.setAttribute('aria-label',ruleText(rule)+' 삭제');remove.addEventListener('click',()=>{rules[selected]=rules[selected].filter(item=>item.id!==rule.id);renderRules();refreshOverview();state();});row.append(remove);list.append(row);
+        });
+        root.querySelector('#ls-empty').hidden=rules[selected].length>0;root.querySelector('#ls-rule-labels').hidden=rules[selected].length===0;
+      }
+      function choose(id) { selected=id;scope.value=id;renderRules();refreshOverview();state(); }
+      function refreshOverview() {
+        overview.replaceChildren();
+        Object.entries(names).forEach(([id,name])=>{
+          const row=node('tr',selected===id?'ls-selected':'');
+          const cell=node('td');const button=node('button','ls-name cursor-interaction',name);button.type='button';button.setAttribute('aria-pressed',String(selected===id));button.addEventListener('click',()=>choose(id));cell.append(button);row.append(cell);
+          [numbers[id][0]+'%',numbers[id][1]+'%'].forEach(value=>{const td=node('td','',value);td.dataset.label=row.children.length===1?'채움률':'균일도';row.append(td);});
+          const length=node('td','ls-rule-summary');length.dataset.label='길이 규칙';
+          length.append(node('span','',ownSummary(id)));
+          if(rules[id].length)length.append(node('small','',`나머지: 기초 랜덤 ${base.min}~${base.max}타일`));
+          row.append(length);
+          ['40','30%','60%','4단계'].forEach((value,index)=>{const td=node('td','',value);td.dataset.label=['굴곡','감싸기','연쇄 참여','깊이'][index];row.append(td);});overview.append(row);
+        });
+        root.querySelectorAll('[data-region]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.region===selected)));
+        root.querySelectorAll('[data-map]').forEach(label=>{label.textContent=ownSummary(label.dataset.map);});
+        root.querySelector('#ls-fill').value=numbers[selected][0];root.querySelector('#ls-uniformity').value=numbers[selected][1];
+        root.querySelector('#ls-base-min').value=base.min;root.querySelector('#ls-base-max').value=base.max;
+        root.querySelector('#ls-base-min').disabled=selected!=='whole';root.querySelector('#ls-base-max').disabled=selected!=='whole';
+        root.querySelector('#ls-base-note').textContent=selected==='whole'?'공통 기본 · 지정 길이를 제외한 나머지':'전체 보드의 기초 랜덤 범위 사용';
+        root.querySelector('#ls-scope-note').textContent=selected==='whole'?'추가 위치: 전체 보드 · %는 전체 화살 수 기준':`추가 위치: ${names[selected]} · %는 이 영역의 화살 수 기준`;
+        const notes=[],errors=[];
+        if(base.min>base.max)errors.push('기초 랜덤 최소 길이가 최대 길이보다 큽니다.');
+        rules.whole.filter(rule=>complete(rule)&&rule.unit==='count').forEach(rule=>{
+          const reserved=Object.keys(names).filter(id=>id!=='whole').flatMap(id=>rules[id]).filter(item=>complete(item)&&item.unit==='count'&&item.length===rule.length).reduce((sum,item)=>sum+item.amount,0);
+          notes.push(`${rule.length}타일 전체 ${rule.amount}개 중 영역 지정 ${reserved}개 포함`);
+          if(reserved>rule.amount)errors.push(`${rule.length}타일: 영역 지정 ${reserved}개가 전체 ${rule.amount}개를 초과합니다.`);
+        });
+        root.querySelector('#ls-quota').textContent=notes.join(' · ')||'추가한 길이 외에는 기초 랜덤으로 채움';
+        const error=root.querySelector('#ls-error');error.hidden=!errors.length;error.textContent=errors.join(' ');
+      }
+      scope.addEventListener('change',()=>choose(scope.value));
+      root.querySelectorAll('[data-region]').forEach(button=>button.addEventListener('click',()=>choose(button.dataset.region)));
+      root.querySelector('#ls-add').addEventListener('click',()=>{rules[selected].push({id:'added-'+Date.now()+'-'+serial++,length:null,amount:null,unit:'count'});renderRules();refreshOverview();list.querySelectorAll('input')[list.querySelectorAll('input').length-2]?.focus();state();});
+      ['ls-fill','ls-uniformity'].forEach((id,index)=>root.querySelector('#'+id).addEventListener('input',event=>{if(event.target.value!==''&&event.target.validity.valid){numbers[selected][index]=Number(event.target.value);refreshOverview();state();}}));
+      ['min','max'].forEach(key=>root.querySelector('#ls-base-'+key).addEventListener('input',event=>{if(event.target.value!==''&&event.target.validity.valid){base[key]=Number(event.target.value);refreshOverview();state();}}));
+      function restore(saved) {
+        if(!saved||typeof saved!=='object')return;
+        if(Object.hasOwn(names,saved.selected))selected=saved.selected;
+        if(saved.base&&Number.isInteger(saved.base.min)&&saved.base.min>=2&&Number.isInteger(saved.base.max)&&saved.base.max>=2)base={min:saved.base.min,max:saved.base.max};
+        if(saved.rules&&typeof saved.rules==='object')Object.keys(names).forEach(id=>{if(Array.isArray(saved.rules[id])&&saved.rules[id].length<=30)rules[id]=saved.rules[id].filter(rule=>rule&&typeof rule.id==='string'&&['count','percent'].includes(rule.unit)&&(rule.length===null||(Number.isInteger(rule.length)&&rule.length>=2))&&(rule.amount===null||(Number.isFinite(rule.amount)&&rule.amount>=0&&(rule.unit==='count'?Number.isInteger(rule.amount):rule.amount<=100)))).map(rule=>({...rule}));});
+        if(saved.numbers&&typeof saved.numbers==='object')Object.keys(names).forEach(id=>{if(Array.isArray(saved.numbers[id])&&saved.numbers[id].length===2&&saved.numbers[id].every(value=>Number.isInteger(value)&&value>=0&&value<=100))numbers[id]=saved.numbers[id].slice();});
+      }
+      restore(window.openai?.widgetState?.modelContent?.lengthRuleUi);scope.value=selected;renderRules();refreshOverview();
+      window.addEventListener('openai:set_globals',event=>{restore(event.detail?.globals?.widgetState?.modelContent?.lengthRuleUi);scope.value=selected;renderRules();refreshOverview();});
+    })();
+  </script>
+</div>

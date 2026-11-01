@@ -1,0 +1,219 @@
+<div id="region-placement-workspace">
+  <style>
+    #region-placement-workspace { --rp-bg: light-dark(#f4f5f7,#25272d); --rp-panel: light-dark(#fff,#30333b); --rp-text: light-dark(#282b34,#eef0f6); --rp-muted: light-dark(#626977,#b7bdca); --rp-border: light-dark(#dce0e7,#484d59); --rp-focus: light-dark(#555e9b,#c0c8ff); --rp-soft: light-dark(#e9ecfa,#3f4665); --rp-grid: light-dark(#e2e5ec,#424752); --rp-danger: light-dark(#a62f28,#ffb8af); color: var(--rp-text); font: 400 14px/1.45 system-ui,sans-serif; }
+    #region-placement-workspace * { box-sizing: border-box; }
+    #region-placement-workspace .rp-app { background: var(--rp-bg); border: 1px solid var(--rp-border); border-radius: 10px; overflow: hidden; }
+    #region-placement-workspace .rp-top { padding: 13px 18px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rp-border); }
+    #region-placement-workspace .rp-brand { font-weight: 500; }
+    #region-placement-workspace .rp-muted { color: var(--rp-muted); font-size: 12px; }
+    #region-placement-workspace .rp-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px; background: var(--rp-panel); border-bottom: 1px solid var(--rp-border); }
+    #region-placement-workspace button { font: inherit; color: var(--rp-text); border: 1px solid var(--rp-border); border-radius: 5px; background: var(--rp-panel); padding: 6px 12px; }
+    #region-placement-workspace button[aria-pressed=true] { background: var(--rp-soft); border-color: var(--rp-focus); }
+    #region-placement-workspace button:disabled { opacity: .55; }
+    #region-placement-workspace .rp-upper { display: grid; grid-template-columns: minmax(0,1fr) 290px; }
+    #region-placement-workspace .rp-board-area { padding: 16px 20px; min-width: 0; }
+    #region-placement-workspace .rp-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    #region-placement-workspace h3 { font: 500 14px/1.45 system-ui,sans-serif; margin: 0; }
+    #region-placement-workspace .rp-board { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); grid-template-rows: repeat(8,minmax(0,1fr)); gap: 0; width: 100%; max-width: 540px; aspect-ratio: 3 / 2; margin: auto; background-color: var(--rp-panel); background-image: linear-gradient(to right,var(--rp-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--rp-grid) 1px,transparent 1px); background-size: calc(100% / 12) calc(100% / 8); border: 1px solid var(--rp-border); padding: 10px; }
+    #region-placement-workspace .rp-region { border-radius: 0; background: color-mix(in srgb,var(--rp-panel) 65%,transparent); border: 1px dashed var(--rp-border); margin: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px; min-width: 0; }
+    #region-placement-workspace .rp-region[aria-pressed=true] { background: color-mix(in srgb,var(--rp-soft) 84%,transparent); border: 2px solid var(--rp-focus); }
+    #region-placement-workspace .rp-region strong { font-weight: 500; }
+    #region-placement-workspace .rp-region span { font-size: 12px; }
+    #region-placement-workspace .rp-region-a { grid-column: 1 / 6; grid-row: 1 / 5; }
+    #region-placement-workspace .rp-region-b { grid-column: 7 / 13; grid-row: 1 / 5; }
+    #region-placement-workspace .rp-region-c { grid-column: 1 / 13; grid-row: 6 / 9; }
+    #region-placement-workspace .rp-detail { padding: 16px; background: var(--rp-panel); border-left: 1px solid var(--rp-border); min-width: 0; }
+    #region-placement-workspace .rp-target { margin: 8px 0 14px; font-weight: 500; color: var(--rp-focus); }
+    #region-placement-workspace .rp-detail-fields { display: grid; gap: 10px; }
+    #region-placement-workspace .rp-field { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px; align-items: center; }
+    #region-placement-workspace .rp-field input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--rp-focus); }
+    #region-placement-workspace input[type=number] { font: inherit; color: var(--rp-text); background: var(--rp-bg); border: 1px solid var(--rp-border); border-radius: 4px; width: 53px; padding: 4px; text-align: right; font-variant-numeric: tabular-nums; }
+    #region-placement-workspace .rp-number { display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; }
+    #region-placement-workspace .rp-length { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-column: 1 / -1; gap: 6px; }
+    #region-placement-workspace .rp-length label { display: grid; gap: 4px; font-size: 12px; }
+    #region-placement-workspace .rp-length input { width: 51px; }
+    #region-placement-workspace .rp-sum { grid-column: 1 / -1; font-size: 12px; color: var(--rp-muted); }
+    #region-placement-workspace .rp-sum[data-invalid=true] { color: var(--rp-danger); }
+    #region-placement-workspace .rp-preview { margin-top: 16px; width: 100%; }
+    #region-placement-workspace .rp-comparison { padding: 16px; border-top: 1px solid var(--rp-border); background: var(--rp-panel); }
+    #region-placement-workspace table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    #region-placement-workspace th,#region-placement-workspace td { text-align: center; border-bottom: 1px solid var(--rp-border); padding: 9px 3px; font-size: 12px; overflow-wrap: anywhere; }
+    #region-placement-workspace th { font-weight: 500; color: var(--rp-muted); }
+    #region-placement-workspace th:first-child { width: 138px; }
+    #region-placement-workspace th:nth-child(4) { width: 167px; }
+    #region-placement-workspace td:first-child { text-align: left; }
+    #region-placement-workspace .rp-row-selected { background: var(--rp-soft); }
+    #region-placement-workspace .rp-row-button { display: flex; flex-direction: column; align-items: flex-start; border: 0; background: transparent; padding: 4px 7px; text-align: left; width: 100%; font-size: 12px; }
+    #region-placement-workspace .rp-cell-input { width: 44px !important; font-size: 12px !important; padding: 4px 2px !important; }
+    #region-placement-workspace .rp-triplet { display: flex; gap: 4px; justify-content: center; }
+    #region-placement-workspace .rp-col-mobile { display: none; }
+    #region-placement-workspace .rp-footer { padding: 10px 16px; border-top: 1px solid var(--rp-border); color: var(--rp-muted); font-size: 12px; }
+    #region-placement-workspace [hidden] { display: none !important; }
+    @media(max-width: 850px) { #region-placement-workspace th:first-child { width: 112px; } #region-placement-workspace th:nth-child(4) { width: 130px; } #region-placement-workspace .rp-cell-input { width: 36px !important; } }
+    @media(max-width: 700px) { #region-placement-workspace .rp-upper { grid-template-columns: minmax(0,1fr); } #region-placement-workspace .rp-detail { border-left: 0; border-top: 1px solid var(--rp-border); } #region-placement-workspace .rp-detail-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; } #region-placement-workspace .rp-field { align-content: start; } #region-placement-workspace table,#region-placement-workspace tbody { display: block; } #region-placement-workspace thead { display: none; } #region-placement-workspace tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 8px; border-bottom: 1px solid var(--rp-border); } #region-placement-workspace td { display: flex; flex-direction: column; gap: 4px; align-items: center; border: 0; padding: 7px 3px; } #region-placement-workspace td:first-child { grid-column: 1 / -1; align-items: flex-start; } #region-placement-workspace td:nth-child(4) { grid-column: 1 / -1; } #region-placement-workspace .rp-col-mobile { display: block; color: var(--rp-muted); } #region-placement-workspace .rp-cell-input { width: 48px !important; } }
+    @media(max-width: 380px) { #region-placement-workspace .rp-detail-fields { grid-template-columns: minmax(0,1fr); } #region-placement-workspace .rp-board-area { padding: 12px; } }
+    @media(pointer: coarse) { #region-placement-workspace button { min-height: 44px; } #region-placement-workspace input[type=number] { min-height: 44px; font-size: 16px !important; } #region-placement-workspace input[type=range] { min-height: 36px; } }
+  </style>
+  <section class="rp-app" aria-label="Arrow Studio 자동 배치 화면안">
+    <header class="rp-top"><span class="rp-brand">Arrow Studio</span><span>STAGE-001</span><span class="rp-muted">화면안 · 예시 수치</span></header>
+    <nav class="rp-toolbar" aria-label="보드 도구">
+      <span>화살 배치</span>
+      <button type="button" id="rp-open" class="cursor-interaction" aria-pressed="true" aria-controls="rp-detail rp-comparison">자동 배치</button>
+      <span class="rp-muted" id="rp-mode">자동 배치 설정 중</span>
+    </nav>
+    <div class="rp-upper">
+      <section class="rp-board-area">
+        <div class="rp-section-head"><h3>보드 · 영역 위치</h3><button type="button" id="rp-whole" class="cursor-interaction" aria-pressed="false">전체 보드 선택</button></div>
+        <div class="rp-board" aria-label="등록된 영역 세 개의 위치">
+          <button type="button" class="rp-region rp-region-a cursor-interaction" data-region="a" aria-pressed="true"><strong>A · 왼쪽 위</strong><span data-board-fill="a">채움 60%</span></button>
+          <button type="button" class="rp-region rp-region-b cursor-interaction" data-region="b" aria-pressed="false"><strong>B · 오른쪽 위</strong><span data-board-fill="b">채움 90%</span></button>
+          <button type="button" class="rp-region rp-region-c cursor-interaction" data-region="c" aria-pressed="false"><strong>C · 아래</strong><span data-board-fill="c">미설정</span></button>
+        </div>
+      </section>
+      <aside class="rp-detail" id="rp-detail" aria-label="선택 대상 상세 조절">
+        <div class="rp-section-head"><h3>자동 배치 · 상세 조절</h3><button type="button" id="rp-close" class="cursor-interaction">닫기</button></div>
+        <div id="rp-target" class="rp-target" aria-live="polite">A · 왼쪽 위</div>
+        <div id="rp-fields" class="rp-detail-fields"></div>
+        <button type="button" class="rp-preview" disabled>선택 대상 생성 미리보기</button>
+      </aside>
+      <aside class="rp-detail" id="rp-inspector" hidden><h3>인스펙터</h3><div class="rp-target">선택 대상 정보</div><span class="rp-muted">자동 배치 메뉴가 닫힌 상태</span></aside>
+    </div>
+    <section id="rp-comparison" class="rp-comparison" aria-label="전체 보드 및 모든 영역 설정 비교">
+      <div class="rp-section-head"><h3>영역별 설정표</h3><span class="rp-muted">생성 목표값 · 선택하지 않은 영역도 표시</span></div>
+      <table aria-label="영역별 일곱 가지 생성 목표 비교 및 편집">
+        <thead><tr><th scope="col">대상</th><th scope="col">채움률<br>%</th><th scope="col">분포 균일도<br>%</th><th scope="col">길이 구성비 %<br>짧음 / 중간 / 김</th><th scope="col">굴곡 정도<br>0–100</th><th scope="col">감싸기 비율<br>%</th><th scope="col">연쇄 참여율<br>%</th><th scope="col">연쇄 깊이<br>단계</th></tr></thead>
+        <tbody id="rp-rows"></tbody>
+      </table>
+    </section>
+    <footer class="rp-footer">UI 동작 예시 · 실제 생성 미연결 · 빈칸은 미설정 · 굴곡 척도는 임시</footer>
+  </section>
+  <script>
+    (() => {
+      const root = document.getElementById('region-placement-workspace');
+      const names = { whole: '전체 보드', a: 'A · 왼쪽 위', b: 'B · 오른쪽 위', c: 'C · 아래' };
+      const definitions = [
+        ['fill','채움률','%',0,100], ['uniformity','분포 균일도','%',0,100],
+        ['lengths','길이 구성비','%',0,100], ['bends','굴곡 정도','/ 100',0,100],
+        ['wrapping','감싸기 비율','%',0,100], ['participation','연쇄 참여율','%',0,100],
+        ['depth','연쇄 깊이','단계',1,null]
+      ];
+      const defaults = {
+        whole: { fill:70,uniformity:90,lengths:[40,40,20],bends:35,wrapping:30,participation:60,depth:4 },
+        a: { fill:60,uniformity:90,lengths:[60,30,10],bends:20,wrapping:15,participation:40,depth:2 },
+        b: { fill:90,uniformity:95,lengths:[20,35,45],bends:75,wrapping:65,participation:85,depth:7 },
+        c: { fill:null,uniformity:null,lengths:[null,null,null],bends:null,wrapping:null,participation:null,depth:null }
+      };
+      let values = structuredClone(defaults), selected = 'a', opened = true;
+      const rows = root.querySelector('#rp-rows'), fields = root.querySelector('#rp-fields');
+      function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+      function persist() {
+        if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{regionPlacementUi:{values,selected,opened}}}).catch(() => {});
+      }
+      function numberInput(id,key,index,small) {
+        const input = element('input',small ? 'rp-cell-input' : '');
+        const definition = definitions.find(d => d[0] === key);
+        input.type = 'number'; input.min = definition[3]; input.step = '1';
+        if (definition[4] !== null) input.max = definition[4];
+        input.placeholder = '—'; input.value = (index === undefined ? values[id][key] : values[id][key][index]) ?? '';
+        input.setAttribute('aria-label',`${names[id]} ${definition[1]}${index === undefined ? '' : ' '+['짧음','중간','김'][index]}`);
+        input.dataset.owner=id; input.dataset.key=key;
+        if (index !== undefined) input.dataset.index=index;
+        input.addEventListener('input',() => {
+          if (!input.validity.valid) return;
+          const value = input.value === '' ? null : Number(input.value);
+          if (index === undefined) values[id][key] = value; else values[id][key][index] = value;
+          sync(); persist();
+        });
+        return input;
+      }
+      function renderRows() {
+        rows.replaceChildren();
+        Object.keys(names).forEach(id => {
+          const row = element('tr'); row.dataset.row=id;
+          const nameCell = element('td');
+          const button = element('button','rp-row-button cursor-interaction'); button.type='button';
+          button.append(element('span','',names[id]),element('span','rp-muted',id==='whole'?'전체 생성 대상':'영역 생성 대상'));
+          button.addEventListener('click',() => select(id)); nameCell.append(button); row.append(nameCell);
+          definitions.forEach(([key,label]) => {
+            const cell = element('td'); cell.append(element('span','rp-col-mobile',label));
+            if (key === 'lengths') {
+              const triplet=element('div','rp-triplet');
+              [0,1,2].forEach(index=>triplet.append(numberInput(id,key,index,true))); cell.append(triplet);
+            } else cell.append(numberInput(id,key,undefined,true));
+            row.append(cell);
+          });
+          rows.append(row);
+        });
+      }
+      function renderFields() {
+        fields.replaceChildren();
+        definitions.forEach(([key,label,unit,min,max])=>{
+          const field=element('div','rp-field');
+          const caption=element('label','',label); field.append(caption);
+          if(key==='lengths') {
+            const lengths=element('div','rp-length');
+            ['짧음','중간','김'].forEach((name,index)=>{
+              const labelNode=element('label','',name+' %'); labelNode.append(numberInput(selected,key,index,false)); lengths.append(labelNode);
+            });
+            field.append(lengths,element('div','rp-sum')); caption.remove(); field.prepend(element('span','',label));
+          } else {
+            const input=numberInput(selected,key,undefined,false); input.id='rp-detail-'+key; caption.htmlFor=input.id;
+            const value=element('span','rp-number'); value.append(input,element('span','',unit)); field.append(value);
+            if(max!==null) {
+              const slider=element('input','cursor-interaction'); slider.type='range'; slider.min=min; slider.max=max;
+              slider.dataset.slider=key; slider.setAttribute('aria-label',label+' 슬라이더');
+              slider.addEventListener('input',()=>{values[selected][key]=Number(slider.value);sync();persist();}); field.append(slider);
+            }
+          }
+          fields.append(field);
+        });
+      }
+      function select(id) { selected=id; renderFields(); sync(); persist(); }
+      function sync() {
+        root.querySelector('#rp-target').textContent=names[selected];
+        root.querySelector('#rp-mode').textContent=opened?'자동 배치 설정 중':'보드 편집 중';
+        root.querySelector('#rp-open').setAttribute('aria-pressed',String(opened));
+        root.querySelector('#rp-whole').setAttribute('aria-pressed',String(selected==='whole'));
+        root.querySelector('#rp-detail').hidden=!opened; root.querySelector('#rp-comparison').hidden=!opened;
+        root.querySelector('#rp-inspector').hidden=opened;
+        root.querySelectorAll('[data-region]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.region===selected)));
+        root.querySelectorAll('[data-row]').forEach(row=>{row.classList.toggle('rp-row-selected',row.dataset.row===selected);row.querySelector('button').setAttribute('aria-pressed',String(row.dataset.row===selected));});
+        root.querySelectorAll('[data-owner]').forEach(input=>{
+          const value=input.dataset.index===undefined?values[input.dataset.owner][input.dataset.key]:values[input.dataset.owner][input.dataset.key][Number(input.dataset.index)];
+          if(root.ownerDocument.activeElement!==input) input.value=value??'';
+        });
+        root.querySelectorAll('[data-slider]').forEach(input=>{const value=values[selected][input.dataset.slider];input.disabled=value===null;input.value=value??0;});
+        root.querySelectorAll('[data-board-fill]').forEach(label=>{const value=values[label.dataset.boardFill].fill;label.textContent=value===null?'미설정':`채움 ${value}%`;});
+        const sum=fields.querySelector('.rp-sum');
+        const lengths=values[selected].lengths;
+        sum.textContent=lengths.every(v=>v===null)?'길이 구성비 미설정':`합계 ${lengths.reduce((a,b)=>a+(b??0),0)} / 100%`;
+        sum.dataset.invalid=String(lengths.some(v=>v!==null)&&lengths.reduce((a,b)=>a+(b??0),0)!==100);
+      }
+      function restore(state) {
+        if(!state || typeof state!=='object') return;
+        if(state.values && typeof state.values==='object') Object.keys(names).forEach(id=>{
+          const saved=state.values[id];if(!saved||typeof saved!=='object') return;
+          definitions.forEach(([key,, ,min,max])=>{
+            function valid(v){return v===null||(Number.isInteger(v)&&v>=min&&(max===null||v<=max));}
+            if(key==='lengths'){if(Array.isArray(saved[key])&&saved[key].length===3&&saved[key].every(valid))values[id][key]=saved[key].slice();}
+            else if(valid(saved[key])) values[id][key]=saved[key];
+          });
+        });
+        if(Object.hasOwn(names,state.selected)) selected=state.selected;
+        if(typeof state.opened==='boolean') opened=state.opened;
+      }
+      root.querySelector('#rp-open').addEventListener('click',()=>{opened=!opened;sync();persist();});
+      root.querySelector('#rp-close').addEventListener('click',()=>{opened=false;sync();persist();});
+      root.querySelector('#rp-whole').addEventListener('click',()=>select('whole'));
+      root.querySelectorAll('[data-region]').forEach(button=>button.addEventListener('click',()=>select(button.dataset.region)));
+      restore(window.openai?.widgetState?.modelContent?.regionPlacementUi);
+      renderRows();renderFields();sync();
+      window.addEventListener('openai:set_globals',event=>{restore(event.detail?.globals?.widgetState?.modelContent?.regionPlacementUi);renderRows();renderFields();sync();});
+    })();
+  </script>
+</div>

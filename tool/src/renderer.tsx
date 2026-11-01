@@ -6,6 +6,8 @@ import { createRoot } from "react-dom/client";
 import { summarizeCells, summarizePlacement } from "./board-metrics.mjs";
 import { TEXT_SIZE } from "./text-size.mjs";
 import { BoardEditor } from "./BoardEditor";
+import { solutionFeedback } from "./solution-feedback.mjs";
+import type { SolutionFeedback } from "./solution-feedback.mjs";
 import { EditorNotice } from "./EditorNotice";
 import { PlacementSettings, PlacementTable } from "./PlacementControls";
 import type { PlacementInputs, LengthRules } from "./PlacementControls";
@@ -97,6 +99,7 @@ function App() {
     [archived, setArchived] = useState(false);
   const [analysis, setAnalysis] = useState<Analysis | null>(null),
     [validation, setValidation] = useState<string[] | null>(null);
+  const [conflictFeedback, setConflictFeedback] = useState<SolutionFeedback | null>(null);
   const [playback, setPlayback] = useState<Stage | null>(null),
     [playFree, setPlayFree] = useState<string[]>([]),
     [step, setStep] = useState(0),
@@ -134,6 +137,8 @@ function App() {
     setError(e instanceof Error ? e.message : String(e));
   }
   function resetAnalysis() {
+    if (conflictFeedback) setMessage("배치가 변경되어 강조를 해제했습니다. 다시 검증해 주세요.");
+    setConflictFeedback(null);
     setAnalysis(null);
     setValidation(null);
     setPlayback(null);
@@ -428,16 +433,22 @@ function App() {
     ? `규칙 오류 ${validation.length}개\n${validation.join("\n")}`
     : "";
   const notice = editorNotice({
-    error: error || validationError,
+    error: error || conflictFeedback?.message || validationError,
     warning: dismissedWarning !== warningKey ? legacyWarning : "",
     message,
   });
   function dismissNotice() {
     if (error) setError("");
+    else if (conflictFeedback) clearConflictHighlight();
     else if (validationError) {
       setValidation(null);
       setMessage("검증 오류 알림을 닫았습니다. 수정 후 다시 검증해 주세요.");
     } else setDismissedWarning(warningKey);
+  }
+  function clearConflictHighlight() {
+    setConflictFeedback(null);
+    if (validation?.length) setValidation(null);
+    setMessage("강조를 해제했습니다. 배치를 확인하려면 다시 검증해 주세요.");
   }
   const chainDepth =
     analysis?.solution_status === "solved"
@@ -616,6 +627,7 @@ function App() {
       }
       setValidation(response.validation.errors);
       setAnalysis(response.analysis ?? null);
+      setConflictFeedback(solutionFeedback(stage, response.analysis, response.validation.errors));
       setPlayback(null);
       setStep(0);
       if (response.validation.valid)
@@ -1174,6 +1186,12 @@ function App() {
                         {view === "analysis" ? "실제 제거 흐름" : "작업 보드"}
                       </h2>
                     </div>
+                    <div className="board-validation-actions">
+                    {conflictFeedback && (
+                      <button className="pill bordered" data-testid="clear-conflict-highlight" onClick={clearConflictHighlight}>
+                        강조 해제
+                      </button>
+                    )}
                     <button
                       className="pill bordered"
                       data-testid="analyze"
@@ -1182,7 +1200,20 @@ function App() {
                     >
                       {busy ? "계산 중…" : "Godot 검증·분석"}
                     </button>
+                    </div>
                   </div>
+                  {conflictFeedback && !candidatePreview && (
+                    <div className="conflict-groups" data-testid="conflict-groups">
+                      <span className="muted">{conflictFeedback.kind === "overlap" ? "충돌" : "꼬임"} {conflictFeedback.groups.length}묶음</span>
+                      {conflictFeedback.groups.map(group => (
+                        <span key={group.number} className="conflict-group" style={{ color: group.color, borderColor: group.color }}
+                          title={`G${group.number} · ${group.ids.join(", ")}${group.affectedIds.length ? ` / 영향: ${group.affectedIds.join(", ")}` : ""}`}>
+                          G{group.number} · {group.ids.length}개{group.affectedIds.length > 0 ? ` / 영향 ${group.affectedIds.length}개` : ""}
+                        </span>
+                      ))}
+                      <span className="muted">실선: 원인 · 점선: 영향 · 여러 묶음의 영향은 G번호로 함께 표시</span>
+                    </div>
+                  )}
                   <div className="board-workspace">
                   <aside className="board-toolbox" aria-label="보드 도구">
                   <div className="editor-tools tool-common" aria-label="공통 도구" inert={Boolean(candidatePreview)}>
@@ -1308,6 +1339,7 @@ function App() {
                       selected={selected}
                       mode={mode}
                       analysis={candidatePreview ? null : analysis}
+                      conflictMarks={candidatePreview ? undefined : conflictFeedback?.marks}
                       free={candidatePreview ? [] : free}
                       links={!candidatePreview && links && (!placementOpen || !draft.placementGroups || phaseView === "all")}
                       showArrowIds={showArrowIds}
@@ -1356,18 +1388,19 @@ function App() {
                 </section>
                 {validation && validation.length === 0 && (
                   <section
-                    className="validation-panel"
+                    className={"validation-panel" + (analysis?.solution_status === "unsolvable" ? " unsolvable" : "")}
                     data-testid={analysis ? "analysis-ready" : undefined}
                   >
                     <h3>
                       {analysis?.solution_status === "solved"
                         ? "전체 제거 경로 확인"
-                        : "해결 불가능한 막힘"}
+                        : "풀이 불가 · 해결 불가능한 막힘"}
                     </h3>
                     {analysis && (
                       <p>
-                        선택 순서 한 경로의 결과입니다. 반복 압박·커버리지
-                        목표의 달성 여부는 아직 판정하지 않습니다.
+                        {analysis.solution_status === "unsolvable"
+                          ? "서로 막힌 관계 또는 자기 몸통에 막힌 출구가 있습니다. 배치를 수정한 뒤 다시 검증해 주세요."
+                          : "전체 화살표를 끝까지 제거할 수 있습니다."}
                       </p>
                     )}
                   </section>
