@@ -23,6 +23,7 @@ export type Stage = {
 };
 export type Region = { id: string; name: string; cells: Cell[] };
 export type PlacementPhase = "existing" | "primary" | "filler";
+export type ArrowOrigin = "existing" | "primary" | "filler" | "manual";
 export type PlacementSettingsSnapshot = {
   inputs: import("./PlacementControls").PlacementInputs;
   lengthRules: import("./PlacementControls").LengthRules;
@@ -30,6 +31,7 @@ export type PlacementSettingsSnapshot = {
   automaticPlacement: boolean;
 };
 export type Draft = {
+  arrowOrigins?: Record<string, ArrowOrigin>;
   placementBatch?: { targetId: string; arrowIds: string[] };
   placementSettings?: PlacementSettingsSnapshot;
   placementGroups?: Record<string, PlacementPhase>;

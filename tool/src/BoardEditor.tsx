@@ -68,7 +68,7 @@ type Gesture = {
   localBend?: boolean;
 };
 type Props = {
-  placementGroups?: Record<string, "existing" | "primary" | "filler">;
+  placementGroups?: Record<string, "existing" | "primary" | "filler" | "manual">;
   phaseView?: string;
   phaseColors?: boolean;
   stage: Stage;
@@ -832,7 +832,7 @@ export function BoardEditor(p: Props) {
     : "";
   function drawArrow(arrow: Arrow, ghost = false) {
     const phase = p.placementGroups?.[arrow.id] ?? "existing";
-    const phaseColor = p.phaseColors && p.placementGroups ? { existing: "#ffffff", primary: "#ffc466", filler: "#54d7ef" }[phase] : "#ffffff";
+    const phaseColor = p.phaseColors && p.placementGroups ? { existing: "#ffffff", primary: "#ffc466", filler: "#54d7ef", manual: "#dba2ff" }[phase] : "#ffffff";
     const dimmed = p.placementGroups && p.phaseView && p.phaseView !== "all" && p.phaseView !== phase;
     const [x, y] = arrow.head_cell.map((v) => (v - 0.5) * 40);
     const vectors = { UP: [0, -1], DOWN: [0, 1], LEFT: [-1, 0], RIGHT: [1, 0] };

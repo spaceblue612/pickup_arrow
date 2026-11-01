@@ -104,6 +104,7 @@ function App() {
   const [links, setLinks] = useState(true);
   const [showArrowIds, setShowArrowIds] = useState(false);
   const [phaseView, setPhaseView] = useState("all");
+  const [originView, setOriginView] = useState(false);
   const [placementTableOpen, setPlacementTableOpen] = useState(false);
   const [clearTargetId, setClearTargetId] = useState("");
   const [placementOpen, setPlacementOpen] = useState(false);
@@ -176,8 +177,23 @@ function App() {
     resetAnalysis();
     setHistoryTick((t) => t + 1);
   }
-  function commit(next: Draft) {
+  function commit(next: Draft, generated = false) {
     if (!draftRef.current) return;
+    if (!generated) {
+      const previous = new Map(draftRef.current.stage.arrows.map(arrow => [arrow.id, arrow]));
+      const origins = { ...draftRef.current.placementGroups, ...draftRef.current.arrowOrigins };
+      for (const arrow of next.stage.arrows) {
+        const old = previous.get(arrow.id);
+        if (!old || !same(old, arrow)) {
+          origins[arrow.id] = "manual";
+          if (next.placementGroups) next.placementGroups[arrow.id] = "existing";
+          if (next.placementBatch) next.placementBatch.arrowIds = next.placementBatch.arrowIds.filter(id => id !== arrow.id);
+        }
+      }
+      const remaining = new Set(next.stage.arrows.map(arrow => arrow.id));
+      for (const id of Object.keys(origins)) if (!remaining.has(id)) delete origins[id];
+      next.arrowOrigins = origins;
+    }
     history.current.push(clone(draftRef.current));
     future.current = [];
     draftRef.current = next;
@@ -372,12 +388,19 @@ function App() {
       }
       const changed = clone(source);
       changed.stage = result.stage;
+      changed.arrowOrigins = {};
+      for (const arrow of result.stage.arrows) {
+        const phase = result.groups?.[arrow.id] ?? "existing";
+        changed.arrowOrigins[arrow.id] = phase === "existing"
+          ? source.arrowOrigins?.[arrow.id] ?? source.placementGroups?.[arrow.id] ?? "existing"
+          : phase;
+      }
       changed.placementGroups = result.groups;
       changed.placementBatch = { targetId: id, arrowIds: Object.keys(result.groups ?? {}).filter(arrowId => result.groups?.[arrowId] !== "existing") };
       const remainingIds = new Set(result.stage.arrows.map(arrow => arrow.id));
       for (const arrowId of Object.keys(changed.roles)) if (!remainingIds.has(arrowId)) delete changed.roles[arrowId];
       setPhaseView("all");
-      commit(changed);
+      commit(changed, true);
       setMessage(`${metrics}\n${deviations.join("\n")}\n시도 ${result.attempts ?? 1}회 · 전체 보드 해결 가능 · 실행 취소 가능`);
     } catch (e) {
       if (token === requestSerial.current) fail(e);
@@ -386,6 +409,7 @@ function App() {
       setBusy(false);
     }
   }
+  const displayGroups = originView ? { ...controlDraft?.placementGroups, ...controlDraft?.arrowOrigins } : controlDraft?.placementGroups;
   const regionArrows =
     selectedRegion && board
       ? board.arrows.filter((a) =>
@@ -1260,11 +1284,15 @@ function App() {
                       </button>
                     </div>
                   )}
-                  {placementOpen && controlDraft?.placementGroups && <div className="board-status" data-testid="placement-phase-controls" aria-label="생성 단계 구분">
-                    <div role="group" aria-label="생성 단계 보기">
-                      {(["all", "primary", "filler", "existing"] as const).map((phase, index) => <button key={phase} className={"pill compact " + (phaseView === phase ? "selected" : "")} title={phase === "existing" ? "직전 생성 전에 있던 화살입니다. 더 이전의 생성 결과도 포함될 수 있습니다." : "직전 생성의 단계별 결과입니다."} aria-pressed={phaseView === phase} onClick={() => { setPhaseView(phase); setSelected(""); }}>{["전체", "1단계만", "2단계만", "생성 전 화살만"][index]}</button>)}
+                  {placementOpen && <div className="board-status" data-testid="placement-phase-controls" aria-label="생성 단계 구분">
+                    <div role="group" aria-label="색상 기준">
+                      <button className={"pill compact " + (!originView ? "selected" : "")} aria-pressed={!originView} onClick={() => { setOriginView(false); setPhaseView("all"); }}>최근 생성</button>
+                      <button className={"pill compact " + (originView ? "selected" : "")} aria-pressed={originView} onClick={() => { setOriginView(true); setPhaseView("all"); }}>전체 출처</button>
                     </div>
-                    {(["existing", "primary", "filler"] as const).map((phase, index) => <span key={phase} style={{ color: ["#ffffff", "#ffc466", "#54d7ef"][index] }}>{["생성 전", "1단계", "2단계"][index]} {board?.arrows.filter(arrow => (controlDraft?.placementGroups?.[arrow.id] ?? "existing") === phase).length}개</span>)}
+                    <div role="group" aria-label="생성 단계 보기">
+                      {(originView ? ["all", "primary", "filler", "manual", "existing"] : ["all", "primary", "filler", "existing"]).map((phase) => <button key={phase} className={"pill compact " + (phaseView === phase ? "selected" : "")} title={originView ? "저장된 화살의 생성 출처를 표시합니다." : phase === "existing" ? "직전 생성 전에 있던 화살입니다." : "직전 생성의 단계별 결과입니다."} aria-pressed={phaseView === phase} onClick={() => { setPhaseView(phase); setSelected(""); }}>{{ all: "전체", primary: "1단계만", filler: "2단계만", manual: "수동·수정만", existing: originView ? "출처 미상만" : "생성 전 화살만" }[phase]}</button>)}
+                    </div>
+                    {(originView ? ["existing", "primary", "filler", "manual"] : ["existing", "primary", "filler"]).map(phase => <span key={phase} style={{ color: { existing: "#ffffff", primary: "#ffc466", filler: "#54d7ef", manual: "#dba2ff" }[phase] }}>{ { existing: originView ? "출처 미상" : "생성 전", primary: "1단계", filler: "2단계", manual: "수동·수정" }[phase]} {board?.arrows.filter(arrow => (displayGroups?.[arrow.id] ?? "existing") === phase).length}개</span>)}
                     <span>전체 보기에서는 단계별 색상으로 구분합니다.</span>
                   </div>}
                   {candidatePreview && <div className="board-status" data-testid="candidate-preview">{candidatePreview.name} · 미리보기</div>}
@@ -1272,7 +1300,7 @@ function App() {
                     <BoardEditor
                       key={draft.stage.id}
                       stage={board!}
-                      placementGroups={candidatePreview ? candidatePreview.draft.placementGroups : draft.placementGroups}
+                      placementGroups={displayGroups}
                       phaseView={placementOpen ? phaseView : "all"}
                       phaseColors={placementOpen}
                       regions={candidatePreview?.draft.regions ?? draft.regions}
@@ -1685,7 +1713,7 @@ function App() {
                             );
                             if (v)
                               guarded(() => {
-                                commit(clone(v.draft));
+                                commit(clone(v.draft), true);
                                 setMessage(
                                   "과거 상태를 불러왔습니다. 저장하면 새 버전으로 남습니다.",
                                 );
