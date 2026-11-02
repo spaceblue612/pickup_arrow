@@ -7,10 +7,11 @@ Discord 시안을 실제 Electron + React + TypeScript 앱으로 옮긴 초기 �
 저장소 루트에서:
 
 ```bash
-cd tool
-npm ci
+npm --prefix tool ci
 npm start
 ```
+
+루트의 `npm start`는 `tool/`의 빌드와 에디터 실행을 연결합니다. `tool/`에서 직접 `npm start`를 실행해도 같습니다.
 
 Godot 4.7.1 실행 파일이 `godot`으로 실행 가능해야 합니다. 그렇지 않으면 앱 오른쪽 위 설정에서 Godot 실행 파일과 프로젝트 절대 경로를 지정합니다. 현재 검증 환경은 Node 22.22.1입니다. 첫 Electron 실행 시 공식 바이너리 다운로드에 네트워크가 필요할 수 있습니다.
 

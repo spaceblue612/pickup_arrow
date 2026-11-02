@@ -1,0 +1,7 @@
+{
+  "name": "pickup-arrow",
+  "private": true,
+  "scripts": {
+    "start": "npm --prefix tool start"
+  }
+}
