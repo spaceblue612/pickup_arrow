@@ -122,6 +122,12 @@ async function start() {
     const primary = screen.getPrimaryDisplay();
     const displays = [primary, ...screen.getAllDisplays().filter(display => display.id !== primary.id)];
     windowState = restoreWindowState(saved, displays.map(display => display.workArea));
+    console.log("EDITOR_WINDOW_RESTORE:" + JSON.stringify({
+      requestedPlatform: app.commandLine.getSwitchValue("ozone-platform") || "auto",
+      saved: saved ?? null,
+      displays: displays.map(display => ({ id: display.id, workArea: display.workArea, scaleFactor: display.scaleFactor })),
+      restored: windowState,
+    }));
   }
   window = new BrowserWindow({
     width: 1680,
@@ -129,7 +135,7 @@ async function start() {
     minWidth: 1100,
     minHeight: 740,
     ...(windowState ? { x: windowState.x, y: windowState.y, width: windowState.width, height: windowState.height, minWidth: windowState.minWidth, minHeight: windowState.minHeight } : {}),
-    show: !smoke,
+    show: false,
     backgroundColor: "#0a0d3a",
     title: "Arrow Studio",
     webPreferences: {
@@ -140,7 +146,16 @@ async function start() {
       backgroundThrottling: !smoke,
     },
   });
-  if (windowState?.maximized) window.maximize();
+  if (!smoke) window.once("ready-to-show", () => {
+    // Apply after mapping: the window manager may override constructor bounds
+    // with the monitor containing the launching terminal.
+    window.show();
+    if (windowState) {
+      window.setBounds({ x: windowState.x, y: windowState.y, width: windowState.width, height: windowState.height });
+      if (windowState.maximized) window.maximize();
+    }
+    console.log("EDITOR_WINDOW_OPEN:" + JSON.stringify(window.getBounds()));
+  });
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.on("will-attach-webview", (event) =>
@@ -248,7 +263,9 @@ async function start() {
       core.cancel();
       await store.queue;
       try {
-        await atomicJson(windowStatePath, { ...window.getNormalBounds(), maximized: window.isMaximized() });
+        const savedWindowState = { ...window.getNormalBounds(), maximized: window.isMaximized() };
+        await atomicJson(windowStatePath, savedWindowState);
+        console.log("EDITOR_WINDOW_SAVED:" + JSON.stringify({ ...savedWindowState, currentBounds: window.getBounds() }));
       } catch (error) { console.error("창 위치를 저장하지 못했습니다:", error.message); }
       closing = true;
       window.close();
