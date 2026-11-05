@@ -9,6 +9,9 @@ import {
   screen,
 } from "electron";
 import path from "node:path";
+import { ProfileManager } from "./profile-manager.mjs";
+import { createPlacementEngine } from "../../core/host/placement-engine.mjs";
+import { labArguments, launchLab } from "./lab-launcher.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readFile, mkdir, stat, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -18,8 +21,8 @@ import {
   checkStage,
   checkDraft,
 } from "./library.mjs";
-import { CoreHost } from "./core-host.mjs";
-import { validSettings } from "./editor-settings.mjs";
+import { CoreHost } from "../../core/host/godot-host.mjs";
+import { validSettings, migrateProjectSettings } from "./editor-settings.mjs";
 import { restoreWindowState } from "./window-state.mjs";
 import { TEXT_SIZE } from "./text-size.mjs";
 
@@ -30,6 +33,7 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
+const coreProject = path.join(projectRoot, "core");
 const dist = path.resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
 const dataArgument = process.argv.find((a) => a.startsWith("--data-dir="));
 const smokeArgument = process.argv.find(
@@ -45,7 +49,7 @@ const directory = dataArgument
   ? path.resolve(dataArgument.slice(11))
   : smoke
     ? await mkdtemp(path.join(tmpdir(), "arrow-editor-smoke-"))
-    : path.join(projectRoot, "authoring");
+    : path.join(projectRoot, "tool/authoring");
 if (smoke) {
   await mkdir(path.join(directory, "electron-profile"), { recursive: true });
   app.setPath("userData", path.join(directory, "electron-profile"));
@@ -87,13 +91,15 @@ async function start() {
   await app.whenReady();
   if (smoke) console.log("EDITOR_BOOT: app ready");
   try {
-    settings = validSettings(JSON.parse(await readFile(settingsPath, "utf8")));
+    const saved = validSettings(JSON.parse(await readFile(settingsPath, "utf8")));
+    settings = migrateProjectSettings(saved, projectRoot);
+    if (settings !== saved) await atomicJson(settingsPath, settings);
   } catch (error) {
     if (error.code !== "ENOENT")
       console.error("설정 파일을 적용하지 못했습니다:", error.message);
     settings = {
       godot: process.env.ARROW_GODOT || "godot",
-      project: projectRoot,
+      project: coreProject,
       timeoutMs: 30000,
       textSizeOffset: TEXT_SIZE.default - TEXT_SIZE.base,
     };
@@ -161,6 +167,20 @@ async function start() {
   window.webContents.on("will-attach-webview", (event) =>
     event.preventDefault(),
   );
+  const profileEngine = await createPlacementEngine(projectRoot, { project: coreProject, runnerScript: "res://scripts/generation_profiles/cli_runner.gd", godot: settings.godot });
+  const profiles = new ProfileManager(directory, profileEngine);
+  handle("profileStatus", () => profiles.status());
+  handle("inspectProfile", async () => {
+    const selected = await dialog.showOpenDialog(window, {title:"최종 확정한 배치 로직 가져오기", properties:["openFile"], filters:[{name:"배치 로직 JSON",extensions:["json"]}]});
+    if (selected.canceled) return null;
+    if ((await stat(selected.filePaths[0])).size > 4_000_000) throw Error("프로필 파일은 4MB 이하여야 합니다.");
+    return profiles.inspect(JSON.parse(await readFile(selected.filePaths[0], "utf8")));
+  });
+  handle("applyProfile", value => profiles.apply(value));
+  handle("rollbackProfile", revision => profiles.rollback(revision));
+  handle("generateProfile", targets => profiles.generate(targets));
+  app.on("before-quit", () => profileEngine.cancel());
+  handle("openLab", () => launchLab(process.execPath, labArguments(app.commandLine)));
   handle("bootstrap", async () => {
     const recovery = await store.recovery();
     if (recovery !== null) checkDraft(recovery.draft);
@@ -182,7 +202,7 @@ async function start() {
       directory,
       example: JSON.parse(
         await readFile(
-          path.join(projectRoot, "tool/examples/role_chain.json"),
+          path.join(projectRoot, "core/examples/authoring_stage.json"),
           "utf8",
         ),
       ),
@@ -234,7 +254,7 @@ async function start() {
     if (target.canceled) return null;
     const resolved = path.resolve(target.filePath);
     if (
-      resolved === path.join(projectRoot, "data/stage_balance.json") ||
+      resolved === path.join(projectRoot, "game/data/stage_balance.json") ||
       resolved.includes(path.sep + ".godot" + path.sep)
     )
       throw new Error("기존 운영 데이터·Godot 캐시에는 내보낼 수 없습니다.");

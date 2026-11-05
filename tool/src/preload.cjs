@@ -2,6 +2,12 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld(
   "arrowEditor",
   Object.freeze({
+    profileStatus: () => ipcRenderer.invoke("editor:profileStatus"),
+    inspectProfile: () => ipcRenderer.invoke("editor:inspectProfile"),
+    applyProfile: hash => ipcRenderer.invoke("editor:applyProfile", hash),
+    rollbackProfile: revision => ipcRenderer.invoke("editor:rollbackProfile", revision),
+    generateProfile: targets => ipcRenderer.invoke("editor:generateProfile", targets),
+    openLab: () => ipcRenderer.invoke("editor:openLab"),
     bootstrap: () => ipcRenderer.invoke("editor:bootstrap"),
     rememberSelection: (stageId, candidateId) => ipcRenderer.invoke("editor:rememberSelection", stageId, candidateId),
     save: (document, expectedRevision) =>

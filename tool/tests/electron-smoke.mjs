@@ -23,7 +23,11 @@ export async function runSmoke(
         assert.equal(await context.page(`typeof window.require`), "undefined");
         assert.equal(await context.page(`typeof window.process`), "undefined");
         assert.ok(await context.page(`!!document.querySelector('main')`));
-        result = { rendererReady: true, nodeIsolated: true };
+        await context.page(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent==='검증된 배치 로직');if(!b)throw Error('배치 로직 메뉴 누락');b.click();})()`);
+        await context.until(`document.querySelector('dialog.profile-dialog-container[open]')!==null`);
+        assert.ok(await context.page(`document.querySelector('dialog.profile-dialog-container').textContent.includes('적용한 학습 배치 로직이 없습니다')`));
+        await context.page(`(()=>{const dialog=document.querySelector('dialog.profile-dialog-container');[...dialog.querySelectorAll('button')].find(b=>b.textContent==='닫기').click();})()`);
+        result = { rendererReady: true, nodeIsolated: true, profileDialog: true };
         break;
       case "preferences": {
         const { runPreferences } = await import("./preferences-smoke.mjs");

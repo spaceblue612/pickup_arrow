@@ -1,4 +1,5 @@
-export type Cell = [number, number];
+import type { Cell, Direction, Arrow, Stage, Analysis, PlacementMetrics } from "../../core/contracts/types";
+export type { Cell, Direction, Arrow, Stage, Analysis, PlacementMetrics } from "../../core/contracts/types";
 export type BoardMode =
   "auto" | "region" | "add-region" | "remove-region" | "mask";
 export type BoardEdit = {
@@ -7,19 +8,6 @@ export type BoardEdit = {
   arrowId?: string;
   cells?: Cell[];
   offset?: Cell;
-};
-export type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
-export type Arrow = {
-  id: string;
-  head_cell: Cell;
-  cells: Cell[];
-  direction: Direction;
-};
-export type Stage = {
-  id: string;
-  grid_size: Cell;
-  blocked_cells: Cell[];
-  arrows: Arrow[];
 };
 export type Region = { id: string; name: string; cells: Cell[] };
 export type PlacementPhase = "existing" | "primary" | "filler";
@@ -55,15 +43,6 @@ export type Settings = {
   timeoutMs: number;
   textSizeOffset: number;
 };
-export type Analysis = {
-  available_arrow_ids: string[];
-  blockers_by_arrow: Record<string, string[]>;
-  dependents_by_arrow: Record<string, string[]>;
-  solution_order: string[];
-  dependency_depth: number;
-  solution_status: "solved" | "unsolvable";
-  path_scope: string;
-};
 export type Response = {
   validation: { valid: boolean; errors: string[] };
   analysis?: Analysis;
@@ -71,9 +50,14 @@ export type Response = {
   edit?: { accepted: boolean; event: string; errors: string[]; stage: Stage };
   placement?: { groups?: Record<string, PlacementPhase>; deviations?: string[]; attempts?: number; error: string; stage: Stage; primary: PlacementMetrics; final: PlacementMetrics; primary_target: number; primary_added: number; filler_target: number; filler_added: number };
 };
-export type PlacementMetrics = { arrow_count: number; occupied_tiles: number; contact_count: number; blocked_count: number; blocker_ratio?: number; turn_ratio: number };
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 export interface EditorAPI {
+  profileStatus(): Promise<Result<{revision:number;active:string|null;previous:string|null;profile:{sourceExperimentId:string;targets:number[];supportedScope:Record<string,number[]>}|null}>>;
+  inspectProfile(): Promise<Result<{review:{hash:string;pass:boolean;samples:{seed:number;scores:number[];targetMet:boolean}[]};profile:{id:string;targets:number[];supportedScope:Record<string,number[]>};notice:string}|null>>;
+  applyProfile(reviewHash:string): Promise<ReturnType<EditorAPI["profileStatus"]> extends Promise<infer T> ? T : never>;
+  rollbackProfile(revision:number): ReturnType<EditorAPI["profileStatus"]>;
+  generateProfile(targets:number[]): Promise<Result<{stage:Stage}>>;
+  openLab(): Promise<Result<void>>;
   bootstrap(): Promise<
     Result<{
       library: Library;

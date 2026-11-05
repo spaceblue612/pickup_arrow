@@ -82,7 +82,7 @@ export async function runPlacementControls({
     await page(`document.querySelectorAll('.placement-dock input[type=number]').length`),
     (await page(
       `document.querySelectorAll('.placement-dock tbody tr').length`,
-    )) * 6,
+    )) * 7,
   );
 
   assert.equal(await page(`document.querySelector('.placement-settings input[aria-label$=" 1단계 점유율"]').value`), "30");
@@ -94,7 +94,7 @@ export async function runPlacementControls({
   await page(`document.querySelector('[aria-label="길이 규칙 삭제"]').click()`);
   await until(`document.querySelector('.placement-dock tbody tr').textContent.includes('기초 랜덤')`);
 
-  for (const label of ["1단계 점유율", "채움률", "분포 균일도", "굴곡 비율", "막힌 화살", "다른 화살을 막는 화살"]) {
+  for (const label of ["1단계 점유율", "채움률", "분포 균일도", "흐름 유사성", "굴곡 비율", "막힌 화살", "다른 화살을 막는 화살"]) {
     const name = `전체 보드 ${label}`;
     await page(`(()=>{const input=document.querySelector('.placement-dock input[type=number][aria-label='+${JSON.stringify(JSON.stringify(name))}+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'25');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
     await until(`document.querySelector('.placement-settings input[type=number][aria-label='+${JSON.stringify(JSON.stringify(name))}+']').value==='25'`);
@@ -176,23 +176,34 @@ export async function runPlacementControls({
     "70",
   );
 
+  await page(`(()=>{const input=document.querySelector('.placement-settings input[aria-label$=" 흐름 유사성"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'85');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await until(`document.querySelectorAll('.placement-dock tbody tr')[1].querySelector('input[aria-label$=" 흐름 유사성"]').value==='85'`);
+  await page(`document.querySelectorAll('.placement-row-target')[0].click()`);
+  assert.equal(await page(`document.querySelector('.placement-settings input[aria-label$=" 흐름 유사성"]').value`), "");
+  await page(`(()=>{const input=document.querySelector('.placement-settings input[aria-label$=" 흐름 유사성"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'60');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await until(`document.querySelectorAll('.placement-dock tbody tr')[0].querySelector('input[aria-label$=" 흐름 유사성"]').value==='60'`);
+  await page(`document.querySelector('.placement-settings [aria-label="흐름 유사성 계산 설명"]').click()`);
+  await until(`!!document.querySelector('.placement-help-popup:popover-open')`);
+  assert.match(await page(`document.querySelector('.placement-help-popup:popover-open').textContent`), /1·2단계/);
+  await page(`document.querySelector('.placement-help-popup:popover-open').hidePopover()`);
+
   const sizes = [];
   for (const [width, height] of [
     [1100, 740],
     [1680, 1080],
   ]) {
-    // Wayland may apply the first resize after mapping the test window. Wait
-    // for the requested content size rather than measuring the previous one.
+    // Wait for the requested content size after mapping. The compositor can
+    // round the content height by one pixel when applying display scaling.
     let settled = false;
     for (let attempt = 0; attempt < 10; attempt++) {
       window.setContentSize(width, height);
       await delay(100);
       settled = await page(
-        `Math.abs(innerWidth-${width})<=24 && innerHeight===${height}`,
+        `Math.abs(innerWidth-${width})<=24 && Math.abs(innerHeight-${height})<=1`,
       );
       if (settled) break;
     }
-    assert.equal(settled, true, `window resize settles at ${width}×${height}`);
+    assert.equal(settled, true, `window resize settles at ${width}×${height}; actual ${JSON.stringify(await page("({width:innerWidth,height:innerHeight,scale:devicePixelRatio})"))}`);
     await page(
       `new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`,
     );
@@ -271,6 +282,8 @@ export async function runPlacementControls({
   );
   const persistedRecovery = await store.recovery();
   assert.equal(persistedRecovery.draft.placementSettings.inputs[region].fill, 70);
+  assert.equal(persistedRecovery.draft.placementSettings.inputs[region].flowSimilarity, 85);
+  assert.equal(persistedRecovery.draft.placementSettings.inputs[""].flowSimilarity, 60);
   const fixture = saved.stages.at(-1).candidates[0].versions.at(-1).draft;
   const regionCells = new Set(fixture.regions[0].cells.map(cell => cell.join(",")));
   const keptIds = fixture.stage.arrows.filter(arrow => !arrow.cells.every(cell => regionCells.has(cell.join(",")))).map(arrow => arrow.id).sort();

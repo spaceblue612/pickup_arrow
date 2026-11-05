@@ -1,0 +1,13 @@
+{
+  "name": "@pickup-arrow/game",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "godot --path .",
+    "editor": "godot --editor --path .",
+    "test": "node ../core/tooling/run-godot-tests.mjs game"
+  },
+  "dependencies": {
+    "@pickup-arrow/core": "*"
+  }
+}

@@ -6,6 +6,7 @@ const FIELDS = {
   stage1: { label: "1단계 점유율", unit: "%", min: 0, max: 100 },
   fill: { label: "채움률", unit: "%", min: 0, max: 100 },
   uniformity: { label: "분포 균일도", unit: "%", min: 0, max: 100 },
+  flowSimilarity: { label: "흐름 유사성", unit: "%", min: 0, max: 100 },
   bends: { label: "굴곡 비율", unit: "%", min: 0, max: 100 },
   blocker: { label: "다른 화살을 막는 화살", unit: "%", min: 0, max: 100 },
   participation: { label: "막힌 화살", unit: "%", min: 0, max: 100 },
@@ -165,6 +166,10 @@ export function PlacementSettings(
         {field("uniformity")}
       </fieldset>
       <fieldset>
+        <legend>흐름 설정 · 1·2단계</legend>
+        {field("flowSimilarity")}
+      </fieldset>
+      <fieldset>
         <legend>화살 설정 · 1단계</legend>
         <div className="placement-field">
           <div className="section-heading"><strong><PlacementHelp topic="length">길이 규칙</PlacementHelp></strong><button className="pill bordered" onClick={() => props.setLengthRules(current => ({ ...current, [selectedId]: [...(current[selectedId] ?? []), { id: crypto.randomUUID(), length: "", amount: "", unit: "count" }] }))}>＋ 길이 추가</button></div>
@@ -303,12 +308,14 @@ export function PlacementTable(
             <tr className="placement-column-groups">
               <th scope="col" rowSpan={2}>대상</th>
               <th scope="colgroup" colSpan={3}>보드·공간 설정</th>
+              <th scope="colgroup" colSpan={1}>흐름 · 1·2단계</th>
               <th scope="colgroup" colSpan={5}>화살 설정 · 1단계</th>
             </tr>
             <tr>
               <th scope="col"><PlacementHelp topic="stage1">1단계 점유율 %</PlacementHelp></th>
               <th scope="col"><PlacementHelp topic="fill">2단계 채움률 %</PlacementHelp></th>
               <th scope="col"><PlacementHelp topic="uniformity">2단계 균일도 %</PlacementHelp></th>
+              <th scope="col"><PlacementHelp topic="flowSimilarity">흐름 유사성 %</PlacementHelp></th>
               <th scope="col">
                 <PlacementHelp topic="length">길이 규칙</PlacementHelp>
               </th>
@@ -337,6 +344,7 @@ export function PlacementTable(
                 <td>{value(id, name, "stage1")}</td>
                 <td>{value(id, name, "fill")}</td>
                 <td>{value(id, name, "uniformity")}</td>
+                <td>{value(id, name, "flowSimilarity")}</td>
                 <td>
                   {(props.lengthRules[id] ?? []).length ? (props.lengthRules[id] ?? []).map(rule => <div key={rule.id}>{rule.length || "—"}타일 · {rule.amount || "—"}{rule.unit === "count" ? "개" : "% 목표"}</div>) : "기초 랜덤"}
                 </td>

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { CoreHost } from "../src/core-host.mjs";
+import { CoreHost } from "../../core/host/godot-host.mjs";
 import { planArrowMerge } from "../src/arrow-merge.mjs";
 import {
   resizeBend,
@@ -11,13 +11,13 @@ import {
 } from "../src/arrow-geometry.mjs";
 const stage = JSON.parse(
   await readFile(
-    new URL("../examples/role_chain.json", import.meta.url),
+    new URL("../../core/examples/authoring_stage.json", import.meta.url),
     "utf8",
   ),
 );
 const settings = {
   godot: process.env.ARROW_GODOT || "godot",
-  project: fileURLToPath(new URL("../../", import.meta.url)),
+  project: fileURLToPath(new URL("../../core/", import.meta.url)),
   timeoutMs: 15000,
 };
 test("reversing heads and tails preserves straight and bent bodies and derives the new direction", async () => {

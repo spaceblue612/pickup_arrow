@@ -1,0 +1,40 @@
+{
+  "engineHash": "14dcd35b660bed0b791237e8bd9ba59f57e5f2ac949a36ea476981cf6d2938e9",
+  "pass": true,
+  "samples": [
+    {
+      "behavior": "random_fill/v1",
+      "seed": 42,
+      "solvable": true,
+      "reproducible": true,
+      "arrows": 21,
+      "relations": 0
+    },
+    {
+      "behavior": "random_fill/v1",
+      "seed": 135,
+      "solvable": true,
+      "reproducible": true,
+      "arrows": 25,
+      "relations": 0
+    },
+    {
+      "behavior": "parallel_flow/v1",
+      "seed": 42,
+      "solvable": true,
+      "reproducible": true,
+      "arrows": 27,
+      "relations": 9
+    },
+    {
+      "behavior": "parallel_flow/v1",
+      "seed": 135,
+      "solvable": true,
+      "reproducible": true,
+      "arrows": 27,
+      "relations": 9
+    }
+  ],
+  "verifiedAt": "2026-11-02T09:19:27.856Z",
+  "command": "node tool/tests/verify-placement-behavior.mjs"
+}

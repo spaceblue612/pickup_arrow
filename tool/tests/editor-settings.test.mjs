@@ -1,13 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { validSettings } from "../src/editor-settings.mjs";
+import { validSettings, migrateProjectSettings } from "../src/editor-settings.mjs";
 
 const previous = {
   godot: "godot",
   project: path.resolve(".."),
   timeoutMs: 30000,
 };
+test("monorepo migration moves old local defaults to core and preserves custom projects", () => {
+  const repository = path.resolve("..");
+  for (const project of [repository, path.join(repository, "game")]) {
+    const source = { ...previous, project };
+    assert.deepEqual(migrateProjectSettings(source, repository), { ...source, project: path.join(repository, "core") });
+    assert.equal(source.project, project);
+  }
+  const custom = { ...previous, project: path.join(repository, "external-project") };
+  assert.equal(migrateProjectSettings(custom, repository), custom);
+});
 test("old preferences gain larger default text without losing core settings", () => {
   assert.deepEqual(validSettings(previous), { ...previous, textSizeOffset: 2 });
   assert.equal("textSizeOffset" in previous, false);

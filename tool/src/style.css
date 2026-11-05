@@ -1641,3 +1641,5 @@ dialog::backdrop {
   color: var(--muted);
 }
 .clear-target-label select { width: 100%; min-width: 0; padding: 4px 2px; font-size: inherit; }
+.profile-dialog{max-width:760px;max-height:85vh;overflow:auto;padding:24px;background:var(--surface-indigo);border:1px solid var(--hairline);border-radius:12px}.profile-dialog p{line-height:1.7}.profile-dialog button{border:1px solid var(--hairline);padding:8px 12px;margin:6px}.profile-dialog .actions{display:flex;gap:10px;flex-wrap:wrap}
+.profile-dialog-container{width:min(760px,94vw)}.profile-dialog-container .profile-dialog{border:0;border-radius:0;max-height:85vh}

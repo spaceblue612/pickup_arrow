@@ -1,0 +1,14 @@
+{
+  "name": "@pickup-arrow/llm-connections",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./catalog": "./catalog.mjs",
+    "./profiles": "./profiles.mjs",
+    "./codex": "./codex.mjs",
+    "./client": "./client.mjs",
+    "./ui": "./ui/connection-panel.js",
+    "./ui.css": "./ui/connection-panel.css"
+  }
+}

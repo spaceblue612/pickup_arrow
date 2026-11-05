@@ -1,7 +1,27 @@
 {
   "name": "pickup-arrow",
+  "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "core",
+    "game",
+    "tool",
+    "server"
+  ],
   "scripts": {
-    "start": "npm --prefix tool start"
+    "setup": "node core/tooling/setup-workspace.mjs",
+    "postinstall": "node core/tooling/setup-workspace.mjs",
+    "start": "npm run start:tool",
+    "start:lab": "npm run start:lab --workspace pickup-arrow-editor",
+    "start:tool": "npm run start --workspace pickup-arrow-editor",
+    "start:game": "npm run setup && npm run start --workspace @pickup-arrow/game",
+    "editor:game": "npm run setup && npm run editor --workspace @pickup-arrow/game",
+    "build": "npm run build --workspace pickup-arrow-editor",
+    "test": "node core/tooling/test-workspace.mjs",
+    "test:core": "npm run test --workspace @pickup-arrow/core",
+    "test:game": "npm run setup && npm run test --workspace @pickup-arrow/game",
+    "test:tool": "npm run test --workspace pickup-arrow-editor",
+    "test:integrations": "npm run test:integrations --workspace pickup-arrow-editor",
+    "test:server": "npm run test --workspace @pickup-arrow/server"
   }
 }

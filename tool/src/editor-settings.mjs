@@ -1,6 +1,13 @@
 import path from "node:path";
 import { TEXT_SIZE } from "./text-size.mjs";
 
+export function migrateProjectSettings(settings, repositoryRoot) {
+  const configured = path.resolve(settings.project);
+  if (![repositoryRoot, path.join(repositoryRoot, "game")].some(value => path.resolve(value) === configured))
+    return settings;
+  return { ...settings, project: path.join(repositoryRoot, "core") };
+}
+
 export function validSettings(value) {
   if (
     !value ||

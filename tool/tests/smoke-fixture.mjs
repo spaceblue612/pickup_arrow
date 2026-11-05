@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 export async function createSmokeDraft(id) {
   const stage = JSON.parse(
     await readFile(
-      new URL("../examples/role_chain.json", import.meta.url),
+      new URL("../../core/examples/authoring_stage.json", import.meta.url),
       "utf8",
     ),
   );

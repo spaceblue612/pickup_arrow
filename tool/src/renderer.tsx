@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { summarizeCells, summarizePlacement } from "./board-metrics.mjs";
 import { TEXT_SIZE } from "./text-size.mjs";
+import { ProfilePanel } from "./ProfilePanel";
 import { BoardEditor } from "./BoardEditor";
 import { solutionFeedback } from "./solution-feedback.mjs";
 import type { SolutionFeedback } from "./solution-feedback.mjs";
@@ -923,8 +924,24 @@ function App() {
           >
             흐름 분석
           </button>
+          <button className="pill" onClick={() => void window.arrowEditor.openLab().then(unwrap).catch(fail)}>배치 실험실 ↗</button>
         </nav>
         <div className="topbar-right">
+          <ProfilePanel canGenerate={!!draft && !busy && !recovery} onGenerated={stage => {
+            const source = draftRef.current;
+            if (!source) return;
+            const next = clone(source);
+            next.stage = { ...stage, id: source.stage.id };
+            next.regions = [];
+            next.roles = {};
+            next.placementGroups = {};
+            next.arrowOrigins = {};
+            next.placementBatch = undefined;
+            commit(next, true);
+            setSelected("");
+            setMessage("검증한 배치 로직으로 만든 판을 적용했습니다. 실행 취소할 수 있습니다.");
+          }}/>
+
           <span className="eyebrow">EDITOR / FIRST WORKING BUILD</span>
           <button
             className="circle"
