@@ -1,3 +1,7 @@
+import {
+  savedExportSelection,
+  exportSelectionChanged,
+} from "./export-selection.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import type { Library, GameExportEntry, GameExportList, Result } from "./types";
 const unwrap = <T,>(r: Result<T>): T => {
@@ -6,9 +10,11 @@ const unwrap = <T,>(r: Result<T>): T => {
 };
 export function GameExportPanel({
   library,
+  editorSelections = {},
   onClose,
 }: {
   library: Library;
+  editorSelections?: Record<string, GameExportEntry | null>;
   onClose: () => void;
 }) {
   const completedDialog = useRef<HTMLDialogElement>(null);
@@ -166,17 +172,23 @@ export function GameExportPanel({
           <h3>제작 맵</h3>
           <div className="export-scroll">
             {library.stages
-              .filter((s) => !s.archived)
+              .filter(
+                (s) =>
+                  !s.archived &&
+                  s.candidates.some((c) => c.versions.length > 0),
+              )
               .map((s) => {
-                const candidate =
-                  s.candidates.find(
-                    (c) =>
-                      c.id === (choices[s.id]?.candidate ?? s.mainCandidateId),
-                  ) ?? s.candidates[0];
-                const version =
-                  candidate?.versions.find(
-                    (v) => v.id === choices[s.id]?.version,
-                  ) ?? candidate?.versions.at(-1);
+                const selected = savedExportSelection(
+                  s,
+                  choices[s.id],
+                  editorSelections[s.id],
+                );
+                const candidate = s.candidates.find(
+                  (c) => c.id === selected?.candidate_id,
+                );
+                const version = candidate?.versions.find(
+                  (v) => v.id === selected?.version_id,
+                );
                 const added = list.entries.some((e) => e.stage_id === s.id);
                 return (
                   <article
@@ -193,7 +205,7 @@ export function GameExportPanel({
                     <select
                       aria-label={`${s.id} 후보`}
                       value={candidate?.id ?? ""}
-                      disabled={busy || added}
+                      disabled={busy || !!drag}
                       onChange={(e) =>
                         setChoices({
                           ...choices,
@@ -201,16 +213,18 @@ export function GameExportPanel({
                         })
                       }
                     >
-                      {s.candidates.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
+                      {s.candidates
+                        .filter((c) => c.versions.length > 0)
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
                     </select>
                     <select
                       aria-label={`${s.id} 버전`}
                       value={version?.id ?? ""}
-                      disabled={busy || added}
+                      disabled={busy || !!drag}
                       onChange={(e) =>
                         setChoices({
                           ...choices,
@@ -258,6 +272,19 @@ export function GameExportPanel({
               const source = library.stages.find((s) => s.id === e.stage_id),
                 c = source?.candidates.find((c) => c.id === e.candidate_id),
                 v = c?.versions.find((v) => v.id === e.version_id);
+              const selected = savedExportSelection(
+                source,
+                choices[e.stage_id],
+                editorSelections[e.stage_id],
+              );
+              const changed = exportSelectionChanged(e, selected);
+              const selectedCandidate = source?.candidates.find(
+                (c) => c.id === selected?.candidate_id,
+              );
+              const selectedVersionIndex =
+                selectedCandidate?.versions.findIndex(
+                  (v) => v.id === selected?.version_id,
+                ) ?? -1;
               const invalid = !source || source.archived || !v;
               return (
                 <article
@@ -310,6 +337,21 @@ export function GameExportPanel({
                         : "?"}{" "}
                       · {v?.draft.stage.grid_size.join(" × ")}
                     </span>
+                    {changed && (
+                      <span>
+                        변경 대상: {selectedCandidate?.name} · 버전{" "}
+                        {selectedVersionIndex + 1}
+                      </span>
+                    )}
+                    {!changed && selected && (
+                      <span>선택한 저장 맵과 전송 대상이 같습니다.</span>
+                    )}
+                    {!selected && (
+                      <span>
+                        내보낼 저장 버전을 선택해 주세요. 미저장 맵은
+                        제외됩니다.
+                      </span>
+                    )}
                     {invalid && (
                       <span className="export-error">
                         삭제·보관되었거나 지정 버전이 없습니다.
@@ -340,24 +382,15 @@ export function GameExportPanel({
                       ↓
                     </button>
                     <button
-                      disabled={
-                        busy ||
-                        !!drag ||
-                        !c?.versions.length ||
-                        invalid ||
-                        v?.id === c.versions.at(-1)?.id
-                      }
+                      data-testid="update-export-map"
+                      disabled={busy || !!drag || !changed}
                       onClick={() =>
                         void persist(
-                          list.entries.map((x, j) =>
-                            j === i
-                              ? { ...x, version_id: c!.versions.at(-1)!.id }
-                              : x,
-                          ),
+                          list.entries.map((x, j) => (j === i ? selected! : x)),
                         )
                       }
                     >
-                      최신 저장 버전으로 갱신
+                      선택한 저장 맵으로 갱신
                     </button>
                     <button
                       disabled={busy || !!drag}

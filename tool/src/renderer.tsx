@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { summarizeCells, summarizePlacement } from "./board-metrics.mjs";
 import { TEXT_SIZE } from "./text-size.mjs";
 import { LiveBoardStats } from "./LiveBoardStats";
+import { savedSelectionForDraft } from "./export-selection.mjs";
 import { GameExportPanel } from "./GameExportPanel";
 import { ProfilePanel } from "./ProfilePanel";
 import { BoardEditor } from "./BoardEditor";
@@ -33,6 +34,7 @@ import type {
   Analysis,
   Response,
   Result,
+  GameExportEntry,
 } from "./types";
 import "./style.css";
 
@@ -57,6 +59,7 @@ type Mode = BoardMode;
 
 function App() {
   const [gameExportOpen, setGameExportOpen] = useState(false);
+  const [exportSelections, setExportSelections] = useState<Record<string, GameExportEntry | null>>({});
   const [mergePrompt, setMergePrompt] = useState<null | {
     keptId: string; removedId: string; cell: Cell; resolve: (accepted: boolean) => void;
   }>(null);
@@ -183,6 +186,9 @@ function App() {
     draftRef.current = clone(next);
     setDraft(draftRef.current);
     setCandidateId(candidate);
+    const savedCandidate = libraryRef.current.stages.find(s => s.id === next.stage.id)?.candidates.find(c => c.id === candidate);
+    const savedVersion = !isDirty ? [...(savedCandidate?.versions ?? [])].reverse().find(v => same(v.draft, next)) : undefined;
+    setExportSelections(previous => ({...previous, [next.stage.id]: savedVersion && candidate ? {stage_id:next.stage.id,candidate_id:candidate,version_id:savedVersion.id} : null}));
     setDirty(isDirty);
     setSelected("");
     setRegionId("");
@@ -530,6 +536,7 @@ function App() {
       await persist(next);
       if (draftRef.current?.stage.id === savedId) {
         setCandidateId(c.id);
+        setExportSelections(previous => ({...previous,[savedId]:{stage_id:savedId,candidate_id:c.id,version_id:c.versions.at(-1)!.id}}));
         if (same(draftRef.current, savedDraft)) setDirty(false);
       }
       setMessage(c.name + " · v" + c.versions.length + " 저장 완료");
@@ -942,6 +949,13 @@ function App() {
     next.targets[name] = number;
     commit(next);
   }
+  const editorExportSelections = {...exportSelections};
+  if (gameExportOpen && entry) {
+    const previewVersion = candidatePreview ? entry.candidates.find(c => c.id === candidatePreview.id)?.versions.at(-1) : undefined;
+    editorExportSelections[entry.id] = candidatePreview && previewVersion
+      ? {stage_id:entry.id,candidate_id:candidatePreview.id,version_id:previewVersion.id}
+      : savedSelectionForDraft(entry,candidateId,draft?.stage,exportSelections[entry.id]);
+  }
   return (
     <>
       <header className="topbar" inert={Boolean(recovery)}>
@@ -984,7 +998,7 @@ function App() {
           }}/>
 
           <button className="pill bordered" disabled={!ready || busy || saving} onClick={() => setGameExportOpen(true)}>게임 내보내기</button>
-          {gameExportOpen && <GameExportPanel library={library} onClose={() => setGameExportOpen(false)}/>}
+          {gameExportOpen && <GameExportPanel library={library} editorSelections={editorExportSelections} onClose={() => setGameExportOpen(false)}/>}
           <span className="eyebrow">EDITOR / FIRST WORKING BUILD</span>
           <button
             className="circle"
@@ -1826,6 +1840,7 @@ function App() {
                             if (v)
                               guarded(() => {
                                 commit(clone(v.draft), true);
+                                setExportSelections(previous => ({...previous,[v.draft.stage.id]:{stage_id:v.draft.stage.id,candidate_id:candidate.id,version_id:v.id}}));
                                 setMessage(
                                   "과거 상태를 불러왔습니다. 저장하면 새 버전으로 남습니다.",
                                 );

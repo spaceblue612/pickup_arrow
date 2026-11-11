@@ -4,6 +4,9 @@ import path from "node:path";
 import { prepareSmokeFixture } from "./smoke-fixture.mjs";
 export async function runGameExport(ctx) {
   const { window, page, until, click, directory } = ctx;
+  await page(
+    `window.arrowEditor.saveGameExportList({schema_version:1,entries:[]})`,
+  );
   const a = await prepareSmokeFixture(ctx),
     b = await prepareSmokeFixture(ctx);
   await click("게임 내보내기");
