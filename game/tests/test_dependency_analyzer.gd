@@ -9,7 +9,7 @@ var _failures := PackedStringArray()
 func _init() -> void:
 	_test_three_arrow_chain()
 	_test_self_cycle()
-	_test_generated_stages_are_deterministic_and_solvable()
+	_test_exported_stages_are_deterministic_and_solvable()
 	_finish()
 
 
@@ -90,12 +90,12 @@ func _test_self_cycle() -> void:
 	_expect(analysis["initial_extractable_count"] == 0, "Self-block graph has no initial move")
 
 
-func _test_generated_stages_are_deterministic_and_solvable() -> void:
+func _test_exported_stages_are_deterministic_and_solvable() -> void:
 	for stage_id: String in STAGE_CATALOG.get_stage_ids():
 		var first_stage: Dictionary = STAGE_CATALOG.get_stage(stage_id)
 		var second_stage: Dictionary = STAGE_CATALOG.get_stage(stage_id)
-		var first_analysis: Dictionary = first_stage["dependency_analysis"]
-		var second_analysis: Dictionary = second_stage["dependency_analysis"]
+		var first_analysis: Dictionary = DEPENDENCY_ANALYZER.analyze(first_stage["arrows"], first_stage["grid_size"])
+		var second_analysis: Dictionary = DEPENDENCY_ANALYZER.analyze(second_stage["arrows"], second_stage["grid_size"])
 
 		_expect(first_analysis == second_analysis, "%s analysis is deterministic" % stage_id)
 		_expect(first_analysis["is_acyclic"], "%s dependency graph is acyclic" % stage_id)

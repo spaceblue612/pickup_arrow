@@ -1,12 +1,12 @@
 extends SceneTree
 
-const STAGE_CATALOG := preload("res://scripts/stage_catalog.gd")
-const DEPENDENCY_TARGETING := preload("res://addons/pickup_core/dependency_targeting.gd")
-const GENERATION_QUALITY := preload("res://addons/pickup_core/generation_quality.gd")
+const STAGE_CATALOG := preload("res://tests/fixtures/generation/legacy_stage_catalog.gd")
+const DEPENDENCY_TARGETING := preload("res://scripts/dependency_targeting.gd")
+const GENERATION_QUALITY := preload("res://scripts/generation_quality.gd")
 
 const CASE_IDS := ["STAGE-007", "STAGE-008", "STAGE-009", "STAGE-010"]
 const MAX_GENERATION_MSEC := 10000
-const ACCEPTANCE_PATH := "res://tests/requirements/map_generation_acceptance.json"
+const ACCEPTANCE_PATH := "res://tests/fixtures/generation/map_generation_acceptance.json"
 
 var _failures := PackedStringArray()
 

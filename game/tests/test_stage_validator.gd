@@ -65,12 +65,9 @@ func _test_malformed_stage_data() -> void:
 
 func _test_generation_target_is_separate() -> void:
 	var stage := _stage()
-	var profile: Dictionary = CATALOG.get_stage_profile("STAGE-001")
-	var shape: Dictionary = profile["shape_target"]
-	shape["min_direction_count"] = 4
-	stage["generation_profile"] = profile
+	stage["generation_profile"] = {"shape_target": {"min_direction_count": 4}}
 	_expect(VALIDATOR.validate_stage(stage)["is_valid"], "Runtime validity ignores generation targets")
-	_expect(not CATALOG.validate_stage(stage)["is_valid"], "Catalog compatibility still enforces shape targets")
+	_expect(CATALOG.validate_stage(stage)["is_valid"], "Fixed catalog checks playable rules only")
 	var board := BOARD_STATE.new()
 	_expect(board.load_stage_definition(stage)["event"] == "stage_loaded", "Playable data can load despite an unmet generation target")
 

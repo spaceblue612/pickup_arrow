@@ -1,5 +1,6 @@
 extends SceneTree
 
+const FIXTURE := preload("res://tests/stage_fixture.gd")
 const STAGE_CATALOG := preload("res://scripts/stage_catalog.gd")
 const PATH_RULE := preload("res://addons/pickup_core/path_rule.gd")
 const BOARD_STATE := preload("res://scripts/board_state.gd")
@@ -8,6 +9,7 @@ var _failures := PackedStringArray()
 
 
 func _init() -> void:
+	FIXTURE.install()
 	_test_path_rule()
 	_test_board_state_transitions()
 	_test_valid_solution_orders()
@@ -92,7 +94,7 @@ func _test_board_state_transitions() -> void:
 	_expect(board.phase == BOARD_STATE.Phase.READY, "Blocked selection preserves READY phase")
 	_expect(board.get_remaining_arrow_ids() == initial_ids, "Blocked selection preserves arrows")
 
-	var first_solution_id: String = stage_one["solution_order"][0]
+	var first_solution_id: String = FIXTURE.solution(stage_one)[0]
 	var extracting: Dictionary = board.select_arrow(first_solution_id)
 	_expect(extracting["event"] == "extraction_requested", "Clear selection requests extraction")
 	_expect(board.phase == BOARD_STATE.Phase.EXTRACTING, "Clear selection enters EXTRACTING phase")
@@ -107,7 +109,7 @@ func _test_valid_solution_orders() -> void:
 	var stage_ids := PackedStringArray(["STAGE-001", "STAGE-002", "STAGE-003", "STAGE-004"])
 	for stage_id: String in stage_ids:
 		var stage_definition: Dictionary = STAGE_CATALOG.get_stage(stage_id)
-		var solution_order: PackedStringArray = stage_definition["solution_order"]
+		var solution_order: PackedStringArray = FIXTURE.solution(stage_definition)
 		_expect(board.load_stage(stage_id)["event"] == "stage_loaded", "%s loads for solution test" % stage_id)
 		for arrow_id: String in solution_order:
 			_expect(board.select_arrow(arrow_id)["event"] == "extraction_requested", "%s selects %s" % [stage_id, arrow_id])

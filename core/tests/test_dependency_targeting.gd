@@ -1,7 +1,7 @@
 extends SceneTree
 
-const DEPENDENCY_TARGETING := preload("res://addons/pickup_core/dependency_targeting.gd")
-const STAGE_CATALOG := preload("res://scripts/stage_catalog.gd")
+const DEPENDENCY_TARGETING := preload("res://scripts/dependency_targeting.gd")
+const STAGE_CATALOG := preload("res://tests/fixtures/generation/legacy_stage_catalog.gd")
 
 var _failures := PackedStringArray()
 

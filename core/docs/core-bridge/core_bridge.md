@@ -17,16 +17,16 @@ Godot 4.7.1 + GDScript 게임과 외부 제작 도구가 같은 규칙을 호출
 | `PathRule` | 점유 좌표 색인, 머리 앞 직선 경로의 방해 화살표 조회, 제거 가능 판정 |
 | `StageValidator` | 화면·생성 설정과 독립적인 런타임 보드 검증 |
 | `BoardState` | 로딩, 선택, 제거 완료, 클리어 상태 전환 |
-| `StageCatalog` | 기존 밸런스 snapshot 로딩, 스테이지 순서, 생성 호출, 호환용 종합 검증 |
+| `StageCatalog` | 툴의 고정 맵 묶음 로딩, 내보낸 순서 관리, 규칙 검증 |
 | 기존 생성·분석 모듈 | 후보 구성, 공통 경로 판정을 사용한 풀이 순서·의존 관계, 생성 목표 및 형상 지표 |
 | `StageJsonCodec` | JSON 좌표 배열과 Godot 런타임 데이터 사이의 변환 |
 | `CoreRequest` / CLI | 요청 검사, 코어 호출, 결과 JSON과 종료 코드 |
 
 게임은 `BoardState`와 `PathRule`을 직접 사용합니다. CLI도 같은 `BoardState`를 사용하며, 애니메이션을 기다리는 대신 허용된 선택 직후 제거 완료를 호출합니다.
 
-`BoardState.load_stage_definition()`은 게임 규칙만 검사합니다. `StageCatalog.validate_stage()`는 호환용 API로서 게임 규칙 검사 후 기존 `generation_profile.shape_target`도 검사합니다. 생성 완료 시에는 이 종합 검사를 유지합니다. 생성 목표를 충족하지 못해도 규칙상 플레이 가능한 수동 맵을 구분할 수 있습니다.
+`BoardState.load_stage_definition()`과 게임의 `StageCatalog.validate_stage()`는 플레이 규칙만 검사합니다. 생성 실험의 프로필·형상 목표 검사는 게임 실행 경로에서 제거했으며, 기존 실험 회귀 자료는 `core/tests/fixtures/generation/`에 보존합니다.
 
-공용 `BoardState`는 전달된 보드의 상태 전환만 담당합니다. 게임의 `GameBoardState`가 이를 확장하여 `StageCatalog`의 ID 로딩·다음 스테이지 진행을 담당합니다. 공용 프로젝트는 게임의 스테이지 snapshot이나 화면 없이 실행할 수 있습니다. 게임에서는 같은 소스를 `res://addons/pickup_core/`로 연결합니다.
+공용 `BoardState`는 전달된 보드의 상태 전환만 담당합니다. 게임의 `GameBoardState`가 이를 확장하여 `StageCatalog`의 ID 로딩·다음 스테이지 진행을 담당합니다. 공용 프로젝트는 게임의 고정 맵 묶음이나 화면 없이 실행할 수 있습니다. 게임에서는 같은 소스를 `res://addons/pickup_core/`로 연결합니다.
 
 ## 실행
 

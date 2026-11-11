@@ -1,7 +1,7 @@
 extends SceneTree
 
-const STAGE_CATALOG := preload("res://scripts/stage_catalog.gd")
-const GENERATION_QUALITY := preload("res://addons/pickup_core/generation_quality.gd")
+const STAGE_CATALOG := preload("res://tests/fixtures/generation/legacy_stage_catalog.gd")
+const GENERATION_QUALITY := preload("res://scripts/generation_quality.gd")
 
 var _failures := PackedStringArray()
 

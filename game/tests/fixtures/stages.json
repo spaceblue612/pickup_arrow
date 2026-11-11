@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "stages": [
+    {
+      "id": "STAGE-001",
+      "grid_size": [
+        9,
+        9
+      ],
+      "blocked_cells": [],
+      "arrows": [
+        {
+          "id": "A",
+          "head_cell": [
+            2,
+            2
+          ],
+          "cells": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "direction": "UP"
+        },
+        {
+          "id": "B",
+          "head_cell": [
+            2,
+            1
+          ],
+          "cells": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "direction": "LEFT"
+        }
+      ]
+    },
+    {
+      "id": "STAGE-002",
+      "grid_size": [
+        9,
+        9
+      ],
+      "blocked_cells": [],
+      "arrows": [
+        {
+          "id": "A",
+          "head_cell": [
+            2,
+            2
+          ],
+          "cells": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "direction": "UP"
+        },
+        {
+          "id": "B",
+          "head_cell": [
+            2,
+            1
+          ],
+          "cells": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "direction": "LEFT"
+        }
+      ]
+    },
+    {
+      "id": "STAGE-003",
+      "grid_size": [
+        9,
+        9
+      ],
+      "blocked_cells": [],
+      "arrows": [
+        {
+          "id": "A",
+          "head_cell": [
+            2,
+            2
+          ],
+          "cells": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "direction": "UP"
+        },
+        {
+          "id": "B",
+          "head_cell": [
+            2,
+            1
+          ],
+          "cells": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "direction": "LEFT"
+        }
+      ]
+    },
+    {
+      "id": "STAGE-004",
+      "grid_size": [
+        9,
+        9
+      ],
+      "blocked_cells": [],
+      "arrows": [
+        {
+          "id": "A",
+          "head_cell": [
+            2,
+            2
+          ],
+          "cells": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "direction": "UP"
+        },
+        {
+          "id": "B",
+          "head_cell": [
+            2,
+            1
+          ],
+          "cells": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "direction": "LEFT"
+        }
+      ]
+    }
+  ]
+}

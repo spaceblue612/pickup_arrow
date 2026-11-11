@@ -4,7 +4,7 @@
 
 | 작업 | 문서 |
 |---|---|
-| 툴 맵 연결 | [현재 구조 분석·게임 연결 설계](tool-map-integration/design.md) |
+| 툴 맵 연결 | [연결 설계·일정](tool-map-integration/design.md), [구현·검증 결과](tool-map-integration/implementation.md) |
 | 게임 생성·난이도 | [스테이지 설정 적용 가이드](game-generation/레벨_난이도_적용_가이드.md), [난이도 수치 항목 조사](game-generation/스테이지_난이도_수치_항목.md), [맞물림 제어 설계 이력](game-generation/요구사항2_브레인스토밍_결과.md) |
 | 원요구사항 | [완료 요청 원문](requirements/03_Done/), [요청 보관함](requirements/00_inbox/) |
 | 게임 개발 이력 | [현재 설계](history/current-design/current-design.yaml), [스프린트 목록](history/sprint-index.yaml), [프로젝트 상태](history/project-state.yaml) |

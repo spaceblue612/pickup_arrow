@@ -14,7 +14,7 @@ var _failures := PackedStringArray()
 func _init() -> void:
 	_test_round_trip()
 	_test_rule_agreement()
-	_test_generated_solution_replay()
+	_test_exported_solution_replay()
 	_test_request_errors()
 	_finish()
 
@@ -103,8 +103,8 @@ func _test_rule_agreement() -> void:
 	_expect(invalid_id["action"]["event"] == "selection_invalid", "Unknown arrow is a normal game selection result")
 
 
-func _test_generated_solution_replay() -> void:
-	for stage_id: String in ["STAGE-001", "STAGE-004"]:
+func _test_exported_solution_replay() -> void:
+	for stage_id: String in CATALOG.get_stage_ids():
 		var stage: Dictionary = CATALOG.get_stage(stage_id)
 		var decoded := CODEC.decode_stage(CODEC.encode_stage(stage))
 		_expect(decoded["errors"].is_empty(), "Generated stage converts to runtime JSON")

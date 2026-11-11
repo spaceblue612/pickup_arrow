@@ -63,41 +63,10 @@ func _run_manual_check() -> void:
 
 
 func _test_mask_normalization_and_guards() -> void:
-	var normalized := STAGE_CATALOG.normalize_board_config({
-		"grid_size": Vector2i(4, 3),
-		"mask_rows": [".#..", "....", "##.."],
-	})
-	_expect(normalized["error"].is_empty(), "Valid dot mask normalizes")
-	_expect(
-		normalized["blocked_cells"] \
-				== [Vector2i(2, 1), Vector2i(1, 3), Vector2i(2, 3)],
-		"Dot mask uses row-major one-based blocked coordinates"
-	)
-	_expect(
-		STAGE_CATALOG.normalize_board_config({
-			"grid_size": Vector2i(3, 2),
-			"mask_rows": ["..."],
-		})["error"] == "Mask row count must match grid height",
-		"Mask row count is validated"
-	)
-	_expect(
-		not STAGE_CATALOG.normalize_board_config({
-			"grid_size": Vector2i(2, 2),
-			"mask_rows": ["..", ".x"],
-		})["error"].is_empty(),
-		"Unsupported mask symbols are rejected"
-	)
-	_expect(
-		not STAGE_CATALOG.normalize_board_config({
-			"grid_size": Vector2i(2, 2),
-			"mask_rows": ["##", "##"],
-		})["error"].is_empty(),
-		"Fully blocked masks are rejected"
-	)
-	_expect(STAGE_CATALOG.validate_grid_size(Vector2i(99, 99)).is_empty(), "99x99 passes the resource guard")
-	_expect(STAGE_CATALOG.validate_grid_size(Vector2i(999, 10)).is_empty(), "A 999x10 board passes the resource guard")
-	_expect(not STAGE_CATALOG.validate_grid_size(Vector2i(1000, 1)).is_empty(), "A side above 999 is rejected")
-	_expect(not STAGE_CATALOG.validate_grid_size(Vector2i(101, 100)).is_empty(), "More than 10000 cells are rejected")
+	_expect(preload("res://addons/pickup_core/stage_validator.gd").validate_grid_size(Vector2i(99, 99)).is_empty(), "99x99 passes the resource guard")
+	_expect(preload("res://addons/pickup_core/stage_validator.gd").validate_grid_size(Vector2i(999, 10)).is_empty(), "A 999x10 board passes the resource guard")
+	_expect(not preload("res://addons/pickup_core/stage_validator.gd").validate_grid_size(Vector2i(1000, 1)).is_empty(), "A side above 999 is rejected")
+	_expect(not preload("res://addons/pickup_core/stage_validator.gd").validate_grid_size(Vector2i(101, 100)).is_empty(), "More than 10000 cells are rejected")
 
 
 func _test_masked_generation_and_validation() -> void:

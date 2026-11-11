@@ -3,6 +3,7 @@ extends SceneTree
 const GAME := preload("res://scripts/main.gd")
 const BOARD_STATE := preload("res://scripts/board_state.gd")
 const PATH_RULE := preload("res://addons/pickup_core/path_rule.gd")
+const FIXTURE := preload("res://tests/stage_fixture.gd")
 const STAGE_CATALOG := preload("res://scripts/stage_catalog.gd")
 
 var _failures := PackedStringArray()
@@ -14,6 +15,7 @@ func _init() -> void:
 
 func _run() -> void:
 	var game = GAME.new()
+	FIXTURE.install()
 	game.initialize_game()
 	_test_touch_hit_and_blocked_feedback(game)
 	_test_extraction_motion(game)
@@ -43,7 +45,7 @@ func _test_touch_hit_and_blocked_feedback(game) -> void:
 
 
 func _test_extraction_motion(game) -> void:
-	var solution_order: PackedStringArray = STAGE_CATALOG.get_stage("STAGE-001")["solution_order"]
+	var solution_order: PackedStringArray = FIXTURE.solution(STAGE_CATALOG.get_stage("STAGE-001"))
 	var arrow_id: String = solution_order[0]
 	game.extraction_speed_pixels_per_second = 1000.0
 	var motion: Dictionary = game.get_extraction_motion(arrow_id)
@@ -100,7 +102,6 @@ func _test_extraction_motion(game) -> void:
 func _test_runtime_snake_motion() -> void:
 	var game = GAME.new()
 	root.add_child(game)
-	game.home_summary_loader.free()
 	await process_frame
 	var bent_arrow := {
 		"id": "SNAKE",
@@ -143,7 +144,7 @@ func _test_runtime_snake_motion() -> void:
 
 func _test_stage_flow(game) -> void:
 	var stage_one: Dictionary = STAGE_CATALOG.get_stage("STAGE-001")
-	var solution_order: PackedStringArray = stage_one["solution_order"]
+	var solution_order: PackedStringArray = FIXTURE.solution(stage_one)
 	for index: int in solution_order.size():
 		var arrow_id: String = solution_order[index]
 		_expect(game.select_arrow_id(arrow_id)["event"] == "extraction_requested", "Stage one selects %s" % arrow_id)
