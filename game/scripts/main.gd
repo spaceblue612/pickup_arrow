@@ -38,16 +38,13 @@ var board_state = BOARD_STATE.new()
 var board_view = BOARD_VIEWPORT.new()
 var blocked_arrow_id := ""
 var blocked_feedback_remaining := 0.0
-var extracting_arrow_id := ""
-var extraction_progress_cells := 0.0
+var extracting_arrows: Dictionary = {}
 var status_message := ""
 var _blocked_cell_set: Dictionary = {}
 var flow_state := FlowState.HOME
 var retry_stage_id := ""
 var home_error_message := ""
 var active_stage_definition: Dictionary = {}
-var _arrow_audio: AudioStreamPlayer
-var _extraction_tween: Tween
 var _clear_tween: Tween
 var _active_touches: Dictionary = {}
 var home_list_scroll_offset := 0.0
@@ -62,9 +59,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if is_instance_valid(_arrow_audio):
-		_arrow_audio.stop()
-		_arrow_audio.stream = null
+	_cancel_extractions()
 
 
 func initialize_game() -> Dictionary:
@@ -78,10 +73,7 @@ func initialize_game() -> Dictionary:
 
 
 func show_home(error_message: String = "", failed_stage_id: String = "") -> void:
-	if is_instance_valid(_arrow_audio):
-		_arrow_audio.stop()
-	if is_instance_valid(_extraction_tween):
-		_extraction_tween.kill()
+	_cancel_extractions()
 	if is_instance_valid(_clear_tween):
 		_clear_tween.kill()
 	var loaded := STAGE_CATALOG.reload_catalog()
@@ -124,16 +116,11 @@ func load_stage(stage_id: String) -> Dictionary:
 func _load_stage_definition(stage_definition: Dictionary) -> Dictionary:
 	var result: Dictionary = board_state.load_stage_definition(stage_definition)
 	if result["event"] == "stage_loaded":
-		if is_instance_valid(_arrow_audio):
-			_arrow_audio.stop()
-		if is_instance_valid(_extraction_tween):
-			_extraction_tween.kill()
+		_cancel_extractions()
 		if is_instance_valid(_clear_tween):
 			_clear_tween.kill()
 		active_stage_definition = stage_definition.duplicate(true)
-		extracting_arrow_id = ""
 		blocked_arrow_id = ""
-		extraction_progress_cells = 0.0
 		blocked_feedback_remaining = 0.0
 		board_view.cancel_pointer()
 		board_view.end_pinch()
@@ -153,7 +140,8 @@ func restart_stage() -> Dictionary:
 
 
 func select_arrow_id(arrow_id: String) -> Dictionary:
-	var result: Dictionary = board_state.select_arrow(arrow_id)
+	var arrow := _get_remaining_arrow(arrow_id).duplicate(true)
+	var result: Dictionary = board_state.select_arrow(arrow_id, true)
 	match result["event"]:
 		"blocked":
 			blocked_arrow_id = arrow_id
@@ -161,7 +149,7 @@ func select_arrow_id(arrow_id: String) -> Dictionary:
 			status_message = "That arrow is blocked"
 			queue_redraw()
 		"extraction_requested":
-			extracting_arrow_id = arrow_id
+			extracting_arrows[arrow_id] = {"arrow": arrow, "progress": 0.0}
 			status_message = ""
 			board_view.cancel_pointer()
 			if is_inside_tree():
@@ -171,10 +159,10 @@ func select_arrow_id(arrow_id: String) -> Dictionary:
 	return result
 
 
-func complete_active_extraction() -> Dictionary:
-	var result: Dictionary = board_state.complete_extraction()
-	extracting_arrow_id = ""
-	extraction_progress_cells = 0.0
+func complete_active_extraction(arrow_id: String = "") -> Dictionary:
+	var completed_id: String = board_state.pending_extraction_arrow_id if arrow_id.is_empty() else arrow_id
+	_dispose_extraction(completed_id)
+	var result: Dictionary = board_state.complete_extraction(completed_id)
 	queue_redraw()
 	if result["event"] == "stage_cleared":
 		status_message = "Stage clear!"
@@ -319,7 +307,7 @@ func _first_two_touch_positions() -> Array[Vector2]:
 
 
 func _process(delta: float) -> void:
-	if not extracting_arrow_id.is_empty():
+	if not extracting_arrows.is_empty():
 		queue_redraw()
 	if blocked_feedback_remaining <= 0.0:
 		return
@@ -554,19 +542,35 @@ func _try_select_at_position(position: Vector2) -> void:
 
 
 func _start_extraction_animation(arrow_id: String) -> void:
-	extraction_progress_cells = 0.0
 	var motion := get_extraction_motion(arrow_id)
-	if motion.is_empty():
-		return
-	_extraction_tween = create_tween()
-	_extraction_tween.set_trans(Tween.TRANS_LINEAR)
-	_extraction_tween.tween_property(
-		self,
-		"extraction_progress_cells",
-		motion["target_progress_cells"],
-		motion["duration"]
-	)
-	_extraction_tween.tween_callback(complete_active_extraction)
+	var animation := create_tween()
+	extracting_arrows[arrow_id]["tween"] = animation
+	animation.set_trans(Tween.TRANS_LINEAR)
+	animation.tween_method(_update_extraction_progress.bind(arrow_id), 0.0, motion["target_progress_cells"], motion["duration"])
+	animation.tween_callback(complete_active_extraction.bind(arrow_id))
+
+
+func _update_extraction_progress(value: float, arrow_id: String) -> void:
+	if extracting_arrows.has(arrow_id):
+		extracting_arrows[arrow_id]["progress"] = value
+
+
+func _dispose_extraction(arrow_id: String) -> void:
+	var job: Dictionary = extracting_arrows.get(arrow_id, {})
+	var animation: Tween = job.get("tween")
+	if is_instance_valid(animation):
+		animation.kill()
+	var audio: AudioStreamPlayer = job.get("audio")
+	if is_instance_valid(audio):
+		audio.stop()
+		audio.stream = null
+		audio.queue_free()
+	extracting_arrows.erase(arrow_id)
+
+
+func _cancel_extractions() -> void:
+	for arrow_id: String in extracting_arrows.keys():
+		_dispose_extraction(arrow_id)
 
 
 func get_extraction_motion(arrow_id: String) -> Dictionary:
@@ -591,12 +595,12 @@ func get_extraction_motion(arrow_id: String) -> Dictionary:
 func _play_extraction_audio(arrow_id: String) -> void:
 	if not extraction_audio_enabled:
 		return
-	if not is_instance_valid(_arrow_audio):
-		_arrow_audio = ARROW_AUDIO.new()
-		add_child(_arrow_audio)
+	var audio := ARROW_AUDIO.new()
+	add_child(audio)
+	extracting_arrows[arrow_id]["audio"] = audio
 	var arrow := _get_remaining_arrow(arrow_id)
 	var motion := get_extraction_motion(arrow_id)
-	_arrow_audio.play_extraction(arrow["cells"].size(), motion["duration"])
+	audio.play_extraction(arrow["cells"].size(), motion["duration"])
 
 
 func _head_exit_distance(arrow_data: Dictionary, direction: Vector2i) -> float:
@@ -706,14 +710,15 @@ func _draw_board() -> void:
 		var color := ARROW_COLOR
 		var draw_offset := Vector2.ZERO
 		var extraction_progress := 0.0
-		if arrow_id == extracting_arrow_id:
-			extraction_progress = extraction_progress_cells
-			color = EXTRACTING_COLOR
-		elif arrow_id == blocked_arrow_id:
+		if arrow_id == blocked_arrow_id:
 			draw_offset.x = sin(blocked_feedback_remaining * 90.0) * 10.0
 			color = BLOCKED_COLOR
 		if _arrow_is_visible(arrow_data, extraction_progress):
 			_draw_arrow(arrow_data, color, draw_offset, extraction_progress)
+
+	for job: Dictionary in extracting_arrows.values():
+		if _arrow_is_visible(job["arrow"], job["progress"]):
+			_draw_arrow(job["arrow"], EXTRACTING_COLOR, Vector2.ZERO, job["progress"])
 
 
 func _arrow_is_visible(arrow_data: Dictionary, extraction_progress: float) -> bool:
@@ -891,6 +896,8 @@ func _get_remaining_arrow(arrow_id: String) -> Dictionary:
 	for arrow_data: Dictionary in board_state.remaining_arrows:
 		if arrow_data["id"] == arrow_id:
 			return arrow_data
+	if extracting_arrows.has(arrow_id):
+		return extracting_arrows[arrow_id]["arrow"]
 	return {}
 
 

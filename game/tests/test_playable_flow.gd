@@ -121,14 +121,14 @@ func _test_runtime_snake_motion() -> void:
 		"Runtime snake arrow starts extraction"
 	)
 	await create_timer(motion["duration"] * 0.45).timeout
-	var mid_progress: float = game.extraction_progress_cells
+	var mid_progress: float = game.extracting_arrows["SNAKE"]["progress"]
 	_expect(
 		mid_progress > 0.0 and mid_progress < motion["target_progress_cells"],
 		"Runtime tween advances through an intermediate snake position"
 	)
 	_expect(
-		game.board_state.get_remaining_arrow_ids().has("SNAKE"),
-		"Arrow remains until the trailing body exits"
+		game.extracting_arrows.has("SNAKE"),
+		"Moving arrow stays visible until the trailing body exits"
 	)
 	var mid_positions := game.get_extraction_grid_positions(bent_arrow, mid_progress)
 	_expect(
@@ -137,8 +137,8 @@ func _test_runtime_snake_motion() -> void:
 	)
 	await create_timer(motion["duration"] * 0.70).timeout
 	_expect(
-		not game.board_state.get_remaining_arrow_ids().has("SNAKE"),
-		"Arrow is removed after the trailing body exits"
+		not game.extracting_arrows.has("SNAKE"),
+		"Moving geometry disappears only after the trailing body exits"
 	)
 	game.free()
 
@@ -150,7 +150,7 @@ func _test_stage_flow(game) -> void:
 		var arrow_id: String = solution_order[index]
 		_expect(game.select_arrow_id(arrow_id)["event"] == "extraction_requested", "Stage one selects %s" % arrow_id)
 		if index == 0:
-			_expect(game.select_arrow_id(arrow_id)["event"] == "input_ignored", "Touch input is locked during extraction")
+			_expect(game.select_arrow_id(arrow_id)["event"] == "selection_invalid", "Already moving arrow cannot be started twice")
 		game.complete_active_extraction()
 	_expect(game.board_state.phase == BOARD_STATE.Phase.CLEARED, "Stage one clears")
 	_expect(game.advance_after_clear()["event"] == "stage_loaded", "Clear advances to next stage")

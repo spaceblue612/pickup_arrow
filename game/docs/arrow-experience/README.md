@@ -25,3 +25,13 @@ Godot의 `PickupArrowGame`에서 `extraction_duration_seconds`로 공통 시간�
 격자 모서리 탭, 누르는 동안 실행 안 됨, 드래그 후 복귀 취소, 작은 격자 경계 이동 취소, 시스템 취소, 길이에 따른 속도와 동일 이탈 시간, 긴 화살 추가 시간, 효과음 길이·음량을 `test_arrow_experience.gd`에서 확인합니다. 게임 필수 회귀 4종과 실제 전송 맵 연동·보드 입력 검사도 실행합니다.
 
 효과음은 루트에서 `python3 game/tooling/generate-arrow-audio.py`로 재생성할 수 있습니다. WAV와 Godot 가져오기 설정은 버전 관리하며 `.godot/` 캐시는 포함하지 않습니다.
+
+## 연속 출발
+
+성공한 화살은 `extracting_arrows`에 좌표·진행률·Tween·효과음을 따로 보관해 꼬리가 나갈 때까지 그립니다. 다른 화살을 출발시켜도 기존 화살의 위치·속도·재생 시점은 바뀌지 않습니다. 이동 중 화살끼리는 충돌을 검사하지 않고 정지한 화살의 머리 앞 경로만 검사합니다. 움직이는 화살을 중복 출발시키지는 않습니다.
+
+공용 `BoardState.select_arrow(id, release_immediately=true)`는 성공한 화살을 정지 점유 목록에서 분리하고 완료 대기 ID를 관리합니다. 게임의 화면 데이터는 별도로 유지합니다. 기존 CLI·툴의 단건 실행은 기본값 false로 동작합니다. `complete_extraction(id)`는 완료 순서와 관계없이 해당 화살만 완료하며, 정지 화살과 이동 중 화살이 모두 없어졌을 때 클리어합니다.
+
+`test_concurrent_extraction.gd`에서 연속 출발·정지 차단 유지·개별 진행률·순서가 뒤바뀐 완료·모든 꼬리 이탈 후 클리어·재시작 시 이전 콜백 취소를 검증합니다.
+
+![독립적으로 이동 중인 화살 두 개와 정지한 화살](concurrent-extraction.png)

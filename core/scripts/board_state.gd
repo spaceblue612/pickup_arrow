@@ -23,6 +23,7 @@ var active_stage_id := ""
 var remaining_arrows: Array = []
 var phase := Phase.LOADING
 var pending_extraction_arrow_id := ""
+var extracting_arrow_ids := PackedStringArray()
 var grid_size := Vector2i.ZERO
 var blocked_cells: Array[Vector2i] = []
 
@@ -39,12 +40,13 @@ func load_stage_definition(stage_definition: Dictionary) -> Dictionary:
 	for cell: Vector2i in stage_definition.get("blocked_cells", []):
 		blocked_cells.append(cell)
 	pending_extraction_arrow_id = ""
+	extracting_arrow_ids.clear()
 	phase = Phase.READY
 	_emit_state_changed()
 	return _result("stage_loaded")
 
 
-func select_arrow(arrow_id: String) -> Dictionary:
+func select_arrow(arrow_id: String, release_immediately: bool = false) -> Dictionary:
 	if phase != Phase.READY:
 		return _result("input_ignored")
 
@@ -55,26 +57,29 @@ func select_arrow(arrow_id: String) -> Dictionary:
 		blocked_feedback_requested.emit(arrow_id, path_result["blocking_arrow_ids"])
 		return _result("blocked", path_result)
 
-	pending_extraction_arrow_id = arrow_id
-	phase = Phase.EXTRACTING
+	extracting_arrow_ids.append(arrow_id)
+	pending_extraction_arrow_id = extracting_arrow_ids[0]
+	if release_immediately:
+		_remove_arrow(arrow_id)
+	phase = Phase.READY if release_immediately and not remaining_arrows.is_empty() else Phase.EXTRACTING
 	extraction_requested.emit(arrow_id)
 	_emit_state_changed()
 	return _result("extraction_requested", path_result)
 
 
-func complete_extraction() -> Dictionary:
-	if phase != Phase.EXTRACTING:
+func complete_extraction(arrow_id: String = "") -> Dictionary:
+	var completed_id := pending_extraction_arrow_id if arrow_id.is_empty() else arrow_id
+	if not extracting_arrow_ids.has(completed_id):
 		return _result("completion_ignored")
-
-	_remove_arrow(pending_extraction_arrow_id)
-	pending_extraction_arrow_id = ""
-	if remaining_arrows.is_empty():
+	_remove_arrow(completed_id)
+	extracting_arrow_ids.remove_at(extracting_arrow_ids.find(completed_id))
+	pending_extraction_arrow_id = "" if extracting_arrow_ids.is_empty() else extracting_arrow_ids[0]
+	if remaining_arrows.is_empty() and extracting_arrow_ids.is_empty():
 		phase = Phase.CLEARED
 		stage_cleared.emit(active_stage_id)
 		_emit_state_changed()
 		return _result("stage_cleared")
-
-	phase = Phase.READY
+	phase = Phase.READY if not remaining_arrows.is_empty() else Phase.EXTRACTING
 	_emit_state_changed()
 	return _result("extraction_completed")
 

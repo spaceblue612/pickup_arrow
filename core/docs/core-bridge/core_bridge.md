@@ -200,3 +200,5 @@ Solver를 외부에 노출할 때는 `solved`, `unsolvable`, `unknown`을 구분
 
 
 같은 모듈의 `rankDependencyPaths(ids, blockers, limit = 10)`은 긴 순서의 완결된 선행 연결 경로를 반환합니다(`ids`: 연결 순서, `connections`: 연결 수). 중간 접두 경로와 전이적으로 중복되는 지름길을 제외하고, 모든 분기 조합을 열거하는 대신 정점마다 최대 `limit`개의 접두 경로만 유지합니다. 순환 그래프는 빈 목록을 반환합니다. 편집기에서는 작업 스레드에서 상위 10개를 계산하고 최소 연결 수 필터는 화면에서 적용합니다.
+
+게임은 `BoardState.select_arrow(id, true)`로 출발 성공 시 정지 점유를 해제하고 화면에서 별도 애니메이션을 유지합니다. `complete_extraction(id)`로 각 이동 완료를 전달하며 모든 화살의 이동이 끝나야 클리어됩니다. CLI는 기존 단건 선택·완료 순서를 유지합니다.
