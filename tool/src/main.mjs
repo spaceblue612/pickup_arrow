@@ -9,6 +9,7 @@ import {
   screen,
 } from "electron";
 import path from "node:path";
+import { LiveBoardStats } from "./live-board-stats.mjs";
 import { ProfileManager } from "./profile-manager.mjs";
 import { createPlacementEngine } from "../../core/host/placement-engine.mjs";
 import { labArguments, launchLab } from "./lab-launcher.mjs";
@@ -55,7 +56,8 @@ if (smoke) {
   app.setPath("userData", path.join(directory, "electron-profile"));
 }
 const store = new LibraryStore(directory),
-  core = new CoreHost();
+  core = new CoreHost(),
+  liveBoardStats = new LiveBoardStats();
 const ownsInstance = app.requestSingleInstanceLock();
 if (!ownsInstance) app.exit(0);
 let window,
@@ -215,6 +217,7 @@ async function start() {
   handle("core", (request) =>
     core.run({ ...request, stage_contract: "authoring_v1" }, settings),
   );
+  handle("boardStats", stage => liveBoardStats.inspect(stage, settings));
   handle("cancel", () => core.cancel());
   handle("settings", async (value) => {
     const next = validSettings(value);
@@ -293,7 +296,7 @@ async function start() {
       dialog.showErrorBox("종료 전 저장 확인 오류", error.message),
     );
   });
-  app.on("before-quit", () => core.cancel());
+  app.on("before-quit", () => { core.cancel(); liveBoardStats.cancel(); });
   app.on("window-all-closed", () => app.quit());
   window.webContents.on("did-fail-load", (_event, code, description) =>
     console.error("EDITOR_LOAD:", code, description),

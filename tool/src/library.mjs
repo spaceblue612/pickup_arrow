@@ -48,6 +48,19 @@ export function checkDraft(draft) {
     object(draft.targets) && object(draft.roles),
     "맵 조건 형식 오류",
   );
+  if (draft.placementSteps !== undefined) {
+    requireValue(Array.isArray(draft.placementSteps), "배치 단계 목록 오류");
+    const ids = new Set();
+    for (const step of draft.placementSteps) {
+      requireValue(object(step) && text(step.id) && !ids.has(step.id) && ["logic", "fill"].includes(step.kind) && typeof step.targetId === "string" && text(step.targetName) && text(step.at) && Number.isFinite(step.percent) && step.percent >= 0 && step.percent <= 100 && [step.requested, step.added, step.seed].every(Number.isSafeInteger) && step.requested >= 0 && step.added > 0 && Array.isArray(step.arrowIds) && step.arrowIds.every(text), "배치 단계 형식 오류");
+      ids.add(step.id);
+      for (const snapshot of [step.before, step.after]) {
+        requireValue(object(snapshot) && !Object.hasOwn(snapshot, "placementSteps"), "배치 단계 복원본 형식 오류");
+        checkDraft(snapshot);
+        requireValue(snapshot.stage.id === draft.stage.id, "배치 단계와 스테이지 ID가 다릅니다.");
+      }
+    }
+  }
   requireValue(
     JSON.stringify(draft).length <= 4_000_000,
     "초안 크기 제한을 초과했습니다.",

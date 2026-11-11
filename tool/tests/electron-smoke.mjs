@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { writeFile } from "node:fs/promises";
+import path from "node:path";
 import { createSmokeContext } from "./smoke-context.mjs";
 import { prepareSmokeFixture } from "./smoke-fixture.mjs";
 import { selectSmokeSuites } from "./smoke-selection.mjs";
@@ -38,7 +40,8 @@ export async function runSmoke(
         const { runWorkflow } = await import("./workflow-smoke.mjs");
         window.show();
         window.focus();
-        result = await runWorkflow(context);
+        try { result = await runWorkflow(context); }
+        catch (error) { await writeFile(path.join(directory, "workflow-failure.png"), (await window.webContents.capturePage()).toPNG()); throw error; }
         break;
       }
       case "layout": {
@@ -50,6 +53,12 @@ export async function runSmoke(
       case "validation": {
         const { runSolutionHighlight } = await import("./solution-highlight-smoke.mjs");
         result = await runSolutionHighlight(context);
+        break;
+      }
+      case "stats": {
+        await prepareSmokeFixture(context);
+        const { runLiveStats } = await import("./live-stats-smoke.mjs");
+        result = await runLiveStats(context);
         break;
       }
       case "placement": {

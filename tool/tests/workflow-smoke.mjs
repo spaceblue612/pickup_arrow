@@ -14,8 +14,10 @@ export async function runWorkflow({
   drag,
   wholeMove,
 }) {
+  const previousStage = await page(`document.querySelector('.stage-row.current')?.textContent ?? ''`);
+  await until(`!document.querySelector('[aria-label="스테이지 추가"]').disabled`);
   await page(`document.querySelector('[aria-label="스테이지 추가"]').click()`);
-  await until(`!!document.querySelector('svg.editable-board')`);
+  await until(`document.querySelector('.stage-row.current')?.textContent!==${JSON.stringify(previousStage)} && !!document.querySelector('svg.editable-board') && !document.querySelector('[data-testid="sample"]').disabled`);
   await click("검증 예제로 시작");
   await until(`document.querySelectorAll('svg.editable-board>g').length===6`);
   await analyze();
@@ -255,18 +257,18 @@ export async function runWorkflow({
   await until(`!document.querySelector('[data-testid="candidate-history"]').open && !document.querySelector('[data-testid="candidate-preview"]')`);
   await page(`document.querySelector('[data-testid="candidate-history"] summary').click()`);
   await click("자동 배치");
-  await page(`(()=>{const input=document.querySelector('.placement-settings input[aria-label="전체 보드 채움률"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'40');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await page(`(()=>{const input=document.querySelector('.placement-settings input[aria-label="전체 보드 단순 채움률"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'40');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await save();
   await page(`document.querySelectorAll('.candidate-card')[1].dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))`);
   await until(`!document.querySelector('[data-testid="candidate-history"]').open`);
   await page(`document.querySelector('[data-testid="candidate-history"] summary').click()`);
   await click("자동 배치");
-  assert.equal(await page(`document.querySelector('.placement-settings input[aria-label="전체 보드 채움률"]').value`), "");
-  await page(`(()=>{const input=document.querySelector('.placement-settings input[aria-label="전체 보드 채움률"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'80');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  assert.equal(await page(`document.querySelector('.placement-settings input[aria-label="전체 보드 단순 채움률"]').value`), "");
+  await page(`(()=>{const input=document.querySelector('.placement-settings input[aria-label="전체 보드 단순 채움률"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'80');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await save();
   await page(`document.querySelectorAll('.candidate-card')[0].click()`);
   await until(`!!document.querySelector('[data-testid="candidate-preview"]')`);
-  assert.equal(await page(`document.querySelector('.placement-settings input[aria-label="전체 보드 채움률"]').value`), "40");
+  assert.equal(await page(`document.querySelector('.placement-settings input[aria-label="전체 보드 단순 채움률"]').value`), "40");
   const settingsSaved = await store.load();
   const settingsStage = settingsSaved.stages.at(-1);
   assert.deepEqual(settingsStage.candidates.map(item => item.versions.at(-1).draft.placementSettings.inputs[""].fill), [40, 80]);
@@ -295,7 +297,7 @@ export async function runWorkflow({
   await until(`document.querySelector('h1')?.textContent===${JSON.stringify(displayedStage)}`);
   await until(`document.querySelector('.stage-identity')?.textContent.includes(${JSON.stringify(remaining.name)})`);
   await click("자동 배치");
-  assert.equal(await page(`document.querySelector('.placement-settings input[aria-label="전체 보드 채움률"]').value`), "80");
+  assert.equal(await page(`document.querySelector('.placement-settings input[aria-label="전체 보드 단순 채움률"]').value`), "80");
 
   const { runMerge } = await import("./merge-smoke.mjs");
   await runMerge({ window, directory, page, until, click, drag, wholeMove });

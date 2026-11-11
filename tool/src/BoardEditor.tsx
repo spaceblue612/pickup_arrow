@@ -1,7 +1,7 @@
 import { moveRegion } from "./region-move.mjs";
 import { findRegionEdge, edgeChange } from "./region-edge.mjs";
 import type { RegionEdge } from "./region-edge.mjs";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BoardRulers } from "./BoardRulers";
 import { fitCamera, preserveCamera, cameraViewBox } from "./board-camera.mjs";
 import type { Camera, Viewport } from "./board-camera.mjs";
@@ -70,6 +70,7 @@ type Gesture = {
 type Props = {
   placementGroups?: Record<string, "existing" | "primary" | "filler" | "manual">;
   phaseView?: string;
+  stepArrowIds?: string[];
   phaseColors?: boolean;
   stage: Stage;
   regions: Region[];
@@ -77,6 +78,7 @@ type Props = {
   selected: string;
   mode: BoardMode;
   analysis: Analysis | null;
+  statsHighlight?: import("./types").BoardStatsHighlight | null;
   conflictMarks?: Record<string, import("./solution-feedback.mjs").ConflictMark>;
   free: string[];
   links: boolean;
@@ -101,6 +103,7 @@ const centers = (cells: Cell[]) =>
   cells.map(([x, y]) => `${(x - 0.5) * 40},${(y - 0.5) * 40}`).join(" ");
 
 export function BoardEditor(p: Props) {
+  const highlightedIds = useMemo(() => new Set(p.statsHighlight?.ids ?? []), [p.statsHighlight]);
   const svg = useRef<SVGSVGElement>(null),
     menuRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null),
@@ -834,12 +837,18 @@ export function BoardEditor(p: Props) {
   function drawArrow(arrow: Arrow, ghost = false) {
     const mark = !ghost ? p.conflictMarks?.[arrow.id] : undefined;
     const conflict = Boolean(mark);
+    const highlighted = !ghost && highlightedIds.has(arrow.id);
+    const highlightColor = highlighted ? p.statsHighlight?.color : undefined;
+    const depthLevel = highlighted && p.statsHighlight?.kind === "dependencyDepth" ? p.statsHighlight.levels[arrow.id] : undefined;
     const phase = p.placementGroups?.[arrow.id] ?? "existing";
     const phaseColor = p.phaseColors && p.placementGroups ? { existing: "#ffffff", primary: "#ffc466", filler: "#54d7ef", manual: "#dba2ff" }[phase] : "#ffffff";
+    const stepHidden = p.stepArrowIds && !p.stepArrowIds.includes(arrow.id);
     const dimmed = p.placementGroups && p.phaseView && p.phaseView !== "all" && p.phaseView !== phase;
     const [x, y] = arrow.head_cell.map((v) => (v - 0.5) * 40);
     const vectors = { UP: [0, -1], DOWN: [0, 1], LEFT: [-1, 0], RIGHT: [1, 0] };
     const [dx, dy] = vectors[arrow.direction];
+    const depthLabelX = Math.max(2, Math.min(x + 12, p.stage.grid_size[0] * 40 - 32));
+    const depthLabelY = Math.max(2, y - 29);
     return (
       <g
         key={arrow.id}
@@ -848,15 +857,17 @@ export function BoardEditor(p: Props) {
         data-conflict-groups={mark?.groups.join(",")}
         data-conflict-role={mark ? mark.cause ? "cause" : "affected" : undefined}
         data-placement-phase={ghost ? undefined : phase}
-        style={!ghost && dimmed ? { display: "none" } : undefined}
+        data-stats-highlight={highlighted ? p.statsHighlight?.kind : undefined}
+        data-stats-depth={depthLevel}
+        style={!ghost && (dimmed || stepHidden) ? { display: "none" } : undefined}
         className={!ghost && p.selected === arrow.id ? "selected-arrow" : ""}
-        opacity={!ghost && preview?.id === arrow.id ? 0.15 : 1}
+        opacity={!ghost && preview?.id === arrow.id ? 0.15 : !ghost && p.statsHighlight && !highlighted ? 0.25 : 1}
       >
         <polyline
           points={centers(arrow.cells)}
           fill="none"
           stroke={
-            ghost ? "#ec48bd" : mark ? mark.color : p.selected === arrow.id ? "#5865f2" : phaseColor
+            ghost ? "#ec48bd" : highlightColor ?? (mark ? mark.color : p.selected === arrow.id ? "#5865f2" : phaseColor)
           }
           strokeWidth="6"
           strokeDasharray={mark && !mark.cause ? "9 5" : undefined}
@@ -865,10 +876,14 @@ export function BoardEditor(p: Props) {
         />
         <path
           d={`M${x + dx * 13},${y + dy * 13} L${x - dx * 6 - dy * 9},${y - dy * 6 + dx * 9} L${x - dx * 6 + dy * 9},${y - dy * 6 - dx * 9} Z`}
-          fill={mark ? mark.color : !ghost && p.free.includes(arrow.id) ? "#fff" : "#0a0d3a"}
-          stroke={mark ? mark.color : phaseColor}
+          fill={highlightColor ?? (mark ? mark.color : !ghost && p.free.includes(arrow.id) ? "#fff" : "#0a0d3a")}
+          stroke={highlightColor ?? (mark ? mark.color : phaseColor)}
           strokeWidth="2"
         />
+        {depthLevel !== undefined && <g className="stats-depth-label" pointerEvents="none" aria-label={`선행 연결 ${depthLevel}단계`}>
+          <rect x={depthLabelX} y={depthLabelY} width={30} height={18} rx={4} fill="#11152e" stroke={highlightColor} />
+          <text x={depthLabelX + 6} y={depthLabelY + 13} style={{fill:highlightColor,fontSize:11}}>{depthLevel}</text>
+        </g>}
         {mark && (
           <g className="conflict-label" pointerEvents="none" aria-label={`${arrow.id}: ${mark.label}`}>
             <title>{`${arrow.id}: ${mark.label}${mark.cause ? " · 막힘 원인" : " · 꼬임의 영향으로 제거 불가"}`}</title>
@@ -877,7 +892,7 @@ export function BoardEditor(p: Props) {
           </g>
         )}
         {!ghost && p.showArrowIds && (
-          <text x={x + 12} y={y - (mark ? 38 : 12)}>
+          <text x={x + 12} y={y - (mark || depthLevel !== undefined ? 38 : 12)}>
             {arrow.id.slice(0, 12)}
           </text>
         )}

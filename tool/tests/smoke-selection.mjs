@@ -5,6 +5,7 @@ export const SMOKE_SUITES = Object.freeze([
   "validation",
   "layout",
   "placement",
+  "stats",
   "editing",
   "bends",
   "rulers",

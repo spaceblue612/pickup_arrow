@@ -9,8 +9,10 @@ Electron 편집기와 배치 실험실 전용 문서를 작업 단위 폴더에�
 | 실행·설정·개발 | [실행 방법과 현재 기능](development/README.md) |
 | 제작 도구 기본 기획 | [전체 로드맵](stage-editor/stage_editor_roadmap.md), [기능·작업 흐름](stage-editor/stage_editor_design.md), [결정 기록](stage-editor/stage_editor_decisions.md), [첫 구현 기록](stage-editor/stage_editor_first_build.md) |
 | 직접 편집 | [화살 편집 조작과 구현 범위](arrow-editing/stage_editor_arrow_editing.md) |
-| 생성·밸런싱 | [부분 생성](generation/stage_editor_generation.md), [밸런싱과 분석](generation/stage_editor_balancing.md), [난이도 구성 조건](generation/stage_editor_difficulty_profile.md), [화살 배치 역할](generation/stage_editor_arrow_roles.md) |
+| 현재 스테이지 현황 | [편집 중 배치 통계와 자동 갱신](stage-status/README.md) |
+| 생성·밸런싱 | [직접 흐름 조절 · 밀착·추종·굴곡](generation/direct_flow_controls.md), [단계별 추가 배치·단순 채움·롤백](generation/step_placement.md), [부분 생성 기획](generation/stage_editor_generation.md), [밸런싱과 분석](generation/stage_editor_balancing.md), [난이도 구성 조건](generation/stage_editor_difficulty_profile.md), [화살 배치 역할](generation/stage_editor_arrow_roles.md) |
 | 배치 실험실 | [학습·목표 배치·생성툴 적용 기획](placement-lab/placement_learning_plan.md), [구현 설계](placement-lab/placement_learning_design.md), [구현 기록·사용법](placement-lab/implementation_status.md), [현재 구현과 관련 문서](placement-lab/README.md) |
+| 가까운 흐름 전용 실험 | [독립 실행·두 선택 속성·변화 평가와 데이터 저장](placement-lab/near-flow-experiment.md) |
 | LLM 연결 관리·재사용 | [공급자·모델·추론 강도 선택, 다중 연결과 모듈 사용법](llm-connections/README.md) |
 | 시각 디자인 | [디자인 기준과 화면 이력](visual-design/stage_editor_visual_design.md) |
 | 공용 코어 연결 | [Godot 코어와 JSON CLI 계약](../../core/docs/core-bridge/core_bridge.md) — 게임·툴 공통 문서 |

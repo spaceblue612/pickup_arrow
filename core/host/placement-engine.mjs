@@ -14,6 +14,7 @@ export async function createPlacementEngine(
   const files = [
     "core/scripts/generation_profiles/placement_engine.gd",
     "core/scripts/editor_placement.gd",
+    "core/scripts/near_flow_path.gd",
     "core/scripts/placement_metrics.gd",
     "core/scripts/dependency_analyzer.gd",
     "core/contracts/placement-learning.mjs",

@@ -18,7 +18,14 @@ export type PlacementSettingsSnapshot = {
   baseLength: { min: string; max: string };
   automaticPlacement: boolean;
 };
+export type PlacementSnapshot = Omit<Draft, "placementSteps">;
+export type PlacementStep = {
+  id: string; at: string; kind: "logic" | "fill"; targetId: string; targetName: string;
+  percent: number; requested: number; added: number; seed: number; arrowIds: string[];
+  before: PlacementSnapshot; after: PlacementSnapshot;
+};
 export type Draft = {
+  placementSteps?: PlacementStep[];
   arrowOrigins?: Record<string, ArrowOrigin>;
   placementBatch?: { targetId: string; arrowIds: string[] };
   placementSettings?: PlacementSettingsSnapshot;
@@ -48,10 +55,23 @@ export type Response = {
   analysis?: Analysis;
   action?: { event: string; stage: Stage };
   edit?: { accepted: boolean; event: string; errors: string[]; stage: Stage };
-  placement?: { groups?: Record<string, PlacementPhase>; deviations?: string[]; attempts?: number; error: string; stage: Stage; primary: PlacementMetrics; final: PlacementMetrics; primary_target: number; primary_added: number; filler_target: number; filler_added: number };
+  placement?: { seed?: number; groups?: Record<string, PlacementPhase>; deviations?: string[]; attempts?: number; error: string; stage: Stage; primary: PlacementMetrics; final: PlacementMetrics; primary_target: number; primary_added: number; filler_target: number; filler_added: number };
 };
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+export type BoardStatsHighlightKind = "removable" | "blockedRatio" | "dependencyDepth";
+export type BoardStatsHighlight = { kind: BoardStatsHighlightKind; stageKey: string; ids: string[]; levels: Record<string, number>; color: string; pathRank?: number; pathConnections?: number };
+export type BoardStats = {
+  highlights: Record<BoardStatsHighlightKind, string[]>;
+  depthLevels: Record<string, number>;
+  rankedPaths: {ids: string[]; connections: number}[];
+  status: "empty" | "solvable" | "unsolvable" | "invalid";
+  errors: string[]; arrowCount: number; removable: number | null;
+  similarity: number | null; blockedRatio: number | null; maxLength: number;
+  dependencyDepth: number | null; meanLength: number | null; occupancy: number | null;
+  densityVariation: number | null; headCrowding: number | null;
+};
 export interface EditorAPI {
+  boardStats(stage: Stage): Promise<Result<BoardStats>>;
   profileStatus(): Promise<Result<{revision:number;active:string|null;previous:string|null;profile:{sourceExperimentId:string;targets:number[];supportedScope:Record<string,number[]>}|null}>>;
   inspectProfile(): Promise<Result<{review:{hash:string;pass:boolean;samples:{seed:number;scores:number[];targetMet:boolean}[]};profile:{id:string;targets:number[];supportedScope:Record<string,number[]>};notice:string}|null>>;
   applyProfile(reviewHash:string): Promise<ReturnType<EditorAPI["profileStatus"]> extends Promise<infer T> ? T : never>;

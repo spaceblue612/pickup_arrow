@@ -5,7 +5,7 @@ const DEPENDENCY_ANALYZER := preload("dependency_analyzer.gd")
 
 
 # Arrows are validated runtime data. Each shared edge is visited once.
-static func measure(arrows: Array, grid_size: Vector2i) -> Dictionary:
+static func measure(arrows: Array, grid_size: Vector2i, context_arrows: Array = []) -> Dictionary:
 	if arrows.is_empty():
 		return {
 			"arrow_count": 0, "occupied_tiles": 0, "contact_count": 0,
@@ -13,7 +13,7 @@ static func measure(arrows: Array, grid_size: Vector2i) -> Dictionary:
 			"blocker_count": 0, "blocked_ratio": 0.0, "blocker_ratio": 0.0,
 			"solvable": true, "error": "",
 		}
-	var analysis: Dictionary = DEPENDENCY_ANALYZER.analyze(arrows, grid_size)
+	var analysis: Dictionary = DEPENDENCY_ANALYZER.analyze(context_arrows if not context_arrows.is_empty() else arrows, grid_size)
 	if not analysis["error"].is_empty():
 		return {"error": analysis["error"]}
 	var occupied: Dictionary = {}

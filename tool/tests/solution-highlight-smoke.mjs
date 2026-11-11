@@ -17,7 +17,7 @@ export async function runSolutionHighlight(context) {
     ] }, regions: [], targets: {}, roles: {},
   }));
   async function verify() {
-    await click("Godot 검증·분석");
+    await click("수동 검증·분석");
     await until(`document.querySelector('main').dataset.analysis==='unsolvable' && document.querySelectorAll('[data-conflict="true"]').length===6`);
     assert.equal(await page(`document.querySelector('[data-testid="editor-status"]').dataset.kind`), "error");
     assert.match(await page(`document.querySelector('[data-testid="editor-status"]').textContent`), /풀이 불가/);
@@ -44,11 +44,11 @@ export async function runSolutionHighlight(context) {
   await until(`document.querySelectorAll('[data-conflict="true"]').length===0`);
   assert.equal(await page(`document.querySelector('[data-testid="editor-status"]').dataset.kind`), "info");
   assert.equal(await page(`!!document.querySelector('[data-testid="clear-conflict-highlight"]')`), false);
-  await click("Godot 검증·분석");
+  await click("수동 검증·분석");
   await until(`document.querySelectorAll('[data-conflict="true"]').length===3 && document.querySelectorAll('.conflict-group').length===1`);
   await wholeMove([5, 6], [5, 7]);
   await until(`document.querySelectorAll('.conflict-group, .conflict-label').length===0`);
-  await click("Godot 검증·분석");
+  await click("수동 검증·분석");
   await until(`document.querySelector('main').dataset.analysis==='solved'`);
   return { conflictGroups: true, sharedDependency: true, explicitDismiss: true, movementClears: true, screenshot: path.join(directory, "solution-conflict.png") };
 }

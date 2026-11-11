@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { recordPlacementStep, rollbackPlacementStep } from '../src/placement-steps.mjs';
+import { LibraryStore, checkDraft } from '../src/library.mjs';
+const arrow = (id, x) => ({id, head_cell:[x,1], cells:[[x,1],[x,2]], direction:'UP'});
+const draft = () => ({stage:{id:'STAGE-001',grid_size:[12,10],blocked_cells:[],arrows:[]},regions:[],roles:{},targets:{},placementSettings:{inputs:{'':{stage1:20}},lengthRules:{},baseLength:{min:'2',max:'4'},automaticPlacement:false}});
+function append(before, id, x) {
+  const after = structuredClone(before);
+  after.stage.arrows.push(arrow(id,x));
+  return recordPlacementStep(before,after,{id,at:'2026-11-06T00:00:00Z',kind:'logic',targetId:'',targetName:'전체 보드',percent:20,requested:24,added:2,seed:x,arrowIds:[id]});
+}
+test('rolling back an arbitrary pass restores its exact before state including manual work and settings', () => {
+  let current = append(draft(),'first',1);
+  current.stage.arrows.push(arrow('manual-before-second',3));
+  current.placementSettings.inputs[''].stage1=10;
+  const secondBefore = structuredClone(current);
+  current=append(current,'second',5);
+  current.stage.arrows.push(arrow('manual-after-second',7));
+  current.placementSettings.inputs[''].stage1=40;
+  current=append(current,'third',9);
+  assert.deepEqual(rollbackPlacementStep(current,'second'),secondBefore);
+  assert.deepEqual(rollbackPlacementStep(current,'first'),{...draft(),placementSteps:[]});
+  assert.equal(current.placementSteps.length,3);
+  assert.ok(current.placementSteps.every(step=>!step.before.placementSteps&&!step.after.placementSteps));
+  assert.throws(()=>rollbackPlacementStep(current,'missing'));
+  const branch=append(rollbackPlacementStep(current,'second'),'branch',6);
+  assert.deepEqual(branch.placementSteps.map(step=>step.id),['first','branch']);
+});
+test('candidate versions and recovery round-trip full checkpoints without changing old drafts', async () => {
+  const directory=await mkdtemp(path.join(tmpdir(),'pickup-steps-'));
+  const store=new LibraryStore(directory);
+  const old=draft(), original=structuredClone(old), next=append(append(old,'first',1),'second',4);
+  checkDraft(next); assert.deepEqual(old,original); checkDraft(old);
+  const lib={schema_version:1,revision:0,stages:[{id:'STAGE-001',archived:false,candidates:[{id:'C',name:'후보',versions:[{id:'V',at:'now',draft:next}]}]}]};
+  await store.save(lib,0);
+  await store.recover({stageId:'STAGE-001',candidateId:'C',draft:next});
+  assert.deepEqual((await store.load()).stages[0].candidates[0].versions[0].draft,next);
+  assert.deepEqual((await store.recovery()).draft,next);
+  assert.deepEqual(rollbackPlacementStep((await store.recovery()).draft,'second'),rollbackPlacementStep(next,'second'));
+  const invalid=structuredClone(next);invalid.placementSteps[0].before.stage.id='STAGE-002';
+  assert.throws(()=>checkDraft(invalid),/스테이지 ID/);
+  const recursive=structuredClone(next);recursive.placementSteps[0].before.placementSteps=[];
+  assert.throws(()=>checkDraft(recursive),/복원본/);
+});
+
+test('preparing recorded conditions changes settings only, with no rollback or implicit generation', async () => {
+  const { prepareStepSettings } = await import('../src/placement-steps.mjs');
+  const old = draft();
+  old.regions = [{id:'R',name:'기록 영역',cells:[[1,1],[1,2]]}];
+  old.placementSettings.inputs.R = {stage1:40,flowSimilarity:80};
+  old.placementSettings.lengthRules.R = [{id:'L',length:'6',amount:'2',unit:'count'}];
+  let current=append(old,'first',1);
+  current.placementSettings.inputs[''].stage1=55;
+  current=append(current,'second',4);
+  current.stage.arrows.push(arrow('manual',8));
+  const untouched=structuredClone(current);
+  const prepared=prepareStepSettings(current,'first');
+  assert.deepEqual(prepared.placementSettings, current.placementSteps[0].after.placementSettings);
+  for(const key of ['stage','regions','roles','targets','placementSteps']) assert.deepEqual(prepared[key], current[key]);
+  assert.deepEqual(current,untouched);
+  current.regions=[];
+  const withoutRegion=prepareStepSettings(current,'first');
+  assert.equal(withoutRegion.placementSettings.inputs.R,undefined);
+  assert.equal(withoutRegion.placementSettings.lengthRules.R,undefined);
+  current.placementSteps[0].targetId='R';
+  assert.throws(()=>prepareStepSettings(current,'first'),/대상 영역/);
+  assert.throws(()=>prepareStepSettings(current,'missing'),/속성 정보/);
+});

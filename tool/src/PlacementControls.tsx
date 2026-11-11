@@ -1,18 +1,21 @@
 import { PlacementHelp } from "./PlacementHelp";
 import React, { useRef, useState } from "react";
-import type { Region } from "./types";
+import type { Region, PlacementStep } from "./types";
 
 const FIELDS = {
-  stage1: { label: "1단계 점유율", unit: "%", min: 0, max: 100 },
-  fill: { label: "채움률", unit: "%", min: 0, max: 100 },
+  stage1: { label: "로직 추가량", unit: "%", min: 0, max: 100 },
+  fill: { label: "단순 채움률", unit: "%", min: 0, max: 100 },
   uniformity: { label: "분포 균일도", unit: "%", min: 0, max: 100 },
-  flowSimilarity: { label: "흐름 유사성", unit: "%", min: 0, max: 100 },
+  flowSimilarity: { label: "모양 반복", unit: "%", min: 0, max: 100 },
+  proximity: { label: "주변 밀착", unit: "%", min: 0, max: 100 },
+  flowFollow: { label: "흐름 추종", unit: "%", min: 0, max: 100 },
   bends: { label: "굴곡 비율", unit: "%", min: 0, max: 100 },
   blocker: { label: "다른 화살을 막는 화살", unit: "%", min: 0, max: 100 },
   participation: { label: "막힌 화살", unit: "%", min: 0, max: 100 },
 } as const;
 type Field = keyof typeof FIELDS;
 export type PlacementValues = Partial<Record<Field, number>>;
+const DEFAULT_VALUES: PlacementValues = { stage1: 30, fill: 70, uniformity: 0, flowSimilarity: 0, proximity: 0, flowFollow: 0, bends: 30 };
 export type PlacementInputs = Record<string, PlacementValues>;
 export type LengthRule = { id: string; length: string; amount: string; unit: "count" | "percent" };
 export type LengthRules = Record<string, LengthRule[]>;
@@ -28,6 +31,12 @@ type ControlsProps = {
   onSelect: (id: string) => void;
   onChange: (id: string, field: Field, value: number | undefined) => void;
   onGenerate: () => void;
+  onFill: () => void;
+  steps: PlacementStep[];
+  stepViewId: string;
+  onStepView: (id: string) => void;
+  onRollback: (id: string) => void;
+  onUseStep: (id: string) => void;
   onRegenerate: () => void;
   canRegenerate: boolean;
   busy: boolean;
@@ -41,7 +50,8 @@ function NumericInput({
   inputs,
   onChange,
   target,
-}: Pick<ControlsProps, "inputs" | "onChange"> & {
+  busy,
+}: Pick<ControlsProps, "inputs" | "onChange" | "busy"> & {
   id: string;
   field: Field;
   target: string;
@@ -50,12 +60,13 @@ function NumericInput({
   return (
     <input
       type="number"
+      disabled={busy}
       aria-label={`${target} ${definition.label}`}
       min={definition.min}
       max={definition.max}
       step={1}
       title={field === "bends" ? "꺾임 횟수 ÷ 1단계 점유 타일 수" : field === "fill" ? "미입력 시 70%" : field === "stage1" ? "대상의 배치 가능한 칸 기준" : undefined}
-      placeholder={field === "fill" ? "70" : "—"}
+      placeholder={id && ["proximity", "flowFollow"].includes(field) ? `전체 ${inputs[""]?.[field] ?? 0}` : String(DEFAULT_VALUES[field] ?? "—")}
       value={inputs[id]?.[field] ?? (field === "stage1" ? 30 : "")}
       onChange={(event) => {
         const input = event.currentTarget;
@@ -70,6 +81,19 @@ export function PlacementSettings(
   props: ControlsProps & { onClose: () => void },
 ) {
   const { selectedId, regions, inputs, onChange } = props;
+  const [recordId, setRecordId] = useState("");
+  const [recordScope, setRecordScope] = useState("");
+  const record = props.steps.find(step => step.id === recordId) ?? props.steps.at(-1);
+  const recordIndex = record ? props.steps.indexOf(record) + 1 : 0;
+  const scopeId = record?.targetId || (record?.after.regions.some(region => region.id === recordScope) ? recordScope : "");
+  const saved = record?.after.placementSettings;
+  const rawRecorded = saved?.inputs[scopeId] ?? {};
+  const recordedValues = record && !record.targetId && scopeId ? { ...saved?.inputs[""], ...rawRecorded } : rawRecorded;
+  const recordedRules = saved?.lengthRules[scopeId] ?? [];
+  const scopeName = record?.after.regions.find(region => region.id === scopeId)?.name ?? (scopeId ? record?.targetName : "전체 보드");
+  const applicable = (key: Field) => record?.kind === "fill" ? ["fill", "uniformity"].includes(key) : key !== "fill";
+  const effective = (values: PlacementValues, key: Field, inherited?: PlacementValues) => values[key] ?? (["proximity", "flowFollow"].includes(key) ? inherited?.[key] : undefined) ?? DEFAULT_VALUES[key];
+  const differs = (key: Field) => Boolean(saved && applicable(key) && effective(recordedValues, key, scopeId ? saved.inputs[""] : undefined) !== effective(inputs[selectedId] ?? {}, key, selectedId ? inputs[""] : undefined));
   const target =
     regions.find((region) => region.id === selectedId)?.name ?? "전체 보드";
   const values = inputs[selectedId] ?? {};
@@ -84,34 +108,19 @@ export function PlacementSettings(
   });
   function field(key: Field) {
     const { label, unit, min, max } = FIELDS[key];
-    return (
-      <div className="placement-field" key={key}>
-        <div className="placement-field-heading">
-          <span>{(["participation", "blocker"] as string[]).includes(key) && <input type="checkbox" aria-label={`${target} ${label} 사용`} checked={values[key] !== undefined} onChange={event => onChange(selectedId, key, event.target.checked ? 30 : undefined)} />}<PlacementHelp topic={key}>{label}</PlacementHelp></span>
-          <span className="placement-number">
-            <NumericInput
-              {...props}
-              id={selectedId}
-              field={key}
-              target={target}
-            />
-            <small>{unit}</small>
-          </span>
-        </div>
-        {max !== undefined && (
-          <input
-            type="range"
-            aria-label={`${target} ${label} 슬라이더`}
-            min={min}
-            max={max}
-            value={values[key] ?? (key === "stage1" ? 30 : min)}
-            onChange={(event) =>
-              onChange(selectedId, key, event.currentTarget.valueAsNumber)
-            }
-          />
-        )}
+    const historicalValue = effective(recordedValues, key, scopeId ? saved?.inputs[""] : undefined);
+    const historical = !saved ? "—" : !applicable(key) ? "미적용" : historicalValue === undefined ? "미사용" : `${historicalValue}${unit}`;
+    return <div className="placement-field comparison-field" key={key} data-condition={key} data-different={differs(key) ? "true" : undefined}>
+      <div className="placement-field-heading">
+        <PlacementHelp topic={key}>{label}</PlacementHelp>
+        <output className="recorded-condition" aria-label={`기록 ${label}`}>{historical}</output>
+        <span className="placement-number next-condition">
+          {(["participation", "blocker"] as string[]).includes(key) && <input type="checkbox" disabled={props.busy} aria-label={`${target} ${label} 사용`} checked={values[key] !== undefined} onChange={event => onChange(selectedId, key, event.target.checked ? 30 : undefined)} />}
+          <NumericInput {...props} id={selectedId} field={key} target={target} /><small>{unit}</small>
+        </span>
       </div>
-    );
+      <input type="range" disabled={props.busy} aria-label={`${target} ${label} 슬라이더`} min={min} max={max} value={values[key] ?? (selectedId && ["proximity", "flowFollow"].includes(key) ? inputs[""]?.[key] ?? 0 : key === "stage1" ? 30 : min)} onChange={event => onChange(selectedId, key, event.currentTarget.valueAsNumber)} />
+    </div>;
   }
   return (
     <section id="placement-settings" className="placement-settings" data-testid="placement-settings">
@@ -125,7 +134,7 @@ export function PlacementSettings(
           닫기
         </button>
       </div>
-      {props.stats && <div data-testid="placement-actual-stats">
+      {props.stats && <details className="placement-current-stats" data-testid="placement-actual-stats"><summary>현재 배치 · {target} · {props.stats.coverage}%</summary>
         <div className="section-heading"><strong>{target}</strong><small>현재 배치</small></div>
         <dl className="stage-stats">
           <div title="선택한 영역 안에 머리가 있는 화살 수"><dt><PlacementHelp topic="arrows">화살표</PlacementHelp></dt><dd>{props.stats.arrowCount}<small>개</small></dd></div>
@@ -134,14 +143,21 @@ export function PlacementSettings(
           <div title="영역은 영역을 둘러싼 사각형의 너비와 높이"><dt><PlacementHelp topic="size">너비 × 높이</PlacementHelp></dt><dd>{props.stats.width} × {props.stats.height}</dd></div>
         </dl>
         <div className="placement-target-actual">
-          <span>단계</span><span>목표</span><span><PlacementHelp topic="actual">실제</PlacementHelp></span>
-          <span><PlacementHelp topic="stage1">1단계 점유율</PlacementHelp></span><span>{values.stage1 ?? 30}%</span><span>{props.stats.primaryCoverage === null ? "—" : `${props.stats.primaryCoverage}%`}</span>
-          <span><PlacementHelp topic="fill">2단계 채움률</PlacementHelp></span><span>{values.fill ?? 70}%</span><span>{props.stats.fillCoverage === null ? "—" : `${props.stats.fillCoverage}%`}</span>
+          <span>직전 실행</span><span></span><span><PlacementHelp topic="actual">실제</PlacementHelp></span>
+          <span><PlacementHelp topic="stage1">직전 로직 분량</PlacementHelp></span><span></span><span>{props.stats.logicAdditionCoverage === null ? "—" : `${props.stats.logicAdditionCoverage}%`}</span>
+          <span><PlacementHelp topic="fill">직전 단순 채움</PlacementHelp></span><span></span><span>{props.stats.fillCoverage === null ? "—" : `${props.stats.fillCoverage}%`}</span>
         </div>
-      </div>}
-      <label><input type="checkbox" aria-label="오른쪽 자동 재시도" checked={props.automaticPlacement} onChange={event => props.setAutomaticPlacement(event.target.checked)} />자동 재시도 · 미달 시 적용 안 함</label>
-      <button className="pill primary" data-testid="placement-settings-generate" disabled={props.busy} onClick={props.onGenerate}>{props.busy ? "생성 중" : "랜덤 생성"}</button>
-      <button className="pill bordered" data-testid="placement-settings-regenerate" title="선택한 대상의 최근 1·2단계 생성분만 교체합니다. 생성 전 화살과 이후 직접 추가한 화살은 유지합니다." disabled={props.busy || !props.canRegenerate} onClick={props.onRegenerate}>재생성 · 최근 생성분 교체</button>
+      </details>}
+      <PlacementStepHistory {...props} recordId={record?.id ?? ""} onRecordSelect={id => { setRecordId(id); setRecordScope(""); }} />
+      <section className="placement-condition-panel" data-testid="placement-condition-panel">
+        <h3>속성 비교 · 다음 실행 준비</h3>
+        <div className="placement-record-header">
+          <strong>{record ? `${recordIndex}단계 기록 · 읽기 전용` : "비교할 단계 기록 없음"}</strong>
+          {record && <span>{record.kind === "logic" ? "로직 추가" : "단순 채움"} · {record.targetName} · {record.added}/{record.requested}칸</span>}
+          {record && !record.targetId && record.after.regions.length > 0 && <label>기록 범위<select aria-label="기록 조건 범위" value={scopeId} onChange={event => setRecordScope(event.currentTarget.value)}><option value="">전체 보드</option>{record.after.regions.map(region => <option key={region.id} value={region.id}>{region.name}</option>)}</select></label>}
+          <button className="pill bordered" data-testid="placement-use-conditions" disabled={props.busy || !saved || Boolean(record?.targetId && !regions.some(region => region.id === record.targetId))} onClick={() => record && props.onUseStep(record.id)} title={record?.targetId && !regions.some(region => region.id === record.targetId) ? "기록된 대상 영역이 현재 보드에 없습니다." : "이 단계 실행 당시의 전체 조건을 다음 실행에 복사합니다. 보드와 단계 기록은 유지합니다."}>이 조건으로 준비</button>
+        </div>
+        <div className="condition-column-headings"><span>속성</span><span>{record ? `${recordIndex}단계 기록` : "기록 없음"}<small>{record ? scopeName : "읽기 전용"}</small></span><span>다음 조건<small>{target}</small><small>수정 가능</small></span></div>
       <label className="placement-target">
         조절 대상
         <select
@@ -157,27 +173,39 @@ export function PlacementSettings(
           ))}
         </select>
       </label>
-      <fieldset>
+      <fieldset disabled={props.busy}>
         <legend>보드·공간 설정</legend>
-        <h3 className="placement-subheading">1단계 · 핵심 배치 공간</h3>
+        <h3 className="placement-subheading">로직 배치 · 대상 전체 기준 추가량</h3>
         {field("stage1")}
-        <h3 className="placement-subheading">2단계 · 남은 빈칸 채우기</h3>
+        <h3 className="placement-subheading">단순 채움 · 남은 빈칸 기준</h3>
         {field("fill")}
         {field("uniformity")}
       </fieldset>
-      <fieldset>
-        <legend>흐름 설정 · 1·2단계</legend>
+      <fieldset disabled={props.busy}>
+        <legend>흐름 설정 · 로직 배치</legend>
+        {field("proximity")}
+        {field("flowFollow")}
         {field("flowSimilarity")}
+        <p className="placement-ui-note">주변 밀착은 이웃 몸통 가까이에 새 경로를 놓는 성향, 흐름 추종은 이웃의 직선·굴곡을 따라가는 성향입니다. 모양 반복은 전체 모양을 옮기는 별도 기능입니다.</p>
       </fieldset>
-      <fieldset>
-        <legend>화살 설정 · 1단계</legend>
+      <fieldset disabled={props.busy}>
+        <legend>화살 설정 · 로직 배치</legend>
         <div className="placement-field">
           <div className="section-heading"><strong><PlacementHelp topic="length">길이 규칙</PlacementHelp></strong><button className="pill bordered" onClick={() => props.setLengthRules(current => ({ ...current, [selectedId]: [...(current[selectedId] ?? []), { id: crypto.randomUUID(), length: "", amount: "", unit: "count" }] }))}>＋ 길이 추가</button></div>
-          <h3 className="placement-subheading" title="기초 길이 범위는 전체 보드와 모든 영역에서 공통으로 사용합니다.">기초 길이 · 공통</h3>
-          <div className="placement-lengths">
-            {(["min", "max"] as const).map(key => <label key={key}>{key === "min" ? "최소" : "최대"}<input type="number" min="2" step="1" aria-label={`기초 랜덤 ${key === "min" ? "최소" : "최대"} 길이`} value={props.baseLength[key]} disabled={selectedId !== ""} placeholder={key === "min" ? "2" : "4"} onChange={e => props.setBaseLength(current => ({ ...current, [key]: e.target.value }))} /></label>)}
+          <h3 className="placement-subheading" title="기초 길이 범위는 전체 보드와 모든 영역에서 공통이며 로직 배치·단순 채움에 사용합니다.">기초 길이 · 공통</h3>
+          <div className="placement-lengths comparison-lengths">
+            {(["min", "max"] as const).map(key => <label key={key} data-different={saved && Number(saved.baseLength[key] || (key === "min" ? 2 : 4)) !== Number(props.baseLength[key] || (key === "min" ? 2 : 4)) ? "true" : undefined}>
+              <span>{key === "min" ? "최소 길이" : "최대 길이"}</span>
+              <output className="recorded-condition" aria-label={`기록 ${key === "min" ? "최소" : "최대"} 길이`}>{saved ? saved.baseLength[key] || (key === "min" ? 2 : 4) : "—"}</output>
+              <input type="number" min="2" step="1" aria-label={`기초 랜덤 ${key === "min" ? "최소" : "최대"} 길이`} value={props.baseLength[key]} disabled={props.busy || selectedId !== ""} placeholder={key === "min" ? "2" : "4"} onChange={e => props.setBaseLength(current => ({ ...current, [key]: e.target.value }))} />
+            </label>)}
           </div>
-          <h3 className="placement-subheading">1단계 · 지정 길이</h3>
+          <h3 className="placement-subheading">로직 배치 · 지정 길이</h3>
+          <div className="length-rule-comparison" data-testid="length-rule-comparison" data-different={saved && record?.kind !== "fill" && JSON.stringify(recordedRules.map(({length, amount, unit}) => ({length, amount, unit}))) !== JSON.stringify((props.lengthRules[selectedId] ?? []).map(({length, amount, unit}) => ({length, amount, unit}))) ? "true" : undefined}>
+            <div className="recorded-condition"><strong>단계 기록</strong>{!saved ? "—" : record?.kind === "fill" ? "미적용" : recordedRules.length ? recordedRules.map(rule => <p key={rule.id}>{rule.length}칸 · {rule.amount}{rule.unit === "count" ? "개" : "%"}</p>) : "지정 없음"}</div>
+            <div><strong>다음 조건</strong>{(props.lengthRules[selectedId] ?? []).length ? (props.lengthRules[selectedId] ?? []).map(rule => <p key={rule.id}>{rule.length || "—"}칸 · {rule.amount || "—"}{rule.unit === "count" ? "개" : "%"}</p>) : "지정 없음"}</div>
+          </div>
+          <div className="next-length-rules"><small>다음 조건의 지정 길이 편집</small>
           {(props.lengthRules[selectedId] ?? []).map(rule => {
             const update = (change: Partial<LengthRule>) => props.setLengthRules(current => ({ ...current, [selectedId]: (current[selectedId] ?? []).map(item => item.id === rule.id ? { ...item, ...change } : item) }));
             return <div className="placement-rule" key={rule.id}>
@@ -187,14 +215,36 @@ export function PlacementSettings(
               <button className="pill bordered" aria-label="길이 규칙 삭제" onClick={() => props.setLengthRules(current => ({ ...current, [selectedId]: (current[selectedId] ?? []).filter(item => item.id !== rule.id) }))}>×</button>
             </div>;
           })}
+          </div>
           {conflicts.length > 0 && <p className="placement-length-sum incomplete" role="alert">{conflicts.join(" ")}</p>}
         </div>
         {field("bends")}
         {field("participation")}
         {field("blocker")}
       </fieldset>
+      <div className="condition-retry-row" data-different={saved && saved.automaticPlacement !== props.automaticPlacement ? "true" : undefined}><span>미달 시 적용</span><output className="recorded-condition">{saved ? saved.automaticPlacement ? "안 함" : "확인 후" : "—"}</output><label><input type="checkbox" aria-label="오른쪽 자동 재시도" disabled={props.busy} checked={props.automaticPlacement} onChange={event => props.setAutomaticPlacement(event.target.checked)} />적용 안 함</label></div>
+      <div className="next-placement-actions"><strong>다음 조건으로 실행</strong>
+        <button className="pill primary" data-testid="placement-settings-generate" disabled={props.busy} onClick={props.onGenerate}>{props.busy ? "처리 중" : "로직 추가"}</button>
+        <button className="pill bordered" data-testid="placement-settings-fill" disabled={props.busy} onClick={props.onFill}>선택 대상 단순 채움</button>
+        <button className="pill bordered" data-testid="placement-settings-regenerate" title="선택한 대상의 직전 생성분을 다음 조건으로 교체하고 새 단계로 기록합니다." disabled={props.busy || !props.canRegenerate} onClick={props.onRegenerate}>재생성 · 최근 생성분 교체</button>
+      </div>
+      </section>
     </section>
   );
+}
+
+function PlacementStepHistory(props: ControlsProps & { recordId: string; onRecordSelect: (id: string) => void }) {
+  return <section className="placement-step-history" data-testid="placement-step-history">
+    <h3>완료된 배치 · {props.steps.length}단계</h3>
+    {props.steps.length === 0 && <p>아직 실행한 배치가 없습니다.</p>}
+    <div className="placement-step-list">
+    {props.steps.map((step, index) => <div key={step.id} data-step-id={step.id} data-selected={props.recordId === step.id ? "true" : undefined}>
+      <button className="placement-step-select" data-testid="placement-step-select" aria-pressed={props.recordId === step.id} onClick={() => props.onRecordSelect(step.id)}><strong>{index + 1}단계 · {step.kind === "logic" ? "로직 추가" : "단순 채움"}</strong><small>{step.targetName} · {step.percent}% · {step.added}/{step.requested}칸</small></button>
+      {props.recordId === step.id && <div className="placement-step-actions"><button className="pill bordered" data-testid="placement-step-view" aria-pressed={props.stepViewId === step.id} disabled={props.busy} onClick={() => props.onStepView(step.id)}>{props.stepViewId === step.id ? "전체 판 보기" : "화살 보기"}</button>
+      <button className="pill bordered" data-testid="placement-step-rollback" disabled={props.busy} title="이 단계 실행 직전으로 돌아가며 이후 자동·수동 작업도 되돌립니다." onClick={() => props.onRollback(step.id)}>실행 전 롤백</button></div>}
+    </div>)}
+    </div>
+  </section>;
 }
 
 export function PlacementTable(
@@ -298,8 +348,9 @@ export function PlacementTable(
           disabled={props.busy}
           onClick={props.onGenerate}
         >
-          랜덤 생성
+          로직 추가
         </button>
+        <button className="pill bordered" data-testid="placement-fill" disabled={props.busy} onClick={props.onFill}>선택 대상 단순 채움</button>
         <button className="pill bordered" data-testid="placement-regenerate" title="최근 생성분만 교체하며 생성 전 화살은 유지합니다." disabled={props.busy || !props.canRegenerate} onClick={props.onRegenerate}>재생성</button>
       </div>
       <div className="placement-table-scroll">
@@ -308,14 +359,16 @@ export function PlacementTable(
             <tr className="placement-column-groups">
               <th scope="col" rowSpan={2}>대상</th>
               <th scope="colgroup" colSpan={3}>보드·공간 설정</th>
-              <th scope="colgroup" colSpan={1}>흐름 · 1·2단계</th>
-              <th scope="colgroup" colSpan={5}>화살 설정 · 1단계</th>
+              <th scope="colgroup" colSpan={3}>흐름 · 로직 배치</th>
+              <th scope="colgroup" colSpan={5}>화살 설정 · 로직 배치</th>
             </tr>
             <tr>
-              <th scope="col"><PlacementHelp topic="stage1">1단계 점유율 %</PlacementHelp></th>
-              <th scope="col"><PlacementHelp topic="fill">2단계 채움률 %</PlacementHelp></th>
-              <th scope="col"><PlacementHelp topic="uniformity">2단계 균일도 %</PlacementHelp></th>
-              <th scope="col"><PlacementHelp topic="flowSimilarity">흐름 유사성 %</PlacementHelp></th>
+              <th scope="col"><PlacementHelp topic="stage1">로직 추가량 %</PlacementHelp></th>
+              <th scope="col"><PlacementHelp topic="fill">단순 채움률 %</PlacementHelp></th>
+              <th scope="col"><PlacementHelp topic="uniformity">분포 균일도 %</PlacementHelp></th>
+              <th scope="col"><PlacementHelp topic="proximity">주변 밀착 %</PlacementHelp></th>
+              <th scope="col"><PlacementHelp topic="flowFollow">흐름 추종 %</PlacementHelp></th>
+              <th scope="col"><PlacementHelp topic="flowSimilarity">모양 반복 %</PlacementHelp></th>
               <th scope="col">
                 <PlacementHelp topic="length">길이 규칙</PlacementHelp>
               </th>
@@ -344,6 +397,8 @@ export function PlacementTable(
                 <td>{value(id, name, "stage1")}</td>
                 <td>{value(id, name, "fill")}</td>
                 <td>{value(id, name, "uniformity")}</td>
+                <td>{value(id, name, "proximity")}</td>
+                <td>{value(id, name, "flowFollow")}</td>
                 <td>{value(id, name, "flowSimilarity")}</td>
                 <td>
                   {(props.lengthRules[id] ?? []).length ? (props.lengthRules[id] ?? []).map(rule => <div key={rule.id}>{rule.length || "—"}타일 · {rule.amount || "—"}{rule.unit === "count" ? "개" : "% 목표"}</div>) : "기초 랜덤"}

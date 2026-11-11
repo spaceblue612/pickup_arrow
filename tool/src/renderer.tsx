@@ -1,3 +1,4 @@
+import { recordPlacementStep, rollbackPlacementStep, prepareStepSettings } from "./placement-steps.mjs";
 import { generatedIdsForTarget, prepareRegeneration } from "./placement-retry.mjs";
 import { representativeCandidate, representativeStage } from "./representative.mjs";
 import { nextRegionName, repairRegions } from "./region-names.mjs";
@@ -5,6 +6,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { summarizeCells, summarizePlacement } from "./board-metrics.mjs";
 import { TEXT_SIZE } from "./text-size.mjs";
+import { LiveBoardStats } from "./LiveBoardStats";
 import { ProfilePanel } from "./ProfilePanel";
 import { BoardEditor } from "./BoardEditor";
 import { solutionFeedback } from "./solution-feedback.mjs";
@@ -23,6 +25,7 @@ import type {
   Stage,
   Draft,
   PlacementSettingsSnapshot,
+  BoardStatsHighlight,
   Library,
   Recovery,
   Settings,
@@ -108,6 +111,9 @@ function App() {
   const [links, setLinks] = useState(true);
   const [showArrowIds, setShowArrowIds] = useState(false);
   const [phaseView, setPhaseView] = useState("all");
+  const [stepViewId, setStepViewId] = useState("");
+  const [statsHighlight, setStatsHighlight] = useState<BoardStatsHighlight | null>(null);
+  const [stageInfoTab, setStageInfoTab] = useState<"basic" | "stats">("basic");
   const [originView, setOriginView] = useState(false);
   const [placementTableOpen, setPlacementTableOpen] = useState(false);
   const [clearTargetId, setClearTargetId] = useState("");
@@ -160,6 +166,7 @@ function App() {
   }
   function loadDraft(next: Draft, candidate: string | null, isDirty = false) {
     setPhaseView("all");
+    setStepViewId("");
     setClearTargetId("");
     setCandidatePreview(null);
     setPlacementOpen(false);
@@ -214,6 +221,7 @@ function App() {
       to = redo ? history.current : future.current;
     if (!from.length || !draftRef.current) return;
     to.push(clone(draftRef.current));
+    setStepViewId("");
     draftRef.current = from.pop()!;
     setDraft(draftRef.current);
     restorePlacementSettings(draftRef.current);
@@ -329,6 +337,9 @@ function App() {
   const board = candidatePreview?.draft.stage ?? playback ?? draft?.stage,
     free = playback ? playFree : (analysis?.available_arrow_ids ?? []),
     selectedArrow = draft?.stage.arrows.find((a) => a.id === selected);
+  const displayedStageKey = JSON.stringify(board);
+  useEffect(() => { setStatsHighlight(null); }, [displayedStageKey]);
+  const activeStatsHighlight = statsHighlight?.stageKey === displayedStageKey ? statsHighlight : null;
   const controlDraft = candidatePreview?.draft ?? draft;
   const selectedRegion = controlDraft?.regions.find((r) => r.id === regionId);
   function changePlacementOpen(open: boolean) {
@@ -346,16 +357,34 @@ function App() {
     setBaseLength: ((value) => updatePlacementSettings({ baseLength: typeof value === "function" ? value(baseLength) : value })) as React.Dispatch<React.SetStateAction<{ min: string; max: string }>>,
     automaticPlacement: candidatePreview ? candidatePreview.draft.placementSettings?.automaticPlacement ?? false : automaticPlacement,
     setAutomaticPlacement: (value: boolean) => updatePlacementSettings({ automaticPlacement: value }),
-    busy: busy || !draft || Boolean(candidatePreview),
-    onGenerate: () => void generatePlacement(),
-    onRegenerate: () => void generatePlacement(true),
+    busy: busy || !draft || Boolean(candidatePreview) || Boolean(playback) || Boolean(recovery),
+    onGenerate: () => void generatePlacement(false, "logic"),
+    onFill: () => void generatePlacement(false, "fill"),
+    onRegenerate: () => void generatePlacement(true, (draft?.placementSteps?.at(-1)?.kind ?? "logic")),
+    steps: controlDraft?.placementSteps ?? [],
+    stepViewId,
+    onUseStep: (id: string) => {
+      if (!draftRef.current || busyRef.current || candidatePreview || playback || recovery) return;
+      try {
+        const step = draftRef.current.placementSteps?.find(item => item.id === id);
+        commit(prepareStepSettings(draftRef.current, id));
+        setRegionId(step?.targetId ?? "");
+        setMessage("선택한 단계의 조건을 다음 실행 조건으로 복사했습니다.");
+      } catch (error) { fail(error); }
+    },
+    onStepView: (id: string) => { setStepViewId(id === stepViewId ? "" : id); setPhaseView("all"); },
+    onRollback: (id: string) => {
+      if (!draftRef.current || busyRef.current || candidatePreview || playback || recovery) return;
+      if (!window.confirm("선택한 단계 실행 직전으로 돌아갑니다. 해당 단계와 그 이후의 자동·수동 작업도 되돌립니다. 현재 결과가 필요하면 먼저 후보로 저장해 주세요.")) return;
+      try { const target = draftRef.current.placementSteps?.find(item => item.id === id)?.targetId ?? ""; commit(rollbackPlacementStep(draftRef.current, id), true); setStepViewId(""); setPhaseView("all"); setRegionId(target); setSelected(""); setMessage("선택한 배치 단계 실행 직전으로 복원했습니다. 실행 취소로 복귀할 수 있습니다."); } catch (e) { fail(e); }
+    },
     canRegenerate: generatedIdsForTarget(draft, selectedRegion?.id ?? "").length > 0,
     onSelect: setRegionId,
     onChange: (id: string, field: keyof PlacementInputs[string], value: number | undefined) =>
       updatePlacementSettings({ inputs: { ...placementInputs, [id]: { ...placementInputs[id], [field]: value } } }),
   };
-  async function generatePlacement(replace = false) {
-    if (!draftRef.current || busyRef.current) return;
+  async function generatePlacement(replace = false, kind: "logic" | "fill" = "logic") {
+    if (!draftRef.current || busyRef.current || candidatePreview || playback || recovery) return;
     const source = clone(draftRef.current);
     const id = selectedRegion?.id ?? "";
     let inputStage = source.stage;
@@ -367,28 +396,30 @@ function App() {
       setError("기초 길이 범위는 2 이상의 정수이며 최소가 최대보다 작거나 같아야 합니다.");
       return;
     }
-    if ((lengthRules[id] ?? []).some(rule => !Number.isInteger(Number(rule.length)) || Number(rule.length) < 2 || !rule.amount || Number(rule.amount) < 0 || (rule.unit === "count" && !Number.isInteger(Number(rule.amount))) || (rule.unit === "percent" && Number(rule.amount) > 100))) {
+    const activeRules = [...(lengthRules[id] ?? []), ...(id ? [] : source.regions.flatMap(region => lengthRules[region.id] ?? []))];
+    if (kind === "logic" && activeRules.some(rule => !Number.isInteger(Number(rule.length)) || Number(rule.length) < 2 || !rule.amount || Number(rule.amount) < 0 || (rule.unit === "count" && !Number.isInteger(Number(rule.amount))) || (rule.unit === "percent" && Number(rule.amount) > 100))) {
       setError("길이 규칙의 길이와 수량을 확인해 주세요.");
       return;
     }
     const cells: Cell[] = selectedRegion ? clone(selectedRegion.cells) : Array.from({ length: source.stage.grid_size[0] * source.stage.grid_size[1] }, (_, i) => [i % source.stage.grid_size[0] + 1, Math.floor(i / source.stage.grid_size[0]) + 1]);
+    const seed = Math.floor(Math.random() * 2147483647);
     const token = ++requestSerial.current;
     busyRef.current = true;
     setBusy(true);
     setError("");
     try {
-      const response = unwrap(await window.arrowEditor.core({ operation: "editor_placement", stage: inputStage, placement: { cells, stage1: values.stage1 ?? 30, fill: values.fill ?? 70, min_length: min, max_length: max, seed: Math.floor(Math.random() * 2147483647), settings: { ...values, scopes: id ? [] : source.regions.filter(region => Object.keys(placementInputs[region.id] ?? {}).length || (lengthRules[region.id] ?? []).length).map(region => ({ cells: region.cells, values: placementInputs[region.id] ?? {}, rules: (lengthRules[region.id] ?? []).map(rule => ({ length: Number(rule.length), amount: Number(rule.amount), unit: rule.unit })) })), rules: (lengthRules[id] ?? []).map(rule => ({ length: Number(rule.length), amount: Number(rule.amount), unit: rule.unit })) } } }));
+      const response = unwrap(await window.arrowEditor.core({ operation: "editor_placement", stage: inputStage, placement: { cells, stage1: values.stage1 ?? 30, fill: values.fill ?? 70, min_length: min, max_length: max, seed, settings: { ...values, mode: kind, scopes: id ? [] : source.regions.filter(region => Object.keys(placementInputs[region.id] ?? {}).length || (lengthRules[region.id] ?? []).length).map(region => ({ cells: region.cells, values: placementInputs[region.id] ?? {}, rules: (lengthRules[region.id] ?? []).map(rule => ({ length: Number(rule.length), amount: Number(rule.amount), unit: rule.unit })) })), rules: (lengthRules[id] ?? []).map(rule => ({ length: Number(rule.length), amount: Number(rule.amount), unit: rule.unit })) } } }));
       if (token !== requestSerial.current || !same(draftRef.current, source)) return;
       if (!response.validation.valid) throw Error(response.validation.errors.join(" / "));
       const result = response.placement;
       if (!result || result.error) throw Error(result?.error || "생성 결과가 없습니다.");
-      const metrics = `1단계 ${result.primary_added}/${result.primary_target}칸 · 접점 ${result.primary.contact_count} · 굴곡 ${(result.primary.turn_ratio * 100).toFixed(1)}% · 막힌 화살 ${result.primary.blocked_count} · 다른 화살 막기 ${((result.primary.blocker_ratio ?? 0) * 100).toFixed(1)}%\n2단계 ${result.filler_added}/${result.filler_target}칸 · 최종 ${result.final.occupied_tiles}칸 · 접점 ${result.final.contact_count} · 막힌 화살 ${result.final.blocked_count}`;
+      const metrics = `로직 추가 ${result.primary_added}/${result.primary_target}칸 · 접점 ${result.primary.contact_count} · 굴곡 ${(result.primary.turn_ratio * 100).toFixed(1)}% · 막힌 화살 ${result.primary.blocked_count} · 다른 화살 막기 ${((result.primary.blocker_ratio ?? 0) * 100).toFixed(1)}%\n단순 채움 ${result.filler_added}/${result.filler_target}칸 · 최종 ${result.final.occupied_tiles}칸 · 접점 ${result.final.contact_count} · 막힌 화살 ${result.final.blocked_count}`;
       const deviations = result.deviations ?? [];
       if (automaticPlacement && (deviations.length > 0 || result.primary_added !== result.primary_target || result.filler_added !== result.filler_target)) {
         setError(`조건 미달로 적용하지 않았습니다. ${result.attempts ?? 1}회 재시도\n${metrics}\n${deviations.join("\n")}`);
         return;
       }
-      if ((deviations.length > 0 || result.primary_added !== result.primary_target || result.filler_added !== result.filler_target) && !window.confirm(`요청한 칸 수와 실제 결과가 다릅니다.\n${metrics}\n${deviations.join("\n")}\n이 결과를 적용하시겠습니까? 취소하면 다시 생성할 수 있습니다.`)) {
+      if ((deviations.length > 0 || result.primary_added !== result.primary_target || result.filler_added !== result.filler_target) && !window.confirm(`요청 조건과 실제 결과가 다릅니다.\n${metrics}\n${deviations.join("\n")}\n이 결과를 적용하시겠습니까? 취소하면 다시 생성할 수 있습니다.`)) {
         setMessage("생성 결과를 적용하지 않았습니다. 다시 생성해 주세요.");
         return;
       }
@@ -405,8 +436,15 @@ function App() {
       changed.placementBatch = { targetId: id, arrowIds: Object.keys(result.groups ?? {}).filter(arrowId => result.groups?.[arrowId] !== "existing") };
       const remainingIds = new Set(result.stage.arrows.map(arrow => arrow.id));
       for (const arrowId of Object.keys(changed.roles)) if (!remainingIds.has(arrowId)) delete changed.roles[arrowId];
-      setPhaseView("all");
-      commit(changed, true);
+      const recorded = recordPlacementStep(source, changed, {
+        id: uuid(), at: new Date().toISOString(), kind, targetId: id,
+        targetName: selectedRegion?.name ?? "전체 보드", percent: kind === "logic" ? values.stage1 ?? 30 : values.fill ?? 70,
+        requested: kind === "logic" ? result.primary_target : result.filler_target,
+        added: kind === "logic" ? result.primary_added : result.filler_added,
+        seed: result.seed ?? seed, arrowIds: changed.placementBatch.arrowIds,
+      });
+      setPhaseView("all"); setStepViewId("");
+      commit(recorded, true);
       setMessage(`${metrics}\n${deviations.join("\n")}\n시도 ${result.attempts ?? 1}회 · 전체 보드 해결 가능 · 실행 취소 가능`);
     } catch (e) {
       if (token === requestSerial.current) fail(e);
@@ -937,6 +975,7 @@ function App() {
             next.placementGroups = {};
             next.arrowOrigins = {};
             next.placementBatch = undefined;
+            next.placementSteps = undefined;
             commit(next, true);
             setSelected("");
             setMessage("검증한 배치 로직으로 만든 판을 적용했습니다. 실행 취소할 수 있습니다.");
@@ -1215,7 +1254,7 @@ function App() {
                       disabled={busy || Boolean(candidatePreview) || !draft.stage.arrows.length}
                       onClick={() => void analyze()}
                     >
-                      {busy ? "계산 중…" : "Godot 검증·분석"}
+                      {busy ? "계산 중…" : "수동 검증·분석"}
                     </button>
                     </div>
                   </div>
@@ -1334,14 +1373,14 @@ function App() {
                   )}
                   {placementOpen && <div className="board-status" data-testid="placement-phase-controls" aria-label="생성 단계 구분">
                     <div role="group" aria-label="색상 기준">
-                      <button className={"pill compact " + (!originView ? "selected" : "")} aria-pressed={!originView} onClick={() => { setOriginView(false); setPhaseView("all"); }}>최근 생성</button>
-                      <button className={"pill compact " + (originView ? "selected" : "")} aria-pressed={originView} onClick={() => { setOriginView(true); setPhaseView("all"); }}>전체 출처</button>
+                      <button className={"pill compact " + (!originView ? "selected" : "")} aria-pressed={!originView} onClick={() => { setStepViewId(""); setOriginView(false); setPhaseView("all"); }}>최근 생성</button>
+                      <button className={"pill compact " + (originView ? "selected" : "")} aria-pressed={originView} onClick={() => { setStepViewId(""); setOriginView(true); setPhaseView("all"); }}>전체 출처</button>
                     </div>
                     <div role="group" aria-label="생성 단계 보기">
-                      {(originView ? ["all", "primary", "filler", "manual", "existing"] : ["all", "primary", "filler", "existing"]).map((phase) => <button key={phase} className={"pill compact " + (phaseView === phase ? "selected" : "")} title={originView ? "저장된 화살의 생성 출처를 표시합니다." : phase === "existing" ? "직전 생성 전에 있던 화살입니다." : "직전 생성의 단계별 결과입니다."} aria-pressed={phaseView === phase} onClick={() => { setPhaseView(phase); setSelected(""); }}>{{ all: "전체", primary: "1단계만", filler: "2단계만", manual: "수동·수정만", existing: originView ? "출처 미상만" : "생성 전 화살만" }[phase]}</button>)}
+                      {(originView ? ["all", "primary", "filler", "manual", "existing"] : ["all", "primary", "filler", "existing"]).map((phase) => <button key={phase} className={"pill compact " + (phaseView === phase ? "selected" : "")} title={originView ? "저장된 화살의 생성 출처를 표시합니다." : phase === "existing" ? "직전 생성 전에 있던 화살입니다." : "직전 생성의 단계별 결과입니다."} aria-pressed={phaseView === phase} onClick={() => { setPhaseView(phase); setStepViewId(""); setSelected(""); }}>{{ all: "전체", primary: originView ? "로직 배치만" : "직전 로직만", filler: originView ? "단순 채움만" : "직전 채움만", manual: "수동·수정만", existing: originView ? "출처 미상만" : "생성 전 화살만" }[phase]}</button>)}
                     </div>
-                    {(originView ? ["existing", "primary", "filler", "manual"] : ["existing", "primary", "filler"]).map(phase => <span key={phase} style={{ color: { existing: "#ffffff", primary: "#ffc466", filler: "#54d7ef", manual: "#dba2ff" }[phase] }}>{ { existing: originView ? "출처 미상" : "생성 전", primary: "1단계", filler: "2단계", manual: "수동·수정" }[phase]} {board?.arrows.filter(arrow => (displayGroups?.[arrow.id] ?? "existing") === phase).length}개</span>)}
-                    <span>전체 보기에서는 단계별 색상으로 구분합니다.</span>
+                    {(originView ? ["existing", "primary", "filler", "manual"] : ["existing", "primary", "filler"]).map(phase => <span key={phase} style={{ color: { existing: "#ffffff", primary: "#ffc466", filler: "#54d7ef", manual: "#dba2ff" }[phase] }}>{ { existing: originView ? "출처 미상" : "생성 전", primary: "로직", filler: "채움", manual: "수동·수정" }[phase]} {board?.arrows.filter(arrow => (displayGroups?.[arrow.id] ?? "existing") === phase).length}개</span>)}
+                    {stepViewId ? <span data-testid="step-view-status">배치 {Math.max(0, (controlDraft?.placementSteps ?? []).findIndex(item => item.id === stepViewId)) + 1}단계 화살 보기</span> : <span>전체 보기에서는 생성 종류별 색상으로 구분합니다.</span>}
                   </div>}
                   {candidatePreview && <div className="board-status" data-testid="candidate-preview">{candidatePreview.name} · 미리보기</div>}
                   <div className="canvas-wrap">
@@ -1350,13 +1389,15 @@ function App() {
                       stage={board!}
                       placementGroups={displayGroups}
                       phaseView={placementOpen ? phaseView : "all"}
+                      stepArrowIds={placementOpen && stepViewId ? controlDraft?.placementSteps?.find(item => item.id === stepViewId)?.arrowIds : undefined}
                       phaseColors={placementOpen}
                       regions={candidatePreview?.draft.regions ?? draft.regions}
                       regionId={regionId}
                       selected={selected}
                       mode={mode}
                       analysis={candidatePreview ? null : analysis}
-                      conflictMarks={candidatePreview ? undefined : conflictFeedback?.marks}
+                      conflictMarks={candidatePreview || activeStatsHighlight ? undefined : conflictFeedback?.marks}
+                      statsHighlight={activeStatsHighlight}
                       free={candidatePreview ? [] : free}
                       links={!candidatePreview && links && (!placementOpen || !draft.placementGroups || phaseView === "all")}
                       showArrowIds={showArrowIds}
@@ -1425,10 +1466,6 @@ function App() {
 
               </div>
               <aside className="workspace-right" inert={Boolean(candidatePreview)}>
-                {placementOpen ? (
-                  <PlacementSettings {...placementControls} onClose={() => changePlacementOpen(false)} />
-                ) : (
-                <>
                 <section
                   className="stage-inspector"
                   data-testid="stage-inspector"
@@ -1447,6 +1484,16 @@ function App() {
                       {dirty ? " · 미저장" : ""}
                     </span>
                   </div>
+                  <div role="tablist" className="stage-info-tabs" aria-label="현재 스테이지 정보" onKeyDown={event => {
+                    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                    event.preventDefault();
+                    const tab = event.key === "Home" ? "basic" : event.key === "End" ? "stats" : stageInfoTab === "basic" ? "stats" : "basic";
+                    setStatsHighlight(null); setStageInfoTab(tab); document.getElementById(`stage-${tab}-tab`)?.focus();
+                  }}>
+                    <button role="tab" id="stage-basic-tab" tabIndex={stageInfoTab === "basic" ? 0 : -1} aria-controls="stage-basic-panel" aria-selected={stageInfoTab === "basic"} onClick={() => { setStatsHighlight(null); setStageInfoTab("basic"); }}>기본 정보</button>
+                    <button role="tab" id="stage-stats-tab" tabIndex={stageInfoTab === "stats" ? 0 : -1} aria-controls="stage-stats-panel" aria-selected={stageInfoTab === "stats"} onClick={() => setStageInfoTab("stats")}>배치 현황</button>
+                  </div>
+                  <div role="tabpanel" id="stage-basic-panel" aria-labelledby="stage-basic-tab" hidden={stageInfoTab !== "basic"}>
                   <dl className="stage-stats">
                     <div>
                       <dt>화살표</dt>
@@ -1558,7 +1605,18 @@ function App() {
                       </div>
                     </dl>
                   </section>
+                  </div>
+                  <div role="tabpanel" id="stage-stats-panel" aria-labelledby="stage-stats-tab" hidden={stageInfoTab !== "stats"}>
+                    {stageInfoTab === "stats" && <LiveBoardStats stage={board!} highlight={activeStatsHighlight} onHighlight={value => {
+                      setStatsHighlight(value);
+                      if (value) { setPhaseView("all"); setStepViewId(""); }
+                    }} />}
+                  </div>
                 </section>
+                {placementOpen ? (
+                  <PlacementSettings {...placementControls} onClose={() => changePlacementOpen(false)} />
+                ) : (
+                <>
                 <section className="arrow-inspector">
                   <h2 className="inspector-title">선택 항목</h2>
                   {selectedArrow ? (

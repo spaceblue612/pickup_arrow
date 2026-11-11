@@ -12,6 +12,10 @@ export function labArguments(commandLine) {
   return [...args, fileURLToPath(new URL("../lab/main.mjs", import.meta.url))];
 }
 
+export function flowLabArguments(commandLine) {
+  return [...labArguments(commandLine).slice(0, -1), fileURLToPath(new URL("../flow-lab/main.mjs", import.meta.url))];
+}
+
 export function launchLab(executable, args, spawnChild = spawn) {
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;

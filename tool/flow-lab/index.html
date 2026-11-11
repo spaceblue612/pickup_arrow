@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>가까운 흐름 실험</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <strong>↗ arrow <span>/ 가까운 흐름 실험</span></strong>
+      <div>
+        <span class="badge">독립 실험 · 로컬 저장</span
+        ><button id="export">데이터 내보내기</button>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>가까이 이어지는 흐름을 비교합니다.</h1>
+        <p>속성의 비중을 바꿔 보고, 실제로 느껴지는 변화만 평가해 주세요.</p>
+      </div>
+      <p id="error" role="alert" tabindex="-1" hidden></p>
+      <nav id="workflow" class="workflow" aria-label="현재 실험 진행">
+        <span id="workflow-status" role="status" aria-live="polite"
+          >실험을 불러오고 있습니다.</span
+        >
+        <button id="go-rating" type="button" hidden>평가 위치로 이동</button>
+      </nav>
+      <section id="assessment-panel" class="panel">
+        <div class="section-title">
+          <h2>이 설정으로 충분한가요?</h2>
+          <strong id="review-verdict">아직 검증하지 않았습니다</strong>
+        </div>
+        <p id="review-progress">
+          탐색 평가를 참고해 속성 조합을 정한 뒤, 새 판으로 검증해 주세요.
+        </p>
+        <p class="hint">
+          초기 작업 기준: ±1·±2·±3 각각 새 판 5개, 총 30개. 방향 일치 ≥80%, 평균
+          오차 ≤0.75단계, 1단계 이내 일치 ≥90%, 선택 성공 ≥90%, 판단 보류 ≤20%.
+          각 요청 단계도 방향 ≥60%·오차 ≤1.2를 만족해야 합니다.
+        </p>
+        <p class="hint">
+          초기 70:30 설정과 현재 조합을 같은 새 판에서 비교합니다. 이는 시험
+          조건에 한정한 초기 합격 기준이며, 다른 밀도·균일도까지 검증했다는 뜻은
+          아닙니다.
+        </p>
+        <div class="actions review-actions">
+          <button id="review-start" type="button" class="primary" disabled>
+            현재 조합을 고정하고 검증 시작
+          </button>
+          <button id="review-next" type="button" hidden>다음 검증 비교</button>
+          <button id="review-extend" type="button" hidden>
+            부족한 요청 단계 추가 검증
+          </button>
+          <button id="review-stop" type="button" hidden>검증 중단</button>
+        </div>
+        <p id="review-next-step" role="status"></p>
+        <div id="review-results" hidden>
+          <p id="review-scope"></p>
+          <p id="review-improvement"></p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>판단 항목</th>
+                  <th>초기 70:30</th>
+                  <th>검증 조합</th>
+                  <th>합격 기준</th>
+                </tr>
+              </thead>
+              <tbody id="review-metrics"></tbody>
+            </table>
+          </div>
+          <div id="review-coverage" class="coverage"></div>
+        </div>
+        <details id="exploration-details">
+          <summary>탐색한 속성 조합별 수치</summary>
+          <p class="hint">
+            같은 기준 판·요청의 재평가는 표본을 늘리지 않습니다. 탐색 결과는
+            검증 통과 판정에 포함하지 않습니다.
+          </p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>조건</th>
+                  <th>이어짐 / 굴곡</th>
+                  <th>서로 다른 기준 판</th>
+                  <th>방향 일치</th>
+                  <th>평균 단계 오차</th>
+                  <th>재평가 / 불일치</th>
+                </tr>
+              </thead>
+              <tbody id="exploration-metrics"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section class="panel setup">
+        <div class="section-title">
+          <h2>1. 비교할 판 준비</h2>
+          <span id="pool-info">먼저 생성 조건을 정해 주세요.</span>
+        </div>
+        <form id="config-form">
+          <div class="fields">
+            <label
+              >가로<input
+                id="width"
+                type="number"
+                min="4"
+                max="40"
+                value="30"
+                required
+            /></label>
+            <label
+              >세로<input
+                id="height"
+                type="number"
+                min="4"
+                max="40"
+                value="20"
+                required
+            /></label>
+            <label
+              >배치 밀도 %<input
+                id="density"
+                type="number"
+                min="5"
+                max="95"
+                value="65"
+                required
+            /></label>
+            <label
+              >분포 균일도 %<input
+                id="uniformity"
+                type="number"
+                min="0"
+                max="100"
+                value="50"
+                required
+            /></label>
+            <label
+              >최소 길이<input
+                id="minLength"
+                type="number"
+                min="2"
+                max="100"
+                value="2"
+                required
+            /></label>
+            <label
+              >최대 길이<input
+                id="maxLength"
+                type="number"
+                min="2"
+                max="100"
+                value="10"
+                required
+            /></label>
+            <label
+              >시드<input
+                id="seed"
+                type="number"
+                min="0"
+                max="2147483600"
+                value="42"
+                required
+            /></label>
+            <label
+              >후보 수<input
+                id="count"
+                type="number"
+                min="4"
+                max="16"
+                value="8"
+                required
+            /></label>
+          </div>
+          <div class="actions">
+            <button id="create" class="primary" type="submit">
+              기준 판과 후보 만들기</button
+            ><button id="cancel" type="button" hidden>생성 취소</button
+            ><span id="progress" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+        <p class="hint">
+          같은 조건으로 여러 판을 만듭니다. 속성만 바꿔 비교할 때는 이 판들을
+          그대로 사용합니다. 모양 복사는 사용하지 않습니다.
+        </p>
+      </section>
+      <section id="flow-controls" class="panel">
+        <div class="section-title">
+          <h2>2. 가까운 흐름 조절</h2>
+          <span class="badge">아직 검증 중인 속성</span>
+        </div>
+        <form id="compare-form">
+          <div class="controls">
+            <label
+              >길게 나란히 이어짐 <output id="runs-value">70</output
+              ><input
+                id="runs"
+                type="range"
+                min="0"
+                max="100"
+                value="70"
+              /><small
+                >한 이웃 몸통을 따라 3구간 이상 가까이 이어지는 부분을
+                중시합니다.</small
+              ></label
+            >
+            <label
+              >굴곡에서도 함께 흐름 <output id="bends-value">30</output
+              ><input
+                id="bends"
+                type="range"
+                min="0"
+                max="100"
+                value="30"
+              /><small
+                >가까운 흐름이 꺾이는 부분에서도 이어지는지를 중시합니다.</small
+              ></label
+            >
+            <label class="request"
+              >기준 판보다<select id="requested">
+                <option value="1">조금 높이기 (+1)</option>
+                <option value="2" selected>높이기 (+2)</option>
+                <option value="3">많이 높이기 (+3)</option>
+                <option value="-1">조금 낮추기 (-1)</option>
+                <option value="-2">낮추기 (-2)</option>
+                <option value="-3">많이 낮추기 (-3)</option></select
+              ><button id="compare" class="primary" type="submit" disabled>
+                비교 판 선택
+              </button></label
+            >
+          </div>
+        </form>
+        <p class="hint">
+          두 수치는 선택 기준의 상대적인 비중입니다. 변화 단계는 후보 순위로
+          나눈 임시 단계이며, 사람이 느끼는 변화량과 같은지는 이 실험으로
+          확인합니다.
+        </p>
+      </section>
+      <section id="comparison" class="panel">
+        <div class="section-title">
+          <h2>3. 두 판을 비교해 주세요</h2>
+          <span id="comparison-info">판을 준비하면 여기에 표시됩니다.</span>
+        </div>
+        <div class="boards">
+          <figure>
+            <figcaption id="left-caption">기준 판</figcaption>
+            <div id="left-board" class="board">
+              <p>생성한 판이 여기에 나타납니다.</p>
+            </div>
+          </figure>
+          <figure>
+            <figcaption id="right-caption">비교 판</figcaption>
+            <div id="right-board" class="board">
+              <p>속성을 정하고 비교 판을 선택해 주세요.</p>
+            </div>
+          </figure>
+        </div>
+        <form id="rating-form" hidden>
+          <fieldset>
+            <legend id="rating-question">
+              기준 판보다 가까운 흐름이 얼마나 달라졌나요?
+            </legend>
+            <div id="ratings" class="ratings"></div>
+          </fieldset>
+          <label
+            >메모 <span class="hint">선택 사항</span
+            ><textarea
+              id="note"
+              rows="2"
+              maxlength="2000"
+              placeholder="예: 더 붙어 있지만 굴곡을 따라가는 느낌은 약합니다."
+            ></textarea>
+          </label>
+          <div class="actions">
+            <button id="save-rating" type="submit" class="primary" disabled>
+              평가 저장</button
+            ><button id="skip" type="button">판단 보류</button
+            ><span class="hint"
+              >평가 전에는 선택 점수와 속성별 측정값을 숨깁니다.</span
+            >
+          </div>
+        </form>
+        <div id="result" hidden></div>
+        <div id="next-actions" class="actions" hidden>
+          <button id="next-experiment" type="button" class="primary">
+            같은 설정으로 새 판 시험
+          </button>
+          <button id="adjust-controls" type="button">속성을 바꿔 비교</button>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="section-title">
+          <h2>실험 기록</h2>
+          <span id="summary">저장된 평가가 없습니다.</span>
+        </div>
+        <label class="history-select"
+          >비교 조건<select id="pool-list">
+            <option value="">아직 기록이 없습니다.</option>
+          </select></label
+        >
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>시간</th>
+                <th>이어짐 / 굴곡 비중</th>
+                <th>요청</th>
+                <th>사람 평가</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="history"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./renderer.js"></script>
+  </body>
+</html>

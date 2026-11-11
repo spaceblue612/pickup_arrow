@@ -1,5 +1,8 @@
 export function createSmokeContext(window, store, directory) {
-  const page = (source) => window.webContents.executeJavaScript(source);
+  const page = async (source) => {
+    try { return await window.webContents.executeJavaScript(source); }
+    catch (error) { throw new Error(`UI script failed: ${source}`, { cause: error }); }
+  };
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   async function until(source) {
     for (let i = 0; i < 100; i++) {
@@ -30,7 +33,7 @@ export function createSmokeContext(window, store, directory) {
     await store.queue;
   }
   async function analyze() {
-    await click("Godot 검증·분석");
+    await click("수동 검증·분석");
     await until(
       `document.querySelector('main').dataset.coreBusy==='false'&&document.querySelector('main').dataset.analysis==='solved'`,
     );

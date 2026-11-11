@@ -1294,5 +1294,12 @@ $("zoom").onchange = () => {
         : "100%";
 };
 $("refresh").onclick = refresh;
+$("open-flow-lab").onclick = async () => {
+  const button = $("open-flow-lab");
+  button.disabled = true;
+  try { await unwrap(window.lab.openFlowLab()); }
+  catch (error) { showError(error.message); }
+  finally { button.disabled = false; }
+};
 void refresh();
 setInterval(() => void refresh(), 700);

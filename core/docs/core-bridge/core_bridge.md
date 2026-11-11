@@ -79,7 +79,8 @@ godot --headless --log-file /tmp/pickup-arrow-action.log --path core \
 ```
 
 - `operation`: `validate_stage`, `analyze_stage`, `apply_action`, `translate_arrow`, `reshape_arrow`, `editor_placement`. `arrow_id`는 행동·이동·변형 요청에서 필수입니다. 배치 요청의 상세 입력은 [요청 처리기](../../scripts/bridge/core_request.gd)의 `placement` 계약을 따릅니다.
-- `editor_placement`의 `placement.settings.flowSimilarity`는 0~100의 유한 수치입니다(생략 시 0). 1·2단계의 몸통 흐름을 나란히 배치하는 시도 강도이며 최종 유사 화살 비율을 의미하지 않습니다. 전체 보드 요청에서는 `settings.scopes[].values.flowSimilarity`가 전체 값을 덮어쓰고 생략하면 상속합니다.
+- `editor_placement`의 `placement.settings.flowSimilarity`는 0~100의 유한 수치입니다(생략 시 0). 기존 전체 모양을 옆으로 옮기는 **모양 반복** 시도 강도이며 최종 유사 화살 비율을 의미하지 않습니다. 전체 보드 요청에서는 `settings.scopes[].values.flowSimilarity`가 전체 값을 덮어쓰고 생략하면 상속합니다.
+- `placement.settings.proximity`(주변 밀착), `placement.settings.flowFollow`(흐름 추종)도 0~100의 유한 수치이며 기본 0입니다. 몸통을 한 칸씩 새로 만드는 단계에 직접 영향을 줍니다. 영역별로 상속하거나 0으로 끌 수 있고 단순 채움에는 적용하지 않습니다. [직접 경로 규칙](../near-flow/README.md#직접-경로-생성-제어)을 따릅니다.
 - `stage_contract`: 생략하면 `runtime_v1`입니다. 기존 자료 호환을 위해 1칸 화살도 허용합니다. 편집기는 `authoring_v1`을 강제하며 같은 `StageValidator`에서 최소 2칸을 적용합니다. 그 외 연결·방향·겹침·금지 칸 규칙은 동일합니다.
 - `request_id`, 스테이지 ID, 화살표 ID는 공백만으로 이루어지지 않은 문자열입니다. 프로토콜에서 ID 형식을 새로 강제하지 않습니다.
 - 좌표는 1부터 시작하는 정수 쌍입니다. 격자 한 변은 최대 999, 전체 면적은 최대 10,000칸입니다.
@@ -179,3 +180,23 @@ godot --headless --log-file /tmp/pickup-arrow-cli.log --path core --script res:/
 운영 원본은 로컬 제작으로 단계적으로 전환합니다. 새 저장·게임 로딩 흐름을 검증하기 전까지 Sheets 동기화와 Godot 미리보기를 유지합니다. Electron은 main에서 Godot를 실행하고 preload에 제한된 IPC를 두며 renderer에 Node 권한을 직접 제공하지 않습니다.
 
 Solver를 외부에 노출할 때는 `solved`, `unsolvable`, `unknown`을 구분합니다. 현재는 화살표 제거가 장애물만 줄이는 규칙이므로 의존 관계 기반 반복 제거가 충분하지만, 새 기믹이 생기면 이 전제를 다시 검토합니다. 기존 선택지·강제 선택 비율은 한 결정적 풀이 경로에서 관측한 지표이며 전체 풀이 공간이나 체감 난이도 점수로 해석하지 않습니다.
+
+
+### 편집기 추가 배치 모드
+
+`editor_placement`의 `placement.settings.mode`에 `logic` 또는 `fill`을 전달하면 실행 단위로 추가합니다. 미지정 요청은 실험실 등에서 쓰는 기존 두 단계 생성 동작을 유지합니다.
+
+- `logic`: `stage1`은 금지 칸을 제외한 대상 전체 칸에 대한 이번 추가 비율입니다. `fill`은 실행하지 않습니다. 기존 점유 칸도 분모에 포함합니다. `settings.scopes`가 있으면 각 영역과 나머지 영역에 비율을 별도로 적용합니다.
+- `fill`: `fill`은 남은 빈칸에 대한 채움 비율입니다. 기초 길이·분포 균일도만 사용하고 로직 목표는 무시합니다.
+- 새 모드의 막힘 목표는 새 화살을 대상으로 전체 기존/신규 화살 사이의 관계를 측정합니다. 흐름 참조 범위도 같은 대상의 기존 화살을 포함합니다. 기존 보드가 풀 수 없거나 새 화살을 하나도 만들지 못하면 오류입니다.
+- 응답의 `primary_target`/`primary_added`는 로직 추가량, `filler_target`/`filler_added`는 단순 채움량이며 실행하지 않은 쪽은 0입니다. 목표량은 빈칸 부족 시에도 축소하지 않아 실제량과 비교할 수 있습니다. `seed`는 선택된 실제 생성 시드입니다.
+
+
+### 최장 선행 연결 경로 추출
+
+[`dependency-trace.mjs`](../../contracts/dependency-trace.mjs)의 `longestDependencyTrace(ids, blockers)`는 검증된 화살 ID와 선행 화살 목록에서 모든 최장 경로의 화살 합집합 및 각 화살의 연결 단계(`levels`, 1부터 시작)를 반환합니다. 최장 연결 횟수는 최댓값 단계에서 1을 뺀 값입니다. 순환이 있으면 빈 결과를 반환합니다. 반복문 기반으로 처리하며 모든 경로 조합을 열거하지 않습니다.
+
+검사: `node --test core/tests/node/dependency-trace.test.mjs`.
+
+
+같은 모듈의 `rankDependencyPaths(ids, blockers, limit = 10)`은 긴 순서의 완결된 선행 연결 경로를 반환합니다(`ids`: 연결 순서, `connections`: 연결 수). 중간 접두 경로와 전이적으로 중복되는 지름길을 제외하고, 모든 분기 조합을 열거하는 대신 정점마다 최대 `limit`개의 접두 경로만 유지합니다. 순환 그래프는 빈 목록을 반환합니다. 편집기에서는 작업 스레드에서 상위 10개를 계산하고 최소 연결 수 필터는 화면에서 적용합니다.

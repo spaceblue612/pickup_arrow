@@ -24,6 +24,7 @@ import {
 } from "../../core/contracts/placement-learning.mjs";
 import { randomUUID } from "node:crypto";
 import { behaviorReview } from "./behavior-review.mjs";
+import { flowLabArguments, launchLab } from "../src/lab-launcher.mjs";
 
 // Stable software compositing keeps the displayed board identical on desktop GPU backends.
 app.disableHardwareAcceleration();
@@ -116,6 +117,7 @@ async function start() {
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   handle("load", () => service.view());
+  handle("openFlowLab", () => launchLab(process.execPath, flowLabArguments(app.commandLine)));
   handle("round", (id, roundId) => service.evaluatedRound(id, roundId));
   handle("command", (name, payload) => {
     if (connectionMutation || connectionCheck)

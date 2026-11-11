@@ -4,6 +4,7 @@
 |---|---|
 | JSON CLI·공용 규칙 | [코어 연결 계약](core-bridge/core_bridge.md) |
 | 배치 학습 공용 실행 | [특징·규칙·배치 프로필 계약](placement-learning/README.md) |
+| 가까운 흐름 실험 | [연속 몸통·굴곡 동행 측정과 후보 선택](near-flow/README.md) |
 | 모노레포 구조 | [모듈 경계·이동·검증 기록](monorepo/README.md) |
 | 공통 테스트 | [검사 선택·회귀·결과 보고](testing/testing_principles.md) |
 

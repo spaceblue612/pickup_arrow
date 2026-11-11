@@ -4,6 +4,7 @@ extends RefCounted
 const ANALYZER := preload("dependency_analyzer.gd")
 const METRICS := preload("placement_metrics.gd")
 const VALIDATOR := preload("stage_validator.gd")
+const NEAR_FLOW := preload("near_flow_path.gd")
 const STEPS := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 const NAMES := ["UP", "DOWN", "LEFT", "RIGHT"]
 
@@ -18,10 +19,14 @@ static func generate(stage: Dictionary, target_cells: Array, stage1_percent: flo
 	if min_length < 2 or max_length < min_length or max_length > 10000 or stage1_percent < 0 or stage1_percent > 100 or fill_percent < 0 or fill_percent > 100:
 		return {"error": "생성 비율 또는 길이 범위가 잘못되었습니다."}
 	if not _valid_flow(settings):
-		return {"error": "흐름 유사성은 0~100의 수치여야 합니다."}
+		return {"error": "모양 반복·주변 밀착·흐름 추종은 0~100의 수치여야 합니다."}
 	for scope: Dictionary in settings.get("scopes", []):
 		if not _valid_flow(scope.get("values", {})):
-			return {"error": "영역의 흐름 유사성은 0~100의 수치여야 합니다."}
+			return {"error": "영역의 모양 반복·주변 밀착·흐름 추종은 0~100의 수치여야 합니다."}
+	if settings.has("mode"):
+		if settings["mode"] not in ["logic", "fill"]:
+			return {"error": "지원하지 않는 배치 방식입니다."}
+		return _generate_step(stage, target, stage1_percent, fill_percent, min_length, max_length, seed_value, settings)
 	var occupied: Dictionary = {}
 	for cell: Vector2i in stage["blocked_cells"]:
 		occupied[cell] = true
@@ -40,9 +45,11 @@ static func generate(stage: Dictionary, target_cells: Array, stage1_percent: flo
 	rng.seed = seed_value
 	var primary_target := roundi(free.size() * stage1_percent / 100.0)
 	settings = settings.duplicate(true)
+	settings["near_reference_cells"] = target
 	settings["initial_count"] = initial_count
 	var primary_added := 0
 	var reserved: Dictionary = {}
+	var near_reserved: Dictionary = {}
 	for scope: Dictionary in settings.get("scopes", []):
 		var scoped_free: Array = []
 		for raw: Array in scope.get("cells", []):
@@ -55,6 +62,16 @@ static func generate(stage: Dictionary, target_cells: Array, stage1_percent: flo
 		var scoped_settings: Dictionary = scope.get("values", {}).duplicate(true)
 		if not scoped_settings.has("flowSimilarity"):
 			scoped_settings["flowSimilarity"] = settings.get("flowSimilarity", 0)
+		for field: String in ["proximity", "flowFollow"]:
+			if not scoped_settings.has(field):
+				scoped_settings[field] = settings.get(field, 0)
+		var near_scope: Dictionary = {}
+		for raw: Array in scope.get("cells", []):
+			var reference := Vector2i(int(raw[0]), int(raw[1]))
+			if target.has(reference):
+				near_scope[reference] = true
+				near_reserved[reference] = true
+		scoped_settings["near_reference_cells"] = near_scope
 		scoped_settings["rules"] = scope.get("rules", [])
 		scoped_settings["initial_count"] = result["arrows"].size()
 		var scope_goal := roundi(scoped_free.size() * float(scoped_settings.get("stage1", stage1_percent)) / 100.0)
@@ -64,6 +81,11 @@ static func generate(stage: Dictionary, target_cells: Array, stage1_percent: flo
 		if not reserved.has(cell):
 			unreserved.append(cell)
 	if not unreserved.is_empty():
+		var rest_reference: Dictionary = {}
+		for cell: Vector2i in target:
+			if not near_reserved.has(cell):
+				rest_reference[cell] = true
+		settings["near_reference_cells"] = rest_reference
 		primary_added += _fill(result, unreserved, occupied, maxi(0, primary_target - primary_added), min_length, max_length, rng, settings)
 	var primary: Array = result["arrows"].slice(initial_count)
 	var primary_metrics := METRICS.measure(primary, grid)
@@ -137,7 +159,7 @@ static func _fill(stage: Dictionary, free: Array, occupied: Dictionary, goal: in
 		var amount := int(rule["amount"])
 		if rule["unit"] == "percent":
 			amount = roundi(float(goal) / ((min_length + max_length) * 0.5) * float(rule["amount"]) / 100.0)
-		for existing: Dictionary in stage["arrows"].slice(int(settings.get("initial_count", stage["arrows"].size()))):
+		for existing: Dictionary in stage["arrows"].slice(int(settings.get("rule_initial_count", settings.get("initial_count", stage["arrows"].size())))):
 			if existing["cells"].size() == length:
 				amount -= 1
 		restricted[length] = true
@@ -146,6 +168,13 @@ static func _fill(stage: Dictionary, free: Array, occupied: Dictionary, goal: in
 	var free_set: Dictionary = {}
 	for cell: Vector2i in free:
 		free_set[cell] = true
+	var proximity := float(settings.get("proximity", 0))
+	var flow_follow := float(settings.get("flowFollow", 0))
+	var reference_index: Dictionary = {}
+	var reference_cells: Dictionary = settings.get("near_reference_cells", settings.get("reference_cells", free_set))
+	if proximity > 0.0 or flow_follow > 0.0:
+		for arrow: Dictionary in stage["arrows"]:
+			NEAR_FLOW.add_reference(reference_index, arrow["cells"], reference_cells)
 	while added < goal and failures < 600:
 		var length := rng.randi_range(min_length, maxi(min_length, mini(max_length, goal - added)))
 		if not planned.is_empty():
@@ -153,17 +182,21 @@ static func _fill(stage: Dictionary, free: Array, occupied: Dictionary, goal: in
 		elif restricted.has(length):
 			failures += 1
 			continue
+		if settings.get("bounded", false) and length > goal - added:
+			break
 		var cells: Array = []
 		var index := 0
 		var strength := float(settings.get("flowSimilarity", 0))
 		if strength > 0.0 and rng.randf() * 100.0 < strength:
-			var companion := _flow_candidate(stage["arrows"], length, free_set, occupied, rng)
+			var companion := _flow_candidate(stage["arrows"], length, free_set, occupied, rng, settings.get("reference_cells", free_set))
 			if not companion.is_empty():
 				cells = companion["cells"]
 				index = NAMES.find(companion["direction"])
 		if cells.is_empty():
 			var head: Vector2i = free[rng.randi_range(0, free.size() - 1)]
-			if float(settings.get("uniformity", 0)) > rng.randf() * 100.0:
+			if proximity > 0.0 and not reference_index.is_empty() and rng.randf() * 100.0 < proximity:
+				head = NEAR_FLOW.choose_head(free, occupied, reference_index, rng, float(settings.get("uniformity", 0)), proximity)
+			elif float(settings.get("uniformity", 0)) > rng.randf() * 100.0:
 				var best_score := INF
 				for sample: int in 12:
 					var candidate: Vector2i = free[rng.randi_range(0, free.size() - 1)]
@@ -186,6 +219,7 @@ static func _fill(stage: Dictionary, free: Array, occupied: Dictionary, goal: in
 				continue
 			cells.append(body)
 			local[body] = true
+			var guide: Dictionary = {}
 			while cells.size() < length:
 				var options: Array = []
 				for step: Vector2i in STEPS:
@@ -194,10 +228,22 @@ static func _fill(stage: Dictionary, free: Array, occupied: Dictionary, goal: in
 						options.append(next)
 				if options.is_empty():
 					break
+				var guided: Dictionary = {}
+				if flow_follow > 0.0 and not reference_index.is_empty() and rng.randf() * 100.0 < flow_follow:
+					guided = NEAR_FLOW.guide_step(cells.back(), options, reference_index, guide, rng)
 				var straight: Vector2i = cells.back() + (cells.back() - cells[cells.size() - 2])
-				if options.has(straight) and rng.randf() > float(settings.get("bends", 30)) / 100.0:
+				if guided.is_empty() and options.has(straight) and rng.randf() > float(settings.get("bends", 30)) / 100.0:
 					options = [straight]
-				var next: Vector2i = options[rng.randi_range(0, options.size() - 1)]
+				var next: Vector2i
+				if not guided.is_empty():
+					next = guided["cell"]
+					guide = guided["guide"]
+				elif proximity > 0.0 and not reference_index.is_empty() and rng.randf() * 100.0 < proximity:
+					next = NEAR_FLOW.choose_close(options, reference_index, rng)
+					guide = {}
+				else:
+					next = options[rng.randi_range(0, options.size() - 1)]
+					guide = {}
 				cells.append(next)
 				local[next] = true
 			if cells.size() != length:
@@ -214,7 +260,7 @@ static func _fill(stage: Dictionary, free: Array, occupied: Dictionary, goal: in
 			failures += 1
 			continue
 		var primary: Array = stage["arrows"].slice(int(settings.get("initial_count", stage["arrows"].size() - 1)))
-		var measured: Dictionary = METRICS.measure(primary, stage["grid_size"])
+		var measured: Dictionary = METRICS.measure(primary, stage["grid_size"], stage["arrows"] if settings.get("contextual", false) else [])
 		var desired := 0.0
 		var measured_value := 0.0
 		var controls := 0
@@ -232,14 +278,19 @@ static func _fill(stage: Dictionary, free: Array, occupied: Dictionary, goal: in
 		ids[id] = true
 		for cell: Vector2i in cells:
 			occupied[cell] = true
+		if proximity > 0.0 or flow_follow > 0.0:
+			NEAR_FLOW.add_reference(reference_index, cells, reference_cells)
 		added += cells.size()
 		failures = 0
 	return added
 
 
 static func _valid_flow(settings: Dictionary) -> bool:
-	var value: Variant = settings.get("flowSimilarity", 0)
-	return (value is int or value is float) and is_finite(float(value)) and float(value) >= 0.0 and float(value) <= 100.0
+	for field: String in ["flowSimilarity", "proximity", "flowFollow"]:
+		var value: Variant = settings.get(field, 0)
+		if not (value is int or value is float) or not is_finite(float(value)) or float(value) < 0.0 or float(value) > 100.0:
+			return false
+	return true
 
 
 # Shared by editor placement and the laboratory parallel-flow behavior.
@@ -253,14 +304,14 @@ static func translate_flow(shape: Array, offset: Vector2i, allowed: Dictionary, 
 	return translated
 
 
-static func _flow_candidate(arrows: Array, length: int, allowed: Dictionary, occupied: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+static func _flow_candidate(arrows: Array, length: int, allowed: Dictionary, occupied: Dictionary, rng: RandomNumberGenerator, reference_cells: Dictionary) -> Dictionary:
 	var sources: Array = []
 	for arrow: Dictionary in arrows:
 		if arrow["cells"].size() != length:
 			continue
 		var in_scope := true
 		for cell: Vector2i in arrow["cells"]:
-			if not allowed.has(cell):
+			if not reference_cells.has(cell):
 				in_scope = false
 				break
 		if in_scope:
@@ -277,3 +328,103 @@ static func _flow_candidate(arrows: Array, length: int, allowed: Dictionary, occ
 		if not translated.is_empty():
 			return {"cells": translated, "direction": source["direction"]}
 	return {}
+
+
+# Interactive steps use a fixed target-area denominator and preserve all prior work.
+static func _generate_step(stage: Dictionary, target: Dictionary, logic_percent: float, fill_percent: float, minimum: int, maximum: int, seed_value: int, settings: Dictionary) -> Dictionary:
+	if not stage["arrows"].is_empty():
+		var before := ANALYZER.analyze(stage["arrows"], stage["grid_size"])
+		if not before.get("has_complete_solution", false):
+			return {"error": "현재 보드를 풀 수 없습니다. 막힌 관계를 수정한 뒤 다시 추가해 주세요."}
+	var blocked: Dictionary = {}
+	var occupied: Dictionary = {}
+	for cell: Vector2i in stage["blocked_cells"]:
+		blocked[cell] = true
+		occupied[cell] = true
+	for arrow: Dictionary in stage["arrows"]:
+		for cell: Vector2i in arrow["cells"]:
+			occupied[cell] = true
+	var usable: Dictionary = {}
+	for cell: Vector2i in target:
+		if not blocked.has(cell):
+			usable[cell] = true
+	var areas: Array = []
+	var reserved: Dictionary = {}
+	for scope: Dictionary in settings.get("scopes", []):
+		var area: Dictionary = {}
+		for raw: Array in scope.get("cells", []):
+			var cell := Vector2i(int(raw[0]), int(raw[1]))
+			if usable.has(cell) and not reserved.has(cell):
+				area[cell] = true
+				reserved[cell] = true
+		var values := settings.duplicate(true)
+		values.erase("scopes")
+		values.merge(scope.get("values", {}), true)
+		values["rules"] = scope.get("rules", [])
+		areas.append({"cells": area, "values": values})
+	var rest: Dictionary = {}
+	for cell: Vector2i in usable:
+		if not reserved.has(cell):
+			rest[cell] = true
+	areas.append({"cells": rest, "values": settings, "global": true})
+	var result: Dictionary = stage.duplicate(true)
+	var initial: int = stage["arrows"].size()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var requested := 0
+	var added := 0
+	var deviations: Array = []
+	var fill_mode: bool = settings["mode"] == "fill"
+	for area: Dictionary in areas:
+		var values: Dictionary = area["values"].duplicate(true)
+		var free: Array = []
+		for cell: Vector2i in area["cells"]:
+			if not occupied.has(cell):
+				free.append(cell)
+		var percent := float(values.get("fill", fill_percent) if fill_mode else values.get("stage1", logic_percent))
+		if not is_finite(percent) or percent < 0.0 or percent > 100.0:
+			return {"error": "추가·채움 비율은 0~100이어야 합니다."}
+		var goal := roundi((free.size() if fill_mode else area["cells"].size()) * percent / 100.0)
+		requested += goal
+		if free.is_empty() or goal == 0:
+			continue
+		var start: int = result["arrows"].size()
+		if fill_mode:
+			values = {"uniformity": values.get("uniformity", 0)}
+		else:
+			values["contextual"] = true
+			values["reference_cells"] = area["cells"]
+		values["initial_count"] = start
+		if area.get("global", false):
+			values["rule_initial_count"] = initial
+		values["bounded"] = true
+		added += _fill(result, free, occupied, mini(goal, free.size()), minimum, maximum, rng, values)
+		if not fill_mode:
+			var measured := METRICS.measure(result["arrows"].slice(start), stage["grid_size"], result["arrows"])
+			for field: String in ["bends", "participation", "blocker"]:
+				if values.has(field):
+					var metric: String = {"bends": "turn_ratio", "participation": "blocked_ratio", "blocker": "blocker_ratio"}[field]
+					var actual := float(measured[metric]) * 100.0
+					if absf(actual - float(values[field])) > 5.0:
+						deviations.append("%s 요청 %.1f%% / 실제 %.1f%%" % [field, float(values[field]), actual])
+			var counts: Dictionary = {}
+			var rule_start: int = initial if area.get("global", false) else start
+			for arrow: Dictionary in result["arrows"].slice(rule_start):
+				var length: int = arrow["cells"].size()
+				counts[length] = int(counts.get(length, 0)) + 1
+			for rule: Dictionary in values.get("rules", []):
+				var actual := int(counts.get(int(rule["length"]), 0))
+				var expected := roundi(float(rule["amount"]) * (result["arrows"].size() - rule_start) / 100.0) if rule["unit"] == "percent" else int(rule["amount"])
+				if actual != expected:
+					deviations.append("%d칸 길이 요청 %d개 / 실제 %d개" % [int(rule["length"]), expected, actual])
+	if added == 0:
+		return {"error": "추가할 화살을 만들지 못했습니다. 빈칸·비율·길이 조건을 확인해 주세요."}
+	var validation := VALIDATOR.validate_stage(result, VALIDATOR.AUTHORING_MIN_ARROW_LENGTH)
+	var final := METRICS.measure(result["arrows"], stage["grid_size"])
+	if not validation["is_valid"] or not final.get("solvable", false):
+		return {"error": "추가 결과가 유효하지 않거나 전체 보드를 풀 수 없습니다."}
+	var primary := METRICS.measure([] if fill_mode else result["arrows"].slice(initial), stage["grid_size"], result["arrows"])
+	var groups: Dictionary = {}
+	for i: int in result["arrows"].size():
+		groups[result["arrows"][i]["id"]] = "existing" if i < initial else ("filler" if fill_mode else "primary")
+	return {"error": "", "seed": seed_value, "stage": result, "groups": groups, "deviations": deviations, "primary": primary, "final": final, "primary_target": 0 if fill_mode else requested, "primary_added": 0 if fill_mode else added, "filler_target": requested if fill_mode else 0, "filler_added": added if fill_mode else 0}

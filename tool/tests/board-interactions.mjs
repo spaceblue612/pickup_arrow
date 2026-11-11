@@ -631,7 +631,7 @@ export async function runBoardInteractions({
   ]);
   await click("기본 조작");
   const beforeValidationError = await layoutFrame();
-  await click("Godot 검증·분석");
+  await click("수동 검증·분석");
   await until(
     `document.querySelector('main').dataset.coreBusy==='false'&&document.querySelector('[data-testid="editor-status"]').dataset.kind==='error'&&document.querySelector('[data-testid="editor-status"]').textContent.includes('규칙 오류')`,
   );

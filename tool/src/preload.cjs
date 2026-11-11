@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld(
       ipcRenderer.invoke("editor:save", document, expectedRevision),
     deleteCandidate: (stageId, candidateId, expected) => ipcRenderer.invoke("editor:deleteCandidate", stageId, candidateId, expected),
     recover: (recovery) => ipcRenderer.invoke("editor:recover", recovery),
+    boardStats: stage => ipcRenderer.invoke("editor:boardStats", stage),
     core: (request) => ipcRenderer.invoke("editor:core", request),
     cancel: () => ipcRenderer.invoke("editor:cancel"),
     settings: (settings) => ipcRenderer.invoke("editor:settings", settings),

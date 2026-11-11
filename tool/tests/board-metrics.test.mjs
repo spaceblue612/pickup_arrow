@@ -82,6 +82,7 @@ test('region summaries count heads and clipped bodies and separate generation ph
   assert.equal(all.arrowCount, 3);
   assert.equal(all.empty, 1);
   assert.equal(all.primaryCoverage, 40);
+  assert.equal(all.logicAdditionCoverage, 28.6);
   assert.equal(all.fillCoverage, 66.7);
   const region = summarizePlacement(stage, [[2, 1], [3, 1], [2, 2], [3, 2]], groups);
   assert.equal(region.arrowCount, 2);

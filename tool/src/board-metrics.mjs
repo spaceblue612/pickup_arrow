@@ -52,6 +52,7 @@ export function summarizePlacement(stage, cells, groups) {
     coverage: ratio(occupied.size, usable.size),
     width: xs.length ? Math.max(...xs) - Math.min(...xs) + 1 : 0,
     height: ys.length ? Math.max(...ys) - Math.min(...ys) + 1 : 0,
+    logicAdditionCoverage: groups ? ratio(phases.primary.size, usable.size) : null,
     primaryCoverage: groups ? ratio(phases.primary.size, initialFree) : null,
     fillCoverage: groups ? ratio(phases.filler.size, initialFree - phases.primary.size) : null,
   };

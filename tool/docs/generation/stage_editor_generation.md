@@ -6,15 +6,9 @@
 
 화면 제안: [부분 생성 목업 v0.4](../stage-editor/wireframes/05-partial-generation-v04.png) / [SVG 원본](../stage-editor/wireframes/05-partial-generation-v04.svg).
 
-## 현재 구현: 흐름 유사성
+## 현재 구현
 
-자동 배치 패널과 영역별 설정표에서 **흐름 유사성 0~100%**를 입력합니다. 1·2단계 모두에 적용되며, 값이 높을수록 같은 영역·단계에서 먼저 생성한 화살의 몸통 모양과 굴곡을 유지해 옆으로 나란히 배치합니다. 실험실의 나란한 흐름 배치와 같은 몸통 이동 함수를 사용하며, 사람 평가나 LLM 호출 없이 생성 중에 적용합니다.
-
-0 또는 미입력은 기존 랜덤 배치입니다. 입력값은 유사 배치를 시도하는 강도이며, 최종 유사 화살의 비율이나 실험실의 1~5 평가 점수가 아닙니다. 길이가 같은 선행 화살을 참조하고 옆으로 1~4칸 이동한 후보를 검사합니다. 길이 규칙·영역·금지 칸·기존 화살 보존·전체 보드 해결 가능 조건을 유지하며, 배치가 불가능하면 기존 랜덤 생성으로 보완합니다.
-
-전체 보드 생성 시 영역에 입력한 값이 우선하고, 영역에 미입력한 값은 전체 보드 값을 따릅니다. 영역만 생성할 때는 해당 영역의 설정을 사용합니다. 설정은 기존 작업 복구·후보 저장에 함께 보관되며 재생성에도 적용합니다.
-
-검사: `node core/tooling/run-godot-tests.mjs core test_editor_flow.gd test_editor_placement.gd test_profile_placement.gd`, `npm run build`, `npm run smoke:placement --workspace pickup-arrow-editor`. 화면: [자동 배치 설정](flow-similarity-controls.png).
+[단계별 추가 배치·단순 채움·롤백](step_placement.md)을 따릅니다. 아래 내용은 초기 부분 생성 기획입니다. 현재 로직 배치에서는 [주변 밀착·흐름 추종·모양 반복](direct_flow_controls.md)을 각각 0~100의 시도 강도로 조절합니다. 이전 이름인 흐름 유사성은 전체 모양을 옮기는 모양 반복에 해당합니다. 단순 채움에서는 사용하지 않습니다.
 
 ## 1. 사용자 요구사항
 
