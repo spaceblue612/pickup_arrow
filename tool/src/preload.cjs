@@ -8,6 +8,9 @@ contextBridge.exposeInMainWorld(
     rollbackProfile: revision => ipcRenderer.invoke("editor:rollbackProfile", revision),
     generateProfile: targets => ipcRenderer.invoke("editor:generateProfile", targets),
     openLab: () => ipcRenderer.invoke("editor:openLab"),
+    gameExportList: () => ipcRenderer.invoke("editor:gameExportList"),
+    saveGameExportList: value => ipcRenderer.invoke("editor:saveGameExportList", value),
+    publishGameExport: () => ipcRenderer.invoke("editor:publishGameExport"),
     bootstrap: () => ipcRenderer.invoke("editor:bootstrap"),
     rememberSelection: (stageId, candidateId) => ipcRenderer.invoke("editor:rememberSelection", stageId, candidateId),
     save: (document, expectedRevision) =>

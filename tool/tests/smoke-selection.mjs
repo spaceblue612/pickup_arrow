@@ -1,5 +1,6 @@
 export const SMOKE_SUITES = Object.freeze([
   "startup",
+  "game-export",
   "preferences",
   "workflow",
   "validation",

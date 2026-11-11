@@ -9,6 +9,7 @@ import {
   screen,
 } from "electron";
 import path from "node:path";
+import { GameExportStore } from "./game-export.mjs";
 import { LiveBoardStats } from "./live-board-stats.mjs";
 import { ProfileManager } from "./profile-manager.mjs";
 import { createPlacementEngine } from "../../core/host/placement-engine.mjs";
@@ -171,6 +172,13 @@ async function start() {
   );
   const profileEngine = await createPlacementEngine(projectRoot, { project: coreProject, runnerScript: "res://scripts/generation_profiles/cli_runner.gd", godot: settings.godot });
   const profiles = new ProfileManager(directory, profileEngine);
+  const gameExport = new GameExportStore(directory, smoke ? path.join(directory, "game/stages.json") : path.join(projectRoot, "game/data/stages.json"));
+  handle("gameExportList", async () => ({list: await gameExport.load(), target: gameExport.target}));
+  handle("saveGameExportList", value => gameExport.save(value));
+  handle("publishGameExport", async () => {
+    await store.queue;
+    return gameExport.publish(await store.load(), stage => core.run({operation:"analyze_stage", stage_contract:"authoring_v1", stage}, settings));
+  });
   handle("profileStatus", () => profiles.status());
   handle("inspectProfile", async () => {
     const selected = await dialog.showOpenDialog(window, {title:"최종 확정한 배치 로직 가져오기", properties:["openFile"], filters:[{name:"배치 로직 JSON",extensions:["json"]}]});

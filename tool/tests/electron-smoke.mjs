@@ -31,6 +31,11 @@ export async function runSmoke(
         await context.page(`(()=>{const dialog=document.querySelector('dialog.profile-dialog-container');[...dialog.querySelectorAll('button')].find(b=>b.textContent==='닫기').click();})()`);
         result = { rendererReady: true, nodeIsolated: true, profileDialog: true };
         break;
+      case "game-export": {
+        const { runGameExport } = await import("./game-export-smoke.mjs");
+        result = await runGameExport(context);
+        break;
+      }
       case "preferences": {
         const { runPreferences } = await import("./preferences-smoke.mjs");
         result = await runPreferences(context);

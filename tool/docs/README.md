@@ -6,6 +6,7 @@ Electron 편집기와 배치 실험실 전용 문서를 작업 단위 폴더에�
 
 | 작업 | 문서 |
 |---|---|
+| 게임 내보내기 | [전송 대상·버전 고정·드래그 정렬·게시](game-export/README.md) |
 | 실행·설정·개발 | [실행 방법과 현재 기능](development/README.md) |
 | 제작 도구 기본 기획 | [전체 로드맵](stage-editor/stage_editor_roadmap.md), [기능·작업 흐름](stage-editor/stage_editor_design.md), [결정 기록](stage-editor/stage_editor_decisions.md), [첫 구현 기록](stage-editor/stage_editor_first_build.md) |
 | 직접 편집 | [화살 편집 조작과 구현 범위](arrow-editing/stage_editor_arrow_editing.md) |

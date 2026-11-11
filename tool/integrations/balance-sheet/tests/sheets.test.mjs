@@ -18,14 +18,14 @@ function response(body, { ok = true, status = 200 } = {}) {
 	return { ok, status, text: async () => typeof body === "string" ? body : JSON.stringify(body) };
 }
 
-test("default sync destination is game content rather than the caller working directory", async () => {
+test("default sync destination is authoring experiment data", async () => {
 	const snapshot = publishedSnapshot();
 	let destination;
 	await runCli(["sync"], { PICKUP_ARROW_SHEETS_URL: "https://example.test/balance" }, {
 		fetchImpl: async () => response(snapshot),
 		writeSnapshotAtomic: async (output) => { destination = output; },
 	});
-	assert.equal(destination, fileURLToPath(new URL("../../../../game/data/stage_balance.json", import.meta.url)));
+	assert.equal(destination, fileURLToPath(new URL("../../../authoring/balance-snapshot.json", import.meta.url)));
 });
 
 test("sync follows redirects, validates the published snapshot, and writes it atomically", async () => {

@@ -12,7 +12,7 @@ export async function runCli(argv, environment = process.env, dependencies = {})
 	if (command !== "sync") throw new Error("Usage: node tool/integrations/balance-sheet/cli.mjs sync [--output path]");
 
 	const endpointUrl = validateEndpointUrl(environment.PICKUP_ARROW_SHEETS_URL);
-	const outputPath = resolve(option(argv, "--output") ?? fileURLToPath(new URL("../../../game/data/stage_balance.json", import.meta.url)));
+	const outputPath = resolve(option(argv, "--output") ?? fileURLToPath(new URL("../../authoring/balance-snapshot.json", import.meta.url)));
 	const fetchImpl = dependencies.fetchImpl ?? globalThis.fetch;
 	if (typeof fetchImpl !== "function") throw new Error("This Node.js runtime does not provide fetch");
 

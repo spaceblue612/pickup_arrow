@@ -8,6 +8,7 @@
 
 | 변경 범위 | 먼저 선택할 검사 |
 |---|---|
+| 게임 전송 목록·순서·내보내기 | 루트에서 `node --test tool/tests/game-export.test.mjs`, 빌드 후 `tool/`에서 `npm exec -- electron . --smoke-test=game-export` |
 | 가까운 흐름 독립 실험 | 루트에서 `npm run test:flow-lab --workspace pickup-arrow-editor`, `npm run smoke:flow-lab --workspace pickup-arrow-editor` — 실제 생성·평가·복원과 기존 데이터 격리 |
 | LLM 공급자·모델·키·연결 선택 | 루트에서 `node --test tool/tests/codex-connection.test.mjs tool/tests/llm-connections.test.mjs tool/tests/learning-adapter.test.mjs tool/tests/learning-store.test.mjs tool/tests/learning-service.test.mjs`, `./tool/node_modules/.bin/electron tool/tests/llm-connections-smoke.mjs`; 실험 연결부 변경 시 실험실 검사 추가 |
 | 현재 스테이지 배치 현황·자동 갱신 | `node --test tests/live-board-stats.test.mjs`, 빌드 후 `npm exec -- electron . --smoke-test=stats` |

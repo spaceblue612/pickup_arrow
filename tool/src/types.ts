@@ -70,7 +70,12 @@ export type BoardStats = {
   dependencyDepth: number | null; meanLength: number | null; occupancy: number | null;
   densityVariation: number | null; headCrowding: number | null;
 };
+export type GameExportEntry = { stage_id: string; candidate_id: string; version_id: string };
+export type GameExportList = { schema_version: 1; entries: GameExportEntry[] };
 export interface EditorAPI {
+  gameExportList(): Promise<Result<{list: GameExportList; target: string}>>;
+  saveGameExportList(list: GameExportList): Promise<Result<GameExportList>>;
+  publishGameExport(): Promise<Result<{path: string; stageIds: string[]}>>;
   boardStats(stage: Stage): Promise<Result<BoardStats>>;
   profileStatus(): Promise<Result<{revision:number;active:string|null;previous:string|null;profile:{sourceExperimentId:string;targets:number[];supportedScope:Record<string,number[]>}|null}>>;
   inspectProfile(): Promise<Result<{review:{hash:string;pass:boolean;samples:{seed:number;scores:number[];targetMet:boolean}[]};profile:{id:string;targets:number[];supportedScope:Record<string,number[]>};notice:string}|null>>;

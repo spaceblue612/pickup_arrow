@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { summarizeCells, summarizePlacement } from "./board-metrics.mjs";
 import { TEXT_SIZE } from "./text-size.mjs";
 import { LiveBoardStats } from "./LiveBoardStats";
+import { GameExportPanel } from "./GameExportPanel";
 import { ProfilePanel } from "./ProfilePanel";
 import { BoardEditor } from "./BoardEditor";
 import { solutionFeedback } from "./solution-feedback.mjs";
@@ -55,6 +56,7 @@ const same = (a: unknown, b: unknown) =>
 type Mode = BoardMode;
 
 function App() {
+  const [gameExportOpen, setGameExportOpen] = useState(false);
   const [mergePrompt, setMergePrompt] = useState<null | {
     keptId: string; removedId: string; cell: Cell; resolve: (accepted: boolean) => void;
   }>(null);
@@ -981,6 +983,8 @@ function App() {
             setMessage("검증한 배치 로직으로 만든 판을 적용했습니다. 실행 취소할 수 있습니다.");
           }}/>
 
+          <button className="pill bordered" disabled={!ready || busy || saving} onClick={() => setGameExportOpen(true)}>게임 내보내기</button>
+          {gameExportOpen && <GameExportPanel library={library} onClose={() => setGameExportOpen(false)}/>}
           <span className="eyebrow">EDITOR / FIRST WORKING BUILD</span>
           <button
             className="circle"
