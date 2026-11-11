@@ -1736,7 +1736,12 @@ dialog::backdrop {
 .export-row.drop-target { box-shadow: inset 0 3px #79c8ff; }
 .export-row.drop-target.drop-after { box-shadow: inset 0 -3px #79c8ff; }
 .export-row.dragging { opacity: .6; }
-.export-handle { cursor: grab; touch-action: none; font-size: 24px; }
+.export-handle { user-select: none; cursor: grab; touch-action: none; font-size: 24px; }
 .export-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
 .export-row-actions { display: flex; gap: 6px; flex-wrap: wrap; max-width: 180px; }
 .export-error { color: #ffaaa7; white-space: pre-wrap; }
+
+.game-export-complete { max-width: min(600px, 85vw); padding: 28px; border: 1px solid #79c8ff; border-radius: 14px; color: #eef4ff; background: #1b253c; overflow-wrap: anywhere; }
+.game-export-complete::backdrop { background: #0009; }
+.game-export-complete p { padding: 8px 0; }
+.game-export-complete button { float: right; margin-top: 16px; }

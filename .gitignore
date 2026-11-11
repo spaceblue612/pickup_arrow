@@ -9,3 +9,5 @@ tool/integrations/balance-sheet/credentials/
 **/.cache/
 tool/authoring/
 tool/lab-data/
+
+game/data/*.bak

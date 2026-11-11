@@ -11,6 +11,15 @@ export function GameExportPanel({
   library: Library;
   onClose: () => void;
 }) {
+  const completedDialog = useRef<HTMLDialogElement>(null);
+  const [completed, setCompleted] = useState<{
+    path: string;
+    stageIds: string[];
+  } | null>(null);
+  useEffect(() => {
+    if (completed) completedDialog.current?.showModal();
+    else completedDialog.current?.close();
+  }, [completed]);
   const dialog = useRef<HTMLDialogElement>(null),
     scroll = useRef<HTMLDivElement>(null);
   const [list, setList] = useState<GameExportList>({
@@ -117,6 +126,7 @@ export function GameExportPanel({
     setMessage("");
     try {
       const r = unwrap(await window.arrowEditor.publishGameExport());
+      setCompleted(r);
       setMessage(
         `${r.stageIds.length}개 스테이지를 게임으로 내보냈습니다. 순서: ${r.stageIds.join(" → ")}`,
       );
@@ -262,11 +272,13 @@ export function GameExportPanel({
                     disabled={busy}
                     onPointerDown={(event) => {
                       if (event.button !== 0) return;
+                      event.preventDefault();
                       pointerY.current = event.clientY;
                       pointerX.current = event.clientX;
                       event.currentTarget.setPointerCapture(event.pointerId);
                       updateDrag({ from: i, to: i });
                     }}
+                    onDragStart={(event) => event.preventDefault()}
                     onPointerMove={track}
                     onPointerCancel={() => updateDrag(null)}
                     onPointerUp={(event) => {
@@ -378,6 +390,25 @@ export function GameExportPanel({
           {busy ? "처리 중…" : "검증 후 게임으로 내보내기"}
         </button>
       </footer>
+      <dialog
+        ref={completedDialog}
+        className="game-export-complete"
+        data-testid="game-export-complete"
+        onCancel={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setCompleted(null);
+        }}
+      >
+        <h2>게임 내보내기 완료</h2>
+        <p>{completed?.stageIds.length}개 스테이지를 게임으로 내보냈습니다.</p>
+        <p>순서: {completed?.stageIds.join(" → ")}</p>
+        <p>출력: {completed?.path}</p>
+        <p>게임 홈에서 목록 새로고침을 눌러 주세요.</p>
+        <button autoFocus onClick={() => setCompleted(null)}>
+          확인
+        </button>
+      </dialog>
     </dialog>
   );
 }

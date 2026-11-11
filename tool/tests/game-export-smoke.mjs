@@ -29,12 +29,15 @@ export async function runGameExport(ctx) {
     const points = await page(
       `(()=>{const a=document.querySelector('[data-export-index="0"] .export-handle').getBoundingClientRect(),b=document.querySelector('[data-export-index="1"]').getBoundingClientRect();return [{x:Math.round(a.x+a.width/2),y:Math.round(a.y+a.height/2)},{x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2)}]})()`,
     );
+    window.webContents.sendInputEvent({ type: "mouseMove", ...points[0] });
+    await new Promise((resolve) => setTimeout(resolve, 60));
     window.webContents.sendInputEvent({
       type: "mouseDown",
       ...points[0],
       button: "left",
       clickCount: 1,
     });
+    await until(`!!document.querySelector('.export-row.dragging')`);
     window.webContents.sendInputEvent({
       type: "mouseMove",
       ...points[1],
@@ -69,6 +72,22 @@ export async function runGameExport(ctx) {
   await until(
     `document.querySelector('.game-export-dialog [role="status"]')?.textContent.includes('내보냈습니다')`,
   );
+  await until(
+    `!!document.querySelector('[data-testid="game-export-complete"][open]')`,
+  );
+  assert.ok(
+    await page(
+      `document.querySelector('[data-testid="game-export-complete"]').textContent.includes('2개 스테이지')`,
+    ),
+  );
+  await writeFile(
+    new URL("../docs/game-export/completion-popup.png", import.meta.url),
+    (await window.webContents.capturePage()).toPNG(),
+  );
+  await click("확인");
+  await until(
+    `!document.querySelector('[data-testid="game-export-complete"][open]')`,
+  );
   const output = JSON.parse(
     await readFile(path.join(directory, "game/stages.json"), "utf8"),
   );
@@ -88,6 +107,7 @@ export async function runGameExport(ctx) {
   );
   await click("닫기");
   return {
+    completionPopup: true,
     dragReorder: true,
     cancelPreservesOrder: true,
     persistence: true,
