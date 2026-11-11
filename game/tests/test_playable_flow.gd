@@ -22,6 +22,7 @@ func _run() -> void:
 	_test_stage_flow(game)
 	game.free()
 	await _test_runtime_snake_motion()
+	await create_timer(0.05).timeout
 	_finish()
 
 
@@ -47,13 +48,13 @@ func _test_touch_hit_and_blocked_feedback(game) -> void:
 func _test_extraction_motion(game) -> void:
 	var solution_order: PackedStringArray = FIXTURE.solution(STAGE_CATALOG.get_stage("STAGE-001"))
 	var arrow_id: String = solution_order[0]
-	game.extraction_speed_pixels_per_second = 1000.0
+	game.extraction_duration_seconds = 0.35
 	var motion: Dictionary = game.get_extraction_motion(arrow_id)
 	_expect(not motion.is_empty(), "Extractable arrow has motion parameters")
 	_expect(motion["distance"] > 0.0, "Extraction motion travels a positive distance")
 	_expect(
-		is_equal_approx(motion["duration"], motion["distance"] / 1000.0),
-		"Extraction duration uses the configurable constant speed"
+		is_equal_approx(motion["duration"], 0.35),
+		"Extraction duration follows the adjustable short-arrow baseline"
 	)
 	_expect(
 		is_equal_approx(
@@ -113,7 +114,7 @@ func _test_runtime_snake_motion() -> void:
 	game.board_state.grid_size = Vector2i(9, 9)
 	game.board_state.phase = BOARD_STATE.Phase.READY
 	game.flow_state = GAME.FlowState.PLAYING
-	game.extraction_speed_pixels_per_second = 4000.0
+	game.extraction_duration_seconds = 0.15
 	var motion: Dictionary = game.get_extraction_motion("SNAKE")
 	_expect(
 		game.select_arrow_id("SNAKE")["event"] == "extraction_requested",

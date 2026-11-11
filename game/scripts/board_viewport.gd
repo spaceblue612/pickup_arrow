@@ -193,7 +193,9 @@ func end_pointer(screen_position: Vector2) -> Dictionary:
 	if pointer_state == PointerState.IDLE:
 		return {"is_tap": false, "position": screen_position}
 	update_pointer(screen_position)
-	var is_tap := pointer_state == PointerState.PRESSED
+	var is_tap := pointer_state == PointerState.PRESSED \
+			and screen_to_cell(_pointer_start) != Vector2i.ZERO \
+			and screen_to_cell(_pointer_start) == screen_to_cell(screen_position)
 	cancel_pointer()
 	return {"is_tap": is_tap, "position": screen_position}
 

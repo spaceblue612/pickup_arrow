@@ -4,6 +4,7 @@ extends Node2D
 const STAGE_CATALOG := preload("res://scripts/stage_catalog.gd")
 const PATH_RULE := preload("res://addons/pickup_core/path_rule.gd")
 const BOARD_STATE := preload("res://scripts/board_state.gd")
+const ARROW_AUDIO := preload("res://scripts/arrow_audio.gd")
 const BOARD_VIEWPORT := preload("res://scripts/board_viewport.gd")
 
 const BACKGROUND_COLOR := Color("182033")
@@ -27,7 +28,9 @@ enum FlowState {
 signal stage_load_completed(stage_id: String)
 signal stage_load_failed(stage_id: String, code: String)
 
-@export_range(100.0, 4000.0, 50.0) var extraction_speed_pixels_per_second := 1600.0
+@export_range(0.08, 1.5, 0.01) var extraction_duration_seconds := 0.35
+@export_range(0.0, 0.5, 0.01) var long_arrow_extra_seconds := 0.0
+@export var extraction_audio_enabled := true
 @export_range(4.0, 96.0, 1.0) var drag_threshold_pixels := 12.0
 @export var read_only_preview := false
 
@@ -43,6 +46,7 @@ var flow_state := FlowState.HOME
 var retry_stage_id := ""
 var home_error_message := ""
 var active_stage_definition: Dictionary = {}
+var _arrow_audio: AudioStreamPlayer
 var _extraction_tween: Tween
 var _clear_tween: Tween
 var _active_touches: Dictionary = {}
@@ -57,6 +61,12 @@ func _ready() -> void:
 	show_home()
 
 
+func _exit_tree() -> void:
+	if is_instance_valid(_arrow_audio):
+		_arrow_audio.stop()
+		_arrow_audio.stream = null
+
+
 func initialize_game() -> Dictionary:
 	var stage_ids := STAGE_CATALOG.get_stage_ids()
 	if stage_ids.is_empty():
@@ -68,6 +78,8 @@ func initialize_game() -> Dictionary:
 
 
 func show_home(error_message: String = "", failed_stage_id: String = "") -> void:
+	if is_instance_valid(_arrow_audio):
+		_arrow_audio.stop()
 	if is_instance_valid(_extraction_tween):
 		_extraction_tween.kill()
 	if is_instance_valid(_clear_tween):
@@ -112,6 +124,8 @@ func load_stage(stage_id: String) -> Dictionary:
 func _load_stage_definition(stage_definition: Dictionary) -> Dictionary:
 	var result: Dictionary = board_state.load_stage_definition(stage_definition)
 	if result["event"] == "stage_loaded":
+		if is_instance_valid(_arrow_audio):
+			_arrow_audio.stop()
 		if is_instance_valid(_extraction_tween):
 			_extraction_tween.kill()
 		if is_instance_valid(_clear_tween):
@@ -152,6 +166,7 @@ func select_arrow_id(arrow_id: String) -> Dictionary:
 			board_view.cancel_pointer()
 			if is_inside_tree():
 				_start_extraction_animation(arrow_id)
+				_play_extraction_audio(arrow_id)
 			queue_redraw()
 	return result
 
@@ -258,6 +273,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _handle_screen_touch(event: InputEventScreenTouch) -> void:
+	if event.canceled:
+		_active_touches.erase(event.index)
+		board_view.cancel_pointer()
+		board_view.end_pinch()
+		return
 	if event.pressed:
 		_active_touches[event.index] = event.position
 		if _active_touches.size() == 1:
@@ -558,11 +578,25 @@ func get_extraction_motion(arrow_id: String) -> Dictionary:
 	var target_progress_cells := head_exit_distance / _cell_size() \
 			+ float(arrow_data["cells"].size() - 1)
 	var travel_distance := target_progress_cells * _cell_size()
+	var length_ratio := clampf(float(arrow_data["cells"].size() - 2) / 32.0, 0.0, 1.0)
+	var duration := maxf(0.08, extraction_duration_seconds + long_arrow_extra_seconds * length_ratio)
 	return {
 		"target_progress_cells": target_progress_cells,
 		"distance": travel_distance,
-		"duration": travel_distance / maxf(extraction_speed_pixels_per_second, 1.0),
+		"duration": duration,
+		"speed_pixels_per_second": travel_distance / duration,
 	}
+
+
+func _play_extraction_audio(arrow_id: String) -> void:
+	if not extraction_audio_enabled:
+		return
+	if not is_instance_valid(_arrow_audio):
+		_arrow_audio = ARROW_AUDIO.new()
+		add_child(_arrow_audio)
+	var arrow := _get_remaining_arrow(arrow_id)
+	var motion := get_extraction_motion(arrow_id)
+	_arrow_audio.play_extraction(arrow["cells"].size(), motion["duration"])
 
 
 func _head_exit_distance(arrow_data: Dictionary, direction: Vector2i) -> float:
