@@ -1,0 +1,357 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using PickupArrow.Core;
+using UnityEditor;
+using UnityEngine;
+
+namespace PickupArrow.Editor
+{
+    public static class RegressionSuite
+    {
+        private static int assertions;
+        private static readonly List<string> passed = new List<string>();
+        private static readonly List<string> failed = new List<string>();
+
+        [MenuItem("Pickup Arrow/Run Regression Tests")]
+        public static void Run()
+        {
+            assertions = 0; passed.Clear(); failed.Clear();
+            Check("Catalog and legacy parity", CatalogParity);
+            Check("Blocked and self-blocked rays", Rays);
+            Check("State transitions and concurrent extraction", Concurrent);
+            Check("Invalid stages and atomic load", Validation);
+            Check("Strict JSON and round trip", JsonContract);
+            Check("Pointer release, drag and zoom", Viewport);
+            Check("All board edges can reach the center", PanMargins);
+            Check("Bent extraction follows its route", Motion);
+            Check("Swept translation and reshape", Edits);
+            Check("Seeded generation is valid and solvable", Generation);
+            Check("Generator cancellation preserves source", Cancellation);
+            Check("Atomic save, backup and invalid bundle protection", FileSave);
+            Check("Original audio resources", Audio);
+            Check("Inspector motion speed and scene wiring", MotionSettings);
+            Check("Movement path reuses its buffer without allocations", MotionBuffer);
+            Check("Native arrow renderers reuse objects and static geometry", NativeRenderer);
+            string path = ResultPath("/tmp/pickup-arrow-unity-tests.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
+            File.WriteAllText(path, Json.Stringify(new Dictionary<string, object> {
+                ["unity"] = Application.unityVersion, ["assertions"] = assertions, ["passed"] = passed, ["failed"] = failed
+            }));
+            Debug.Log($"Pickup Arrow regression: {passed.Count}/{passed.Count + failed.Count} suites, {assertions} assertions. Results: {path}");
+            if (failed.Count > 0) throw new Exception(string.Join("\n", failed));
+            ProjectSetup.EnsureProject();
+        }
+        public static string ResultPath(string fallback)
+        {
+            var args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, "-resultsPath");
+            return index >= 0 && index + 1 < args.Length ? args[index + 1] : fallback;
+        }
+        private static void Check(string name, Action test)
+        {
+            try { test(); passed.Add(name); Debug.Log("PASS " + name); }
+            catch (Exception ex) { failed.Add(name + ": " + ex.Message); Debug.LogError("FAIL " + name + ": " + ex); }
+        }
+        private static void Expect(bool condition, string message)
+        { assertions++; if (!condition) throw new Exception(message); }
+        private static ArrowData Arrow(string id, string direction, params Vector2Int[] cells) => new ArrowData {
+            Id = id, Direction = direction, Head = cells[0], Cells = cells.ToList()
+        };
+        private static StageData Fixture() => new StageData { Id = "TEST", GridSize = new Vector2Int(9, 9), Arrows = new List<ArrowData> {
+            Arrow("A", "UP", new Vector2Int(2,2), new Vector2Int(2,3)),
+            Arrow("B", "LEFT", new Vector2Int(2,1), new Vector2Int(3,1)),
+            Arrow("C", "UP", new Vector2Int(5,2), new Vector2Int(5,3)),
+            Arrow("D", "LEFT", new Vector2Int(5,1), new Vector2Int(6,1))
+        } };
+        private static void CatalogParity()
+        {
+            string text = File.ReadAllText("Assets/Resources/stages.json");
+            var stages = StageCodec.DecodeBundle(text);
+            var oracle = StageCodec.Array(StageCodec.Object(Json.Parse(File.ReadAllText("Assets/PickupArrow/Editor/Fixtures/legacy-analysis.json")))["stages"]);
+            Expect(stages.Count == oracle.Count, "Stage count preserved");
+            foreach (var stage in stages)
+            {
+                var expected = StageCodec.Object(StageCodec.Object(oracle.First(o => StageCodec.Text(StageCodec.Object(o)["id"]) == stage.Id))["analysis"]);
+                var analysis = DependencyAnalyzer.Analyze(stage);
+                Expect(analysis.HasCompleteSolution == (bool)expected["has_complete_solution"], stage.Id + " solvability matches Godot");
+                Expect(analysis.DependencyDepth == StageCodec.Integer(expected["dependency_depth"]), stage.Id + " dependency depth");
+                Expect(analysis.EdgeCount == StageCodec.Integer(expected["edge_count"]), stage.Id + " edge count");
+                Expect(analysis.Solution.SequenceEqual(StageCodec.Array(expected["solution_order"]).Select(StageCodec.Text)), stage.Id + " deterministic solution");
+                Expect(analysis.ChoiceCounts.SequenceEqual(StageCodec.Array(expected["choice_counts"]).Select(StageCodec.Integer)), stage.Id + " choice counts");
+                foreach (var pair in StageCodec.Object(expected["blockers_by_arrow"]))
+                    Expect(analysis.Blockers[pair.Key].SequenceEqual(StageCodec.Array(pair.Value).Select(StageCodec.Text)), stage.Id + " blockers: " + pair.Key);
+                var board = new BoardState(); Expect(board.Load(stage), "Catalog stage loads");
+                foreach (string id in analysis.Solution)
+                {
+                    Expect(board.Select(id, false, out _) == "extraction_requested", "Solution arrow selectable: " + id);
+                    board.CompleteExtraction(id);
+                }
+                if (analysis.HasCompleteSolution) Expect(board.Phase == BoardPhase.Cleared, "Solution clears " + stage.Id);
+            }
+            Expect(StageCodec.DecodeBundle(StageCodec.EncodeBundle(stages)).Count == stages.Count, "Catalog round trip");
+        }
+        private static void Rays()
+        {
+            var stage = Fixture();
+            Expect(PathRule.Evaluate("A", stage.Arrows, stage.GridSize).BlockingArrowIds.SequenceEqual(new[] { "B" }), "Head ray blocks");
+            Expect(PathRule.Evaluate("B", stage.Arrows, stage.GridSize).IsExtractable, "Side bodies do not block");
+            var self = Arrow("SELF", "UP", new Vector2Int(2,2), new Vector2Int(2,3), new Vector2Int(3,3), new Vector2Int(3,2), new Vector2Int(3,1), new Vector2Int(2,1));
+            Expect(PathRule.Evaluate("SELF", new[] { self }, stage.GridSize).BlockingArrowIds.SequenceEqual(new[] { "SELF" }), "Own head ray blocks");
+            var cyclic = stage.Clone(); cyclic.Arrows = new List<ArrowData> { self };
+            Expect(!DependencyAnalyzer.Analyze(cyclic).HasCompleteSolution, "Self cycle is unsolvable");
+            Expect(PathRule.Evaluate("missing", stage.Arrows, stage.GridSize).Error.Length > 0, "Missing arrow is rejected");
+        }
+        private static void Concurrent()
+        {
+            var board = new BoardState(); var fixture = Fixture();
+            Expect(board.Load(fixture), "Load fixture");
+            Expect(board.Select("A", true, out _) == "blocked", "Stationary arrow blocks");
+            Expect(board.Remaining.Count == 4 && board.Phase == BoardPhase.Ready, "Blocked is non-mutating");
+            Expect(board.Select("B", true, out _) == "extraction_requested", "B starts");
+            Expect(board.Select("C", true, out _) == "blocked", "Other stationary blockers remain");
+            Expect(board.Select("A", true, out _) == "extraction_requested", "A follows departing B");
+            Expect(board.Select("D", true, out _) == "extraction_requested", "D starts");
+            Expect(board.Select("C", true, out _) == "extraction_requested", "C follows departing D");
+            Expect(board.Phase == BoardPhase.Extracting && board.Extracting.Count == 4, "Wait for all animations");
+            board.CompleteExtraction("C"); board.CompleteExtraction("A"); board.CompleteExtraction("D");
+            Expect(board.Phase != BoardPhase.Cleared, "Out-of-order completion waits");
+            Expect(board.CompleteExtraction("B") == "stage_cleared", "Last completion clears");
+            Expect(board.CompleteExtraction("B") == "completion_ignored", "Duplicate completion ignored");
+            Expect(board.MarkComplete() && board.Phase == BoardPhase.Complete, "Final stage completes");
+            board.Load(fixture); board.Select("B", false, out _);
+            Expect(board.Select("A", false, out _) == "input_ignored", "Non-immediate selection locks input");
+            board.Load(fixture);
+            Expect(board.CompleteExtraction("B") == "completion_ignored" && board.Remaining.Count == 4, "Reload cancels old jobs");
+        }
+        private static void Validation()
+        {
+            var stage = Fixture(); var board = new BoardState(); board.Load(stage);
+            var invalid = stage.Clone(); invalid.Arrows[0].Cells[1] = new Vector2Int(4, 7);
+            Expect(!board.Load(invalid) && board.Remaining.Count == 4, "Invalid load preserves board");
+            invalid = stage.Clone(); invalid.Arrows[0].Head = Vector2Int.zero;
+            Expect(StageValidator.Validate(invalid).Count > 0, "Head mismatch");
+            invalid = stage.Clone(); invalid.BlockedCells.Add(stage.Arrows[0].Head);
+            Expect(StageValidator.Validate(invalid).Count > 0, "Blocked occupancy");
+            invalid = stage.Clone(); invalid.Arrows[1].Id = "A";
+            Expect(StageValidator.Validate(invalid).Count > 0, "Duplicate IDs");
+            invalid = stage.Clone(); invalid.GridSize = new Vector2Int(999, 999);
+            Expect(StageValidator.Validate(invalid).Count > 0, "Oversize grid");
+            invalid = stage.Clone(); invalid.Arrows[0].Direction = "DOWN";
+            Expect(StageValidator.Validate(invalid).Count > 0, "Head bend");
+            invalid = stage.Clone(); invalid.Arrows[0].Cells.Add(invalid.Arrows[0].Head);
+            Expect(StageValidator.Validate(invalid).Count > 0, "Self overlap");
+        }
+        private static void JsonContract()
+        {
+            foreach (string bad in new[] { "[1,]", "{\"a\":1,}", "{\"a\":1,\"a\":2}", "01", "1e999", "\"bad\ntext\"", "true false" })
+            {
+                bool rejected = false; try { Json.Parse(bad); } catch (FormatException) { rejected = true; }
+                Expect(rejected, "Reject malformed JSON: " + bad);
+            }
+            string json = StageCodec.EncodeBundle(new[] { Fixture() });
+            Expect(StageCodec.DecodeBundle(json)[0].Arrows.Count == 4, "Nested coordinate round trip");
+            var root = StageCodec.Object(Json.Parse(json)); root["schema_version"] = 2;
+            bool failed = false; try { StageCodec.DecodeBundle(Json.Stringify(root)); } catch (FormatException) { failed = true; }
+            Expect(failed, "Reject unsupported schema");
+            var raw = StageCodec.Object(Json.Parse(Json.Stringify(StageCodec.EncodeStage(Fixture())))); raw["grid_size"] = new List<object> { 1.5, 9.0 };
+            failed = false; try { StageCodec.DecodeStage(raw); } catch (FormatException) { failed = true; }
+            Expect(failed, "Fractional coordinate rejected");
+            const string text = "화살표\n\"test\"\\";
+            Expect((string)Json.Parse(Json.Stringify(text)) == text, "Unicode and escaping");
+        }
+        private static void Viewport()
+        {
+            var view = new BoardViewport(); view.Configure(new Vector2Int(20, 15), new Vector2(720,1280));
+            Vector2 point = view.PlayRect.center; Vector2Int cell = view.ToCell(point);
+            Expect(cell != Vector2Int.zero, "Centered board is selectable");
+            view.BeginPointer(point); Expect(view.EndPointer(point), "Tap selects on release");
+            view.BeginPointer(point); view.MovePointer(point + Vector2.right * 50); view.MovePointer(point);
+            Expect(!view.EndPointer(point), "Drag away and back cannot select");
+            view.BeginPointer(point); view.CancelPointer(); Expect(!view.EndPointer(point), "Cancelled pointer ignored");
+            Vector2 focusCell = (point - view.Origin) / view.CellSize;
+            view.ZoomAt(1.5f, point);
+            Expect(Vector2.Distance(focusCell, (point - view.Origin) / view.CellSize) < 0.001f, "Zoom focus stable");
+            view.ZoomAt(100, point); Expect(view.Zoom == 2, "Maximum zoom");
+            view.ZoomAt(0.001f, point); Expect(view.Zoom == 0.25f, "Minimum zoom");
+            Expect(view.ToCell(new Vector2(-1,-1)) == Vector2Int.zero, "Outside play region ignored");
+        }
+        private static void PanMargins()
+        {
+            foreach (var grid in new[] { new Vector2Int(20, 15), new Vector2Int(3, 2), Vector2Int.one })
+            foreach (float zoom in new[] { 0.25f, 1f, 2f })
+            {
+                var view = new BoardViewport(); view.Configure(grid, new Vector2(720, 1280));
+                Vector2 center = view.PlayRect.center;
+                view.ZoomAt(zoom, center);
+                view.Pan(Vector2.one * 100000);
+                Expect(Vector2.Distance(view.ToScreen(Vector2Int.one), center) < 0.001f, "Left/top edge cells reach center at " + zoom);
+                Expect(view.ToCell(center - Vector2.one * view.CellSize) == Vector2Int.zero, "Empty margin is not playable");
+                Vector2 origin = view.Origin;
+                view.Pan(Vector2.one * 100000);
+                Expect(view.Origin == origin, "Cannot move first cells past center");
+                view.Pan(-Vector2.one * 100000);
+                Expect(Vector2.Distance(view.ToScreen(grid), center) < 0.001f, "Right/bottom edge cells reach center at " + zoom);
+                Expect(view.ToCell(center + Vector2.one * view.CellSize) == Vector2Int.zero, "Opposite empty margin is not playable");
+                origin = view.Origin;
+                view.Pan(-Vector2.one * 100000);
+                Expect(view.Origin == origin, "Cannot move last cells past center");
+            }
+        }
+        private static void Motion()
+        {
+            var arrow = Arrow("BENT", "UP", new Vector2Int(3,3), new Vector2Int(3,4), new Vector2Int(4,4), new Vector2Int(5,4));
+            var path = ExtractionPath.Body(arrow, 0.5f);
+            Expect(Vector2.Distance(path[0], new Vector2(3,2.5f)) < 0.001f, "Head advances straight");
+            Expect(path.Contains(new Vector2(3,4)), "Body retains bend vertex");
+            Expect(Vector2.Distance(path[path.Count - 1], new Vector2(4.5f,4)) < 0.001f, "Tail follows body route");
+            float total = ExtractionPath.ExitProgress(arrow, new Vector2Int(9,9));
+            Expect(ExtractionPath.Body(arrow, total).All(p => p.y < 1), "Entire tail exits grid");
+        }
+        private static void Edits()
+        {
+            var stage = Fixture();
+            Expect(!StageAuthoring.Translate(stage, "A", new Vector2Int(3,0), out _, out _), "Cannot sweep through C");
+            Expect(StageAuthoring.Translate(stage, "A", new Vector2Int(0,1), out var moved, out _), "Free translation");
+            Expect(stage.Arrows[0].Head == new Vector2Int(2,2) && moved.Arrows[0].Head == new Vector2Int(2,3), "Edit is isolated");
+            Expect(StageAuthoring.Reshape(stage, "A", new[] { new Vector2Int(2,2), new Vector2Int(2,3), new Vector2Int(3,3) }, out var shaped, out _), "Bend reshape");
+            Expect(shaped.Arrows[0].Direction == "UP", "Reshape derives head direction");
+        }
+        private static void Generation()
+        {
+            foreach (int seed in new[] { 0, 1, 42, -12, 123456 })
+            {
+                var stage = StageAuthoring.Generate("GENERATED", new Vector2Int(12,9), seed, 2, 9, 0.8f, new[] { Vector2Int.one });
+                Expect(StageValidator.Validate(stage, 2).Count == 0, "Generated stage valid: " + seed);
+                Expect(DependencyAnalyzer.Analyze(stage).HasCompleteSolution, "Generated stage solvable: " + seed);
+                var same = StageAuthoring.Generate("GENERATED", new Vector2Int(12,9), seed, 2, 9, 0.8f, new[] { Vector2Int.one });
+                Expect(StageCodec.EncodeBundle(new[] { stage }) == StageCodec.EncodeBundle(new[] { same }), "Seed reproducible: " + seed);
+            }
+        }
+        private static void Cancellation()
+        {
+            var stage = Fixture(); string before = StageCodec.EncodeBundle(new[] { stage }); bool cancelled = false;
+            try { StageAuthoring.Generate(stage.Id, stage.GridSize, 1, 2, 8, 0.8f, stage.BlockedCells, _ => true); }
+            catch (OperationCanceledException) { cancelled = true; }
+            Expect(cancelled && StageCodec.EncodeBundle(new[] { stage }) == before, "Cancellation does not mutate source");
+        }
+        private static void FileSave()
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "pickup-arrow-save-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder); string path = Path.Combine(folder, "stages.json");
+            try
+            {
+                var stage = Fixture(); StageFileStore.Save(path, new[] { stage }); string original = File.ReadAllText(path);
+                stage.Id = "EDITED"; StageFileStore.Save(path, new[] { stage });
+                Expect(File.ReadAllText(path + ".bak") == original, "Previous bundle is recoverable");
+                string saved = File.ReadAllText(path); bool rejected = false;
+                try { StageFileStore.Save(path, new[] { stage, stage }); } catch (FormatException) { rejected = true; }
+                Expect(rejected && File.ReadAllText(path) == saved, "Duplicate stage save preserves file");
+                stage.Arrows.Clear(); rejected = false;
+                try { StageFileStore.Save(path, new[] { stage }); } catch (FormatException) { rejected = true; }
+                Expect(rejected && File.ReadAllText(path) == saved && !File.Exists(path + ".tmp"), "Empty stage save preserves file");
+                Expect(StageCodec.DecodeBundle(StageCodec.EncodeBundle(new[] { stage }), true).Count == 1, "Editor can retain empty work in progress");
+            }
+            finally { Directory.Delete(folder, true); }
+        }
+        private static void MotionSettings()
+        {
+            var host = new GameObject("Motion settings test");
+            try
+            {
+                var settings = host.AddComponent<PickupArrow.Runtime.ArrowMotionSettings>();
+                Expect(Mathf.Abs(settings.DurationSeconds - 0.35f / 1.2f) < 0.000001f, "Default is 1.2x baseline");
+                Expect(settings.AdvanceProgress(0, 0.35f / 1.2f) == 1, "Tail completes at 1.2x duration");
+                settings.SpeedMultiplier = 1;
+                float progress = settings.AdvanceProgress(0, 0.175f);
+                Expect(Mathf.Abs(progress - 0.5f) < 0.000001f, "Baseline speed is preserved");
+                settings.SpeedMultiplier = 2;
+                Expect(settings.AdvanceProgress(progress, 0) == progress, "Inspector edit never jumps current position");
+                Expect(settings.AdvanceProgress(progress, 0.0875f) == 1, "New multiplier applies to in-flight arrows");
+                settings.SpeedMultiplier = 0.5f;
+                Expect(Mathf.Abs(settings.DurationSeconds - 0.7f) < 0.000001f, "Lower multiplier slows movement");
+                settings.SpeedMultiplier = 0;
+                Expect(settings.DurationSeconds > 0 && !float.IsInfinity(settings.DurationSeconds), "Zero speed remains safe");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
+
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(ProjectSetup.MainScene);
+            try
+            {
+                var game = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<PickupArrow.Runtime.PickupArrowGame>(true)).Single();
+                var reference = new SerializedObject(game).FindProperty("arrowMotion").objectReferenceValue as PickupArrow.Runtime.ArrowMotionSettings;
+                Expect(reference != null, "Main scene has an explicit settings reference");
+                Expect(reference.transform.parent == game.transform && reference.name == "Arrow Motion", "Settings live on a dedicated child GameObject");
+                Expect(Mathf.Abs(reference.SpeedMultiplier - 1.2f) < 0.000001f, "Scene stores 1.2x in Inspector");
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        }
+        private static void MotionBuffer()
+        {
+            var arrow = Arrow("BENT", "UP", new Vector2Int(3,3), new Vector2Int(3,4), new Vector2Int(4,4), new Vector2Int(5,4));
+            var buffer = new List<Vector2>(arrow.Cells.Count + 2);
+            for (int i = 0; i < 100; i++) ExtractionPath.WriteBody(arrow, i * 0.017f, buffer);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) ExtractionPath.WriteBody(arrow, i * 0.017f, buffer);
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            Expect(allocated == 0, "Repeated moving-path calculation allocates zero managed bytes");
+            ExtractionPath.WriteBody(arrow, 0.5f, buffer);
+            Expect(buffer[0] == new Vector2(3, 2.5f) && buffer[buffer.Count - 1] == new Vector2(4.5f,4), "Reusable path preserves bent head and tail geometry");
+        }
+
+        private static void NativeRenderer()
+        {
+            var host = new GameObject("Native board renderer test");
+            try
+            {
+                var stage = Fixture();
+                var view = new BoardViewport(); view.Configure(stage.GridSize, new Vector2(720,1280));
+                var renderer = host.AddComponent<PickupArrow.Runtime.ArrowBoardRenderer>();
+                renderer.LoadStage(stage, view, 1);
+                var stationary = renderer.GetArrow("A");
+                var moving = renderer.GetArrow("B");
+                // Build geometry explicitly; this also runs in batch mode without a display.
+                stationary.Rebuild(UnityEngine.UI.CanvasUpdate.PreRender);
+                moving.Rebuild(UnityEngine.UI.CanvasUpdate.PreRender);
+                int built = stationary.GeometryBuildCount;
+                Expect(built > 0, "Stationary arrow has native Canvas geometry");
+                renderer.StartExtraction("B"); renderer.SetProgress("B", 0.25f);
+                moving.Rebuild(UnityEngine.UI.CanvasUpdate.PreRender);
+                stationary.Rebuild(UnityEngine.UI.CanvasUpdate.PreRender);
+                Expect(stationary.GeometryBuildCount == built, "Moving B does not rebuild stationary A");
+                Expect(moving.IsMoving && moving.GeometryBuildCount > 1, "Moving arrow updates its own mesh");
+                Expect(moving.transform.parent != stationary.transform.parent, "Moving and stationary arrows use separate Canvases");
+                int movingBuilt = moving.GeometryBuildCount;
+                renderer.SyncViewport(1);
+                moving.Rebuild(UnityEngine.UI.CanvasUpdate.PreRender);
+                Expect(moving.GeometryBuildCount == movingBuilt, "Unchanged viewport does not invalidate meshes");
+                renderer.CompleteExtraction("B");
+                Expect(!moving.gameObject.activeSelf, "Completed arrow is hidden");
+                renderer.LoadStage(stage, view, 1);
+                Expect(renderer.ArrowObjectCount == 4 && renderer.GetArrow("B") == moving && !moving.IsMoving && moving.gameObject.activeSelf,
+                    "Restart reuses arrow objects and resets moving state");
+                renderer.Hide();
+                Expect(!stationary.gameObject.activeInHierarchy, "Home hides native board");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(ProjectSetup.MainScene);
+            try
+            {
+                var game = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<PickupArrow.Runtime.PickupArrowGame>(true)).Single();
+                var reference = new SerializedObject(game).FindProperty("boardRenderer").objectReferenceValue as PickupArrow.Runtime.ArrowBoardRenderer;
+                Expect(reference != null && reference.transform.parent == game.transform, "Main scene explicitly references the Board Renderer GameObject");
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        }
+        private static void Audio()
+        {
+            foreach (string variant in new[] { "short", "medium", "long" })
+            {
+                var clip = Resources.Load<AudioClip>("Audio/arrow_" + variant);
+                Expect(clip != null, "Audio imported: " + variant);
+                Expect(Mathf.Abs(clip.length - 0.35f) <= 1f / 22050f, "Audio matches 350ms motion: " + variant);
+            }
+        }
+    }
+}

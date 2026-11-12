@@ -1,52 +1,39 @@
 # Pickup Arrow
 
-Godot 게임, Electron 제작 도구와 공용 엔진을 한 저장소에서 관리합니다.
+현재 개발 프로젝트는 **Unity 6.6 (`6000.6.8f1`)** 기반의 [`unity/`](unity/)입니다.
+기존 Godot 모노레포의 코드·데이터·Electron 도구·서버·문서는 [`godot/`](godot/README.md)에 보존했습니다.
 
-| 모듈 | 책임 | 안내 |
-|---|---|---|
-| `core/` | 공용 GDScript 규칙·생성·분석 엔진, 데이터 선언·검증, JSON CLI와 Node 호스트 | [코어 안내](core/README.md), [문서](core/docs/README.md) |
-| `game/` | Godot 게임 화면·입력·스테이지 진행, 실제 스테이지 데이터 | [게임 안내](game/README.md), [문서](game/docs/README.md) |
-| `tool/` | Electron 편집기, 제작 데이터와 Sheets 통합, 배치 실험실 기획 | [툴 안내](tool/README.md), [문서](tool/docs/README.md) |
-| `server/` | Sheets 게시·HTTP 응답을 담당하는 Apps Script와 향후 서버 코드 | [서버 안내](server/README.md), [문서](server/docs/README.md) |
+## 실행
 
-`game`, `tool`, `server`가 공용 엔진과 데이터 계약을 `core`에서 사용합니다. `core`는 각 앱의 화면·콘텐츠·저장소를 참조하지 않습니다. 루트에는 프로젝트 안내·공통 개발 기준·워크스페이스 설정만 둡니다.
+Unity Hub에서 `unity/` 폴더를 추가하고 `Assets/Scenes/Main.unity`를 열어 Play를 누르세요.
+화면은 세로형이며 기본 실행 창은 540 × 960입니다. 외부 npm 패키지를 설치할 필요는 없습니다.
 
-## 준비와 실행
-
-Node.js 22 이상, npm, Godot 4.7.1을 사용합니다. 저장소 루트에서 실행합니다.
+저장소 루트에서 실행할 수도 있습니다. 설치 경로가 다르면 `UNITY_EDITOR` 환경 변수로 Unity 실행 파일을 지정하세요.
 
 ```bash
-npm ci
-npm run setup
-npm start             # Electron 편집기
-npm run start:game    # Godot 게임
-npm run editor:game   # Godot 에디터
+npm run editor       # Unity 에디터에서 Main 씬 열기
+npm start            # Main 씬을 열고 Play 시작
+npm test             # C# 회귀 검사와 기존 규칙 결과 비교
+npm run build        # Linux 실행 파일 빌드
+npm run build:smoke  # 실행 검사용 Development 빌드
+npm run test:player  # 실제 실행·전체 스테이지 진행·화면 저장
 ```
 
-`npm ci`의 설치 후 작업과 `npm run setup`은 `game/addons/pickup_core`를 공용 원본 `core/scripts`에 연결합니다. 공용 코드를 복사해 두 벌로 관리하지 않습니다. 현재 환경은 Linux에서 검증하며, Windows에서는 설정 스크립트가 디렉터리 정션을 사용합니다.
+Unity 메뉴의 `Pickup Arrow > Stage Workshop`에서 스테이지를 편집합니다.
+기존 `schema_version: 1` JSON을 가져오거나 내보낼 수 있으며 `Save Game Data`로 게임 데이터를 저장합니다.
+Godot 실행 파일은 Unity 게임과 편집기에 필요하지 않습니다.
 
-툴의 Godot 프로젝트 기본 경로는 `core/`입니다. 게임은 `game/project.godot`을 사용합니다. Godot 실행 파일이 PATH에 없으면 툴 설정 또는 검사 실행 시 `ARROW_GODOT`을 지정합니다.
+## 구조
 
-## 검사
+| 경로 | 내용 |
+|---|---|
+| `unity/Assets/PickupArrow/Core/` | 데이터 계약·검증·막힘 판정·상태·분석·편집·생성 |
+| `unity/Assets/PickupArrow/Runtime/` | 홈 화면·Canvas 보드와 화살표별 렌더러·마우스와 터치·확대 및 이동·제거 애니메이션과 소리 |
+| `unity/Assets/PickupArrow/Editor/` | 스테이지 제작 도구·씬 구성·빌드·회귀 검사 |
+| `unity/Assets/Resources/stages.json` | 기존 스테이지 3개·화살표 177개 |
+| `unity/docs/` | [문서 목차](unity/docs/README.md) |
+| `godot/` | 엔진 전환 전 모노레포 원본 |
 
-```bash
-npm run build
-npm run test:core
-npm run test:game
-npm run test:tool
-npm run test:integrations
-npm run test:server
-npm test              # 위 검사 그룹을 순서대로 모두 실행
-```
-
-변경 범위에 맞는 검사 선택은 [개발 원칙](DEVELOPMENT.md)과 [테스트 원칙](core/docs/testing/testing_principles.md)을 따릅니다. `npm test`는 실패한 그룹 이후에도 다음 그룹을 실행하고 최종 실패를 반환합니다.
-
-모노레포 전환 전부터 대형 생성 관련 검사 2종이 실패하고 있습니다. 전후 비교와 현재 검증 기록은 [전환 기록](core/docs/monorepo/README.md)에 남깁니다.
-
-## 데이터와 문서
-
-- 게임 운영 데이터: `game/data/`.
-- 편집기 제작 원본·복구본·설정: `tool/authoring/`이며 Git에서 제외합니다.
-- 실험실 자료의 예정 위치: `tool/lab-data/`이며 제작 데이터와 분리합니다.
-- 문서는 각 모듈의 `docs/<작업명>/`에 두고 해당 `docs/README.md`에서 찾습니다.
-- 엔진 캐시·의존성·빌드 결과는 생성 파일로 취급하며 커밋하지 않습니다.
+기존 Electron 제작 도구·실험실·Sheets 연동·Apps Script는 `godot/`에 유지됩니다.
+Unity 편집기의 생성기는 C#으로 새로 구현했으며 기존 Godot 난이도 프로필·생성 시드와 결과가 같다는 보장은 없습니다.
+현재 이식 범위와 검증 기록은 [전환 문서](unity/docs/migration/README.md)를 참조하세요.

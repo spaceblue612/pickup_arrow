@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-12",
+  "unity": "6000.6.8f1 (237b6593792b)",
+  "archive_tracked_files_preserved": 603,
+  "original_stage_data_byte_identical": true,
+  "regression": {
+    "unity": "6000.6.8f1",
+    "assertions": 458,
+    "passed": [
+      "Catalog and legacy parity",
+      "Blocked and self-blocked rays",
+      "State transitions and concurrent extraction",
+      "Invalid stages and atomic load",
+      "Strict JSON and round trip",
+      "Pointer release, drag and zoom",
+      "Bent extraction follows its route",
+      "Swept translation and reshape",
+      "Seeded generation is valid and solvable",
+      "Generator cancellation preserves source",
+      "Atomic save, backup and invalid bundle protection",
+      "Original audio resources"
+    ],
+    "failed": []
+  },
+  "linux_builds": [
+    "Release",
+    "Development"
+  ],
+  "player": {
+    "unity": "6000.6.8f1",
+    "passed": true,
+    "checks": [
+      "Home loads stage catalog",
+      "First stage starts",
+      "Blocked selection preserves board",
+      "Selection starts visible animation",
+      "Restart cancels moving arrows",
+      "Old animations cannot mutate restarted stage",
+      "Playing stage 1",
+      "Playing stage 2",
+      "Playing stage 3",
+      "All stages advance and finish after visual completion",
+      "Return home and reload catalog"
+    ],
+    "error": null
+  }
+}

@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using PickupArrow.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PickupArrow.Runtime
+{
+    [DisallowMultipleComponent]
+    [AddComponentMenu("Pickup Arrow/Arrow Board Renderer")]
+    public sealed class ArrowBoardRenderer : MonoBehaviour
+    {
+        private static readonly Color Normal = new Color32(121, 200, 255, 255);
+        private static readonly Color Moving = new Color32(255, 209, 102, 255);
+        private static readonly Color Blocked = new Color32(255, 107, 107, 255);
+        private readonly List<ArrowGraphic> pool = new List<ArrowGraphic>();
+        private readonly Dictionary<string, ArrowGraphic> arrows = new Dictionary<string, ArrowGraphic>();
+        private Canvas boardCanvas;
+        private CanvasScaler scaler;
+        private RawImage paper;
+        private Texture2D paperTexture;
+        private RectTransform panel, stationaryRoot, movingRoot;
+        private BoardBackdropGraphic backdrop;
+        private BoardViewport viewport;
+        private IReadOnlyList<Vector2Int> blockedCells;
+        private Vector2 lastOrigin, lastSize;
+        private float lastCell = -1, lastScale;
+        private ArrowGraphic blockedArrow;
+        public int ArrowObjectCount => pool.Count;
+        public int BackdropBuildCount => backdrop != null ? backdrop.GeometryBuildCount : 0;
+        public ArrowGraphic GetArrow(string id) => arrows.TryGetValue(id, out var graphic) ? graphic : null;
+
+        private void Initialize()
+        {
+            if (boardCanvas != null) return;
+            var root = new GameObject("Board Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            root.transform.SetParent(transform, false);
+            boardCanvas = root.GetComponent<Canvas>();
+            boardCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            boardCanvas.pixelPerfect = false;
+            scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            panel = RectObject("Board Viewport", root.transform);
+            panel.gameObject.AddComponent<RectMask2D>();
+            var paperRect = RectObject("Grid Paper", panel);
+            Stretch(paperRect);
+            paper = paperRect.gameObject.AddComponent<RawImage>();
+            paper.raycastTarget = false;
+            var blocked = RectObject("Blocked Cells", panel);
+            Stretch(blocked);
+            backdrop = blocked.gameObject.AddComponent<BoardBackdropGraphic>();
+            stationaryRoot = RectObject("Stationary Arrows", panel);
+            Stretch(stationaryRoot); stationaryRoot.gameObject.AddComponent<Canvas>();
+            movingRoot = RectObject("Moving Arrows", panel);
+            Stretch(movingRoot); movingRoot.gameObject.AddComponent<Canvas>();
+        }
+        public void LoadStage(StageData stage, BoardViewport view, float scale)
+        {
+            Initialize(); boardCanvas.gameObject.SetActive(true); viewport = view; blockedCells = stage.BlockedCells;
+            arrows.Clear(); blockedArrow = null;
+            for (int i = 0; i < pool.Count; i++) pool[i].gameObject.SetActive(false);
+            for (int i = 0; i < stage.Arrows.Count; i++)
+            {
+                if (i == pool.Count)
+                {
+                    var rect = RectObject(stage.Arrows[i].Id, stationaryRoot);
+                    Stretch(rect); pool.Add(rect.gameObject.AddComponent<ArrowGraphic>());
+                }
+                var graphic = pool[i];
+                graphic.transform.SetParent(stationaryRoot, false);
+                graphic.name = stage.Arrows[i].Id;
+                graphic.Bind(stage.Arrows[i], Normal);
+                graphic.gameObject.SetActive(true);
+                arrows.Add(stage.Arrows[i].Id, graphic);
+            }
+            lastCell = -1;
+            SyncViewport(scale);
+        }
+        public void SyncViewport(float scale)
+        {
+            if (viewport == null || boardCanvas == null || !boardCanvas.gameObject.activeSelf) return;
+            if (lastOrigin == viewport.Origin && lastSize == viewport.ViewSize && lastCell == viewport.CellSize && lastScale == scale) return;
+            scaler.scaleFactor = scale;
+            boardCanvas.scaleFactor = scale;
+            panel.anchoredPosition = new Vector2(viewport.PlayRect.x, -viewport.PlayRect.y);
+            panel.sizeDelta = viewport.PlayRect.size;
+            if (lastCell != viewport.CellSize) UpdatePaperTexture(viewport.CellSize);
+            Vector2 paperOrigin = viewport.Origin - viewport.PlayRect.position;
+            paper.uvRect = new Rect(-paperOrigin.x / viewport.CellSize,
+                (paperOrigin.y - viewport.PlayRect.height) / viewport.CellSize,
+                viewport.PlayRect.width / viewport.CellSize, viewport.PlayRect.height / viewport.CellSize);
+            backdrop.Configure(viewport, blockedCells);
+            foreach (var graphic in arrows.Values) graphic.SetViewport(viewport);
+            lastOrigin = viewport.Origin; lastSize = viewport.ViewSize; lastCell = viewport.CellSize; lastScale = scale;
+        }
+        public void SetBlocked(string id)
+        {
+            var next = id == null ? null : GetArrow(id);
+            if (next == blockedArrow) return;
+            if (blockedArrow != null && !blockedArrow.IsMoving) blockedArrow.color = Normal;
+            blockedArrow = next;
+            if (blockedArrow != null && !blockedArrow.IsMoving) blockedArrow.color = Blocked;
+        }
+        public void StartExtraction(string id)
+        {
+            var graphic = GetArrow(id); if (graphic == null) return;
+            graphic.transform.SetParent(movingRoot, false);
+            graphic.StartMoving(Moving);
+        }
+        public void SetProgress(string id, float cells) { var graphic = GetArrow(id); if (graphic != null) graphic.SetProgress(cells); }
+        public void CompleteExtraction(string id) { var graphic = GetArrow(id); if (graphic != null) graphic.gameObject.SetActive(false); }
+        public void Hide() { if (boardCanvas != null) boardCanvas.gameObject.SetActive(false); }
+
+        private void UpdatePaperTexture(float cell)
+        {
+            const int side = 64;
+            if (paperTexture == null)
+            {
+                paperTexture = new Texture2D(side, side, TextureFormat.RGBA32, false) {
+                    name = "Repeating grid paper", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear
+                };
+                paper.texture = paperTexture;
+            }
+            Color background = new Color32(38, 52, 81, 255), dot = new Color32(67, 85, 119, 255);
+            float radius = Mathf.Max(1.5f, cell * 0.025f) / cell * side;
+            var pixels = new Color32[side * side];
+            for (int y = 0; y < side; y++) for (int x = 0; x < side; x++)
+            {
+                float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), Vector2.one * (side / 2f));
+                pixels[y * side + x] = Color.Lerp(background, dot, Mathf.Clamp01(radius + 0.5f - distance));
+            }
+            paperTexture.SetPixels32(pixels); paperTexture.Apply(false);
+        }
+        private void OnDestroy()
+        {
+            if (paperTexture == null) return;
+            if (Application.isPlaying) Destroy(paperTexture); else DestroyImmediate(paperTexture);
+        }
+
+        private static RectTransform RectObject(string name, Transform parent)
+        {
+            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(parent, false); rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.pivot = new Vector2(0, 1);
+            return rect;
+        }
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+    }
+}

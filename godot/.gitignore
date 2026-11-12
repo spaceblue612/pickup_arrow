@@ -1,0 +1,13 @@
+**/.godot/
+*.log
+.DS_Store
+tool/integrations/balance-sheet/backups/
+tool/integrations/balance-sheet/credentials/
+*service-account*.json
+**/node_modules/
+**/dist/
+**/.cache/
+tool/authoring/
+tool/lab-data/
+
+game/data/*.bak

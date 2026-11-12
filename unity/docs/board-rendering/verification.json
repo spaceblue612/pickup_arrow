@@ -1,0 +1,49 @@
+{
+  "regression": {
+    "unity": "6000.6.8f1",
+    "assertions": 533,
+    "passed": [
+      "Catalog and legacy parity",
+      "Blocked and self-blocked rays",
+      "State transitions and concurrent extraction",
+      "Invalid stages and atomic load",
+      "Strict JSON and round trip",
+      "Pointer release, drag and zoom",
+      "All board edges can reach the center",
+      "Bent extraction follows its route",
+      "Swept translation and reshape",
+      "Seeded generation is valid and solvable",
+      "Generator cancellation preserves source",
+      "Atomic save, backup and invalid bundle protection",
+      "Original audio resources",
+      "Inspector motion speed and scene wiring",
+      "Movement path reuses its buffer without allocations",
+      "Native arrow renderers reuse objects and static geometry"
+    ],
+    "failed": []
+  },
+  "player": {
+    "unity": "6000.6.8f1",
+    "passed": true,
+    "checks": [
+      "Home loads stage catalog",
+      "First stage starts",
+      "Scene Inspector applies 1.2x arrow movement",
+      "Every arrow has a reusable native renderer GameObject",
+      "Blocked selection preserves board",
+      "Selection starts visible animation",
+      "Animating an arrow does not rebuild stationary arrow geometry",
+      "Animating an arrow does not rebuild background geometry",
+      "Restart cancels moving arrows",
+      "Old animations cannot mutate restarted stage",
+      "Left and top edge cells pan to center",
+      "Right and bottom edge cells pan to center",
+      "Playing stage 1",
+      "Playing stage 2",
+      "Playing stage 3",
+      "All stages advance and finish after visual completion",
+      "Return home and reload catalog"
+    ],
+    "error": null
+  }
+}
