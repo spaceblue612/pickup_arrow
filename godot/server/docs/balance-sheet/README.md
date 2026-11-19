@@ -48,4 +48,4 @@ node tool/integrations/balance-sheet/cli.mjs sync
 
 웹 응답에는 `schema_version`, `source_revision`, `content_hash`, `profiles`만 포함됩니다. 시트 URL·ID, `operator_note`, 자격 증명과 쓰기 기능은 포함되지 않습니다.
 
-서비스 원본: [Code.gs](../../apps-script/balance-sheet/Code.gs). 로컬 동기화는 [툴 통합 안내](../../../tool/integrations/balance-sheet/README.md)를 따릅니다.
+서비스 원본: [Code.gs](../../apps-script/balance-sheet/Code.gs). 로컬 동기화는 [툴 통합 안내](../../../../tool/integrations/balance-sheet/README.md)를 따릅니다.

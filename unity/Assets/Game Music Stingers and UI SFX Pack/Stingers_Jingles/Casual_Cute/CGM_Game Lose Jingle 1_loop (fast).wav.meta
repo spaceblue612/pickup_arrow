@@ -1,0 +1,29 @@
+fileFormatVersion: 2
+guid: 476ec911fd7924d9594eed098588c3a3
+timeCreated: 1508749458
+licenseType: Store
+AudioImporter:
+  serializedVersion: 6
+  defaultSettings:
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 1
+    quality: 1
+    conversionMode: 0
+  platformSettingOverrides: {}
+  forceToMono: 0
+  normalize: 1
+  preloadAudioData: 1
+  loadInBackground: 0
+  3D: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 103139
+  packageName: Game Music Stingers and UI SFX Pack
+  packageVersion: 1.0
+  assetPath: Assets/Game Music Stingers and UI SFX Pack/Stingers_Jingles/Casual_Cute/CGM_Game Lose Jingle 1_loop (fast).wav
+  uploadId: 207687

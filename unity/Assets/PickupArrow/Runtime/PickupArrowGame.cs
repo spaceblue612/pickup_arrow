@@ -12,11 +12,16 @@ namespace PickupArrow.Runtime
         [SerializeField] private ArrowMotionSettings arrowMotion;
         [SerializeField] private ArrowBoardRenderer boardRenderer;
         [SerializeField] private bool extractionAudio = true;
+        [SerializeField] private AudioClip movementTailClip;
+        [SerializeField] private bool movementTailEnabled = true;
+        [SerializeField, Min(1)] private int longArrowMinCells = 10;
+        [SerializeField, Min(0)] private float movementTailDelay = 0.1f;
         private static readonly Color Background = new Color32(24, 32, 51, 255);
         private static readonly Color BoardColor = new Color32(38, 52, 81, 255);
         private static readonly Color ArrowColor = new Color32(121, 200, 255, 255);
         private readonly BoardState board = new BoardState();
         private readonly BoardViewport viewport = new BoardViewport();
+        private ArrowPointerGesture pointer;
         private List<StageData> stages = new List<StageData>();
         private readonly List<Extraction> extractions = new List<Extraction>();
         private bool home = true;
@@ -29,8 +34,8 @@ namespace PickupArrow.Runtime
         private float lastPinchDistance;
         private Vector2 lastPinchCenter;
         private GUIStyle titleStyle, textStyle, smallStyle, buttonStyle;
-        private AudioSource audioSource;
-        private AudioClip shortClip, mediumClip, longClip;
+        private readonly List<AudioSource> audioSources = new List<AudioSource>();
+        [SerializeField] private AudioClip shortClip, mediumClip, longClip, blockedClip;
         private float Scale => Mathf.Max(0.1f, Mathf.Min(Screen.width / 720f, Screen.height / 1280f));
         private Vector2 ViewSize => new Vector2(Screen.width / Scale, Screen.height / Scale);
         public BoardState Board => board;
@@ -46,10 +51,14 @@ namespace PickupArrow.Runtime
         {
             public ArrowData Arrow;
             public float Progress, Target;
+            public AudioSource Audio;
+            public bool TailPending;
+            public float TailRemaining;
         }
 
-        private void Awake()
+        private void OnEnable()
         {
+            pointer = new ArrowPointerGesture(viewport);
             Application.targetFrameRate = Application.isMobilePlatform
                 ? Mathf.Max(60, Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value)) : -1;
             Input.simulateMouseWithTouches = true;
@@ -67,20 +76,15 @@ namespace PickupArrow.Runtime
                 rendererObject.transform.SetParent(transform, false);
                 boardRenderer = rendererObject.AddComponent<ArrowBoardRenderer>();
             }
-            audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.playOnAwake = false;
-            shortClip = Resources.Load<AudioClip>("Audio/arrow_short");
-            mediumClip = Resources.Load<AudioClip>("Audio/arrow_medium");
-            longClip = Resources.Load<AudioClip>("Audio/arrow_long");
             ReloadHome();
         }
 
         public void ReloadHome()
         {
+            StopExtractionAudio();
             extractions.Clear(); advanceAt = -1; home = true; homeScroll = 0;
             if (boardRenderer != null) boardRenderer.Hide();
-            homePointer = homeDragged = wasPinching = false; viewport.CancelPointer();
-            if (audioSource != null) audioSource.Stop();
+            homePointer = homeDragged = wasPinching = false; CancelBoardPointer();
             try
             {
                 // An optional runtime override supports exported authoring data without rebuilding.
@@ -106,6 +110,8 @@ namespace PickupArrow.Runtime
         public bool StartStage(int index)
         {
             if (index < 0 || index >= stages.Count || !board.Load(stages[index])) return false;
+            CancelBoardPointer();
+            StopExtractionAudio();
             stageIndex = index; home = false; extractions.Clear(); advanceAt = -1;
             blockedId = ""; status = "Tap an arrow to pull it out";
             viewport.Configure(board.GridSize, ViewSize); wasPinching = false;
@@ -122,30 +128,57 @@ namespace PickupArrow.Runtime
             {
                 blockedId = id; blockedUntil = Time.unscaledTime + 0.28f; status = "That arrow is blocked";
                 boardRenderer.SetBlocked(id);
+                PlayEffect(blockedClip);
             }
             if (result == "extraction_requested" && arrow != null)
             {
-                extractions.Add(new Extraction { Arrow = arrow, Target = ExtractionPath.ExitProgress(arrow, board.GridSize) });
+                var extraction = new Extraction { Arrow = arrow, Target = ExtractionPath.ExitProgress(arrow, board.GridSize) };
+                extractions.Add(extraction);
                 boardRenderer.StartExtraction(id);
                 status = "";
-                if (extractionAudio && audioSource != null)
-                {
-                    audioSource.pitch = 1;
-                    AudioClip clip = arrow.Cells.Count <= 4 ? shortClip : arrow.Cells.Count <= 12 ? mediumClip : longClip;
-                    if (clip != null) audioSource.PlayOneShot(clip, 0.5f);
-                }
+                extraction.Audio = PlayEffect(longClip);
+                extraction.TailPending = extractionAudio && movementTailEnabled && movementTailClip != null && IsLongArrow(arrow.Cells.Count, longArrowMinCells);
+                extraction.TailRemaining = Mathf.Max(0, movementTailDelay);
             }
             return result;
+        }
+
+        public static bool IsLongArrow(int cells, int minimum) => cells >= Mathf.Max(1, minimum);
+
+        private AudioSource PlayEffect(AudioClip clip)
+        {
+            if (!extractionAudio || clip == null) return null;
+            var source = audioSources.FirstOrDefault(item => item != null && !item.isPlaying && !extractions.Any(e => e.Audio == item));
+            if (source == null)
+            {
+                source = gameObject.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                audioSources.Add(source);
+            }
+            source.clip = clip;
+            source.pitch = 1f;
+            source.volume = 0.5f;
+            source.Play();
+            return source;
         }
 
         private void Update()
         {
             if (Input.GetKeyDown(KeyCode.Escape)) { ReloadHome(); return; }
             if (home) { HandleHomeTouches(); return; }
-            if (viewport.ViewSize != ViewSize) viewport.Configure(board.GridSize, ViewSize);
+            if (viewport.ViewSize != ViewSize) { CancelBoardPointer(); viewport.Configure(board.GridSize, ViewSize); }
             for (int i = extractions.Count - 1; i >= 0; i--)
             {
-                extractions[i].Progress = arrowMotion.AdvanceProgress(extractions[i].Progress, Time.unscaledDeltaTime);
+                if (extractions[i].TailPending)
+                {
+                    extractions[i].TailRemaining -= Time.unscaledDeltaTime;
+                    if (extractions[i].TailRemaining <= 0)
+                    {
+                        extractions[i].TailPending = false;
+                        PlayEffect(movementTailClip);
+                    }
+                }
+                extractions[i].Progress = arrowMotion.AdvanceProgress(extractions[i].Progress, Time.unscaledDeltaTime, extractions[i].Target);
                 boardRenderer.SetProgress(extractions[i].Arrow.Id, extractions[i].Progress * extractions[i].Target);
                 if (extractions[i].Progress < 1) continue;
                 boardRenderer.CompleteExtraction(extractions[i].Arrow.Id);
@@ -162,11 +195,13 @@ namespace PickupArrow.Runtime
             if (blockedId.Length > 0 && Time.unscaledTime >= blockedUntil)
             { blockedId = ""; boardRenderer.SetBlocked(null); }
             HandleTouches();
+            pointer.Tick(Time.unscaledTime);
         }
 
         private void LateUpdate()
         {
-            if (!home && boardRenderer != null) boardRenderer.SyncViewport(Scale);
+            if (!home && boardRenderer != null)
+            { boardRenderer.SetGuide(pointer.PreviewArrow); boardRenderer.SyncViewport(Scale); }
         }
 
         private Vector2 TouchPoint(Touch touch) => new Vector2(touch.position.x / Scale, (Screen.height - touch.position.y) / Scale);
@@ -203,7 +238,7 @@ namespace PickupArrow.Runtime
                 if (!wasPinching)
                 {
                     if (!viewport.PlayRect.Contains(center)) return;
-                    viewport.CancelPointer(); wasPinching = true;
+                    CancelBoardPointer(); wasPinching = true;
                 }
                 else if (lastPinchDistance > 0 && distance > 0)
                 { viewport.Pan(center - lastPinchCenter); viewport.ZoomAt(viewport.Zoom * distance / lastPinchDistance, center); }
@@ -211,16 +246,16 @@ namespace PickupArrow.Runtime
             }
             if (wasPinching)
             {
-                viewport.CancelPointer();
+                CancelBoardPointer();
                 if (Input.touchCount == 0) { wasPinching = false; lastPinchDistance = 0; }
                 return;
             }
             if (Input.touchCount != 1) return;
             var touch = Input.GetTouch(0); var point = TouchPoint(touch);
-            if (touch.phase == TouchPhase.Began) viewport.BeginPointer(point);
-            else if (touch.phase == TouchPhase.Moved) viewport.MovePointer(point);
-            else if (touch.phase == TouchPhase.Ended) { if (viewport.EndPointer(point)) SelectAt(point); }
-            else if (touch.phase == TouchPhase.Canceled) viewport.CancelPointer();
+            if (touch.phase == TouchPhase.Began) BeginBoardPointer(point);
+            else if (touch.phase == TouchPhase.Moved) pointer.Move(point, Time.unscaledTime);
+            else if (touch.phase == TouchPhase.Ended) { if (pointer.End(point, Time.unscaledTime)) SelectAt(point); }
+            else if (touch.phase == TouchPhase.Canceled) CancelBoardPointer();
         }
 
         private void OnGUI()
@@ -239,6 +274,8 @@ namespace PickupArrow.Runtime
                 Fill(new Rect(0, 0, size.x, viewport.PlayRect.yMin), Background);
                 Fill(new Rect(0, viewport.PlayRect.yMax, size.x, size.y - viewport.PlayRect.yMax), Background);
                 DrawPlay(size);
+                // UI buttons can consume MouseUp before the board sees it.
+                if (Event.current.rawType == EventType.MouseUp && Event.current.button == 0) CancelBoardPointer();
             }
             GUI.matrix = previous;
         }
@@ -331,12 +368,34 @@ namespace PickupArrow.Runtime
             if (Input.touchCount > 0 || wasPinching) return;
             if (e.type == EventType.ScrollWheel && play.Contains(e.mousePosition))
             { viewport.ZoomAt(viewport.Zoom * Mathf.Pow(1.15f, -e.delta.y / 3), e.mousePosition); e.Use(); }
-            if (e.type == EventType.MouseDown && e.button == 0 && viewport.BeginPointer(e.mousePosition)) e.Use();
-            if (e.type == EventType.MouseDrag && e.button == 0) { viewport.MovePointer(e.mousePosition); e.Use(); }
+            if (e.type == EventType.MouseDown && e.button == 0 && BeginBoardPointer(e.mousePosition)) e.Use();
+            if (e.type == EventType.MouseDrag && e.button == 0) { pointer.Move(e.mousePosition, Time.unscaledTime); e.Use(); }
             if (e.type == EventType.MouseUp && e.button == 0)
-            { if (viewport.EndPointer(e.mousePosition)) SelectAt(e.mousePosition); e.Use(); }
+            { if (pointer.End(e.mousePosition, Time.unscaledTime)) SelectAt(e.mousePosition); e.Use(); }
         }
 
+        private bool BeginBoardPointer(Vector2 position)
+        {
+            var cell = viewport.ToCell(position);
+            var arrow = board.Remaining.FirstOrDefault(a => a.Cells.Contains(cell));
+            return pointer.Begin(position, arrow, Time.unscaledTime);
+        }
+        private void CancelBoardPointer()
+        {
+            pointer?.Cancel();
+            if (boardRenderer != null) boardRenderer.SetGuide(null);
+        }
+        private void StopExtractionAudio()
+        {
+            foreach (var source in audioSources)
+            {
+                if (source == null) continue;
+                source.Stop();
+                source.clip = null;
+            }
+        }
+
+        private void OnDisable() { CancelBoardPointer(); StopExtractionAudio(); }
         private void SelectAt(Vector2 position)
         {
             Vector2Int cell = viewport.ToCell(position);
@@ -348,6 +407,6 @@ namespace PickupArrow.Runtime
             Color old = GUI.color; GUI.color = color; GUI.DrawTexture(rect, Texture2D.whiteTexture); GUI.color = old;
         }
         private void OnApplicationFocus(bool focused)
-        { if (!focused) { viewport.CancelPointer(); homePointer = false; wasPinching = false; } }
+        { if (!focused) { CancelBoardPointer(); homePointer = false; wasPinching = false; } }
     }
 }

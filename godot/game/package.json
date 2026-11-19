@@ -5,7 +5,7 @@
   "scripts": {
     "start": "godot --path .",
     "editor": "godot --editor --path .",
-    "test": "node ../core/tooling/run-godot-tests.mjs game"
+    "test": "node ../../core/tooling/run-godot-tests.mjs game"
   },
   "dependencies": {
     "@pickup-arrow/core": "*"

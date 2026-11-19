@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import test from "node:test";
 
-import { normalizeSheetValues, standardSheetValues } from "../../core/contracts/balance-schema.mjs";
+import { normalizeSheetValues, standardSheetValues } from "../../../core/contracts/balance-schema.mjs";
 
 const source = await readFile(new URL("../apps-script/balance-sheet/Code.gs", import.meta.url), "utf8");
 

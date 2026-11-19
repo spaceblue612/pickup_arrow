@@ -20,6 +20,8 @@ namespace PickupArrow.Runtime
         private Texture2D paperTexture;
         private RectTransform panel, stationaryRoot, movingRoot;
         private BoardBackdropGraphic backdrop;
+        private ArrowGuideGraphic guide;
+        private ArrowData guideArrow;
         private BoardViewport viewport;
         private IReadOnlyList<Vector2Int> blockedCells;
         private Vector2 lastOrigin, lastSize;
@@ -52,11 +54,13 @@ namespace PickupArrow.Runtime
             Stretch(stationaryRoot); stationaryRoot.gameObject.AddComponent<Canvas>();
             movingRoot = RectObject("Moving Arrows", panel);
             Stretch(movingRoot); movingRoot.gameObject.AddComponent<Canvas>();
+            var guideRect = RectObject("Arrow Hold Guide", panel);
+            Stretch(guideRect); guide = guideRect.gameObject.AddComponent<ArrowGuideGraphic>();
         }
         public void LoadStage(StageData stage, BoardViewport view, float scale)
         {
             Initialize(); boardCanvas.gameObject.SetActive(true); viewport = view; blockedCells = stage.BlockedCells;
-            arrows.Clear(); blockedArrow = null;
+            arrows.Clear(); blockedArrow = null; SetGuide(null);
             for (int i = 0; i < pool.Count; i++) pool[i].gameObject.SetActive(false);
             for (int i = 0; i < stage.Arrows.Count; i++)
             {
@@ -89,6 +93,7 @@ namespace PickupArrow.Runtime
                 (paperOrigin.y - viewport.PlayRect.height) / viewport.CellSize,
                 viewport.PlayRect.width / viewport.CellSize, viewport.PlayRect.height / viewport.CellSize);
             backdrop.Configure(viewport, blockedCells);
+            guide.Configure(guideArrow, viewport);
             foreach (var graphic in arrows.Values) graphic.SetViewport(viewport);
             lastOrigin = viewport.Origin; lastSize = viewport.ViewSize; lastCell = viewport.CellSize; lastScale = scale;
         }
@@ -108,7 +113,13 @@ namespace PickupArrow.Runtime
         }
         public void SetProgress(string id, float cells) { var graphic = GetArrow(id); if (graphic != null) graphic.SetProgress(cells); }
         public void CompleteExtraction(string id) { var graphic = GetArrow(id); if (graphic != null) graphic.gameObject.SetActive(false); }
-        public void Hide() { if (boardCanvas != null) boardCanvas.gameObject.SetActive(false); }
+        public void SetGuide(ArrowData arrow)
+        {
+            if (guideArrow == arrow) return;
+            guideArrow = arrow;
+            if (guide != null) guide.Configure(arrow, viewport);
+        }
+        public void Hide() { SetGuide(null); if (boardCanvas != null) boardCanvas.gameObject.SetActive(false); }
 
         private void UpdatePaperTexture(float cell)
         {
@@ -130,10 +141,26 @@ namespace PickupArrow.Runtime
             }
             paperTexture.SetPixels32(pixels); paperTexture.Apply(false);
         }
-        private void OnDestroy()
+        // Domain reload discards managed references but leaves runtime GameObjects alive.
+        // Remove the old view before that happens so a restart cannot stack canvases.
+        private void OnDisable()
         {
-            if (paperTexture == null) return;
-            if (Application.isPlaying) Destroy(paperTexture); else DestroyImmediate(paperTexture);
+            if (boardCanvas != null)
+            {
+                boardCanvas.gameObject.SetActive(false);
+                if (Application.isPlaying) Destroy(boardCanvas.gameObject);
+                else DestroyImmediate(boardCanvas.gameObject);
+            }
+            if (paperTexture != null)
+            {
+                if (Application.isPlaying) Destroy(paperTexture);
+                else DestroyImmediate(paperTexture);
+            }
+            boardCanvas = null; scaler = null; paper = null; paperTexture = null;
+            panel = stationaryRoot = movingRoot = null; backdrop = null; viewport = null;
+            blockedArrow = null; blockedCells = null; guide = null; guideArrow = null;
+            pool.Clear(); arrows.Clear();
+            lastCell = -1;
         }
 
         private static RectTransform RectObject(string name, Transform parent)

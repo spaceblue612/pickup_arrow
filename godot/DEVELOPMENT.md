@@ -8,19 +8,19 @@
 
 ## 문서 배치
 
-문서는 소유 모듈의 `docs/<작업명>/`에 모으고 각 목차에 연결합니다: [코어](core/docs/README.md), [게임](game/docs/README.md), [툴](tool/docs/README.md), [서버](server/docs/README.md). 기획·결정·구현 기록과 관련 화면 자료는 같은 작업 폴더에 둡니다. 공유 문서는 원본 위치를 링크하고 사본을 늘리지 않습니다. 루트에는 프로젝트 안내와 공통 개발·환경 설정을 둡니다.
+문서는 소유 모듈의 `docs/<작업명>/`에 모으고 각 목차에 연결합니다: [코어](../core/docs/README.md), [게임](game/docs/README.md), [툴](../tool/docs/README.md), [서버](server/docs/README.md). 기획·결정·구현 기록과 관련 화면 자료는 같은 작업 폴더에 둡니다. 공유 문서는 원본 위치를 링크하고 사본을 늘리지 않습니다. 루트에는 프로젝트 안내와 공통 개발·환경 설정을 둡니다.
 
 ## 테스트 원칙
 
-**변경한 기능과 직접 영향을 받는 부분부터 검사합니다.** 검사 범위와 전체 검사의 사용 기준은 [공통 테스트 원칙](core/docs/testing/testing_principles.md)을, 툴의 기능별 명령은 [에디터 검사 안내](tool/docs/testing/testing_principles.md)를 따릅니다.
+**변경한 기능과 직접 영향을 받는 부분부터 검사합니다.** 검사 범위와 전체 검사의 사용 기준은 [공통 테스트 원칙](../core/docs/testing/testing_principles.md)을, 툴의 기능별 명령은 [에디터 검사 안내](../tool/docs/testing/testing_principles.md)를 따릅니다.
 
 공용 코드를 변경하면 직접 사용하는 앱 검사까지 확인합니다. 게임플레이에 영향을 주면 `game/tests/`의 필수 회귀 검사 4종을 실행합니다. 새 기능의 검사는 다른 기능의 성공 여부에 의존하지 않게 구성합니다. 이전부터 실패하는 검사는 전후 결과를 비교하여 보고하고, 기준을 완화하거나 성공으로 숨기지 않습니다.
 
 ## 실행 문서
 
-- 공용 엔진·JSON CLI: [코어 계약](core/docs/core-bridge/core_bridge.md).
+- 공용 엔진·JSON CLI: [코어 계약](../core/docs/core-bridge/core_bridge.md).
 - 게임 실행·검사: [게임 안내](game/README.md).
-- Electron 실행·설정: [툴 개발 안내](tool/docs/development/README.md).
-- 모노레포 전환과 기존 실패: [전환 기록](core/docs/monorepo/README.md).
+- Electron 실행·설정: [툴 개발 안내](../tool/docs/development/README.md).
+- 모노레포 전환과 기존 실패: [전환 기록](../core/docs/monorepo/README.md).
 
 의존성은 루트 `package-lock.json`으로 관리합니다. 실행 명령·경로·테스트 구성이 바뀌면 관련 안내도 함께 갱신합니다.

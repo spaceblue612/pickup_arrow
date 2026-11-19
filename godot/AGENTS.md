@@ -4,9 +4,9 @@
 
 ## 프로젝트 구조 및 모듈 구성
 
-이 저장소는 `core/`, `game/`, `tool/`, `server/`로 구성된 모노레포입니다. 루트에는 프로젝트 안내·공통 지침·워크스페이스 설정을 둡니다. 공용 규칙·생성·분석·데이터 계약과 헤드리스 엔진은 `core/`, Godot 화면·입력·스테이지 운영과 실제 데이터는 `game/`, Electron 제작 도구·제작 저장소·로컬 통합은 `tool/`, Sheets 게시·HTTP 응답 Apps Script와 향후 서버 코드는 `server/`에서 관리합니다.
+현재 최상위에는 `core/`, `tool/`, `unity/`, `godot/`이 있으며, 이 지침의 게임·서버는 `godot/game/`, `godot/server/`입니다. 아래 경로와 명령은 저장소 최상위를 기준으로 합니다. 루트에는 프로젝트 안내·공통 지침·워크스페이스 설정을 둡니다. 공용 규칙·생성·분석·데이터 계약과 헤드리스 엔진은 `core/`, Godot 화면·입력·스테이지 운영과 실제 데이터는 `godot/game/`, Electron 제작 도구·제작 저장소·로컬 통합은 `tool/`, Sheets 게시·HTTP 응답 Apps Script와 향후 서버 코드는 `godot/server/`에서 관리합니다.
 
-게임 프로젝트는 `game/project.godot`, 툴의 기본 헤드리스 프로젝트는 `core/project.godot`입니다. 게임의 `addons/pickup_core`는 `core/scripts/` 원본을 연결합니다. 공용 코드를 앱별로 복제하지 마세요. `.godot/`은 에디터 생성 파일이므로 직접 수정하거나 커밋하지 마세요.
+게임 프로젝트는 `godot/game/project.godot`, 툴의 기본 헤드리스 프로젝트는 `core/project.godot`입니다. 게임의 `addons/pickup_core`는 `core/scripts/` 원본을 연결합니다. 공용 코드를 앱별로 복제하지 마세요. `.godot/`은 에디터 생성 파일이므로 직접 수정하거나 커밋하지 마세요.
 
 ## 문서 관리
 
@@ -19,10 +19,10 @@
 ```bash
 npm ci
 npm run setup
-npm start                                      # Electron 제작 도구
-npm run start:game                             # Godot 게임
-npm run editor:game                            # Godot 에디터
-npm run build                                 # 툴 타입 검사·빌드
+npm run start:tool                             # Electron 제작 도구
+npm --prefix godot run start:game                             # Godot 게임
+npm --prefix godot run editor:game                            # Godot 에디터
+npm run build:tool                            # 툴 타입 검사·빌드
 node core/tooling/run-godot-tests.mjs game test_gameplay_core.gd
 node core/tooling/run-godot-tests.mjs core test_core_cli.gd
 ```

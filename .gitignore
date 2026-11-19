@@ -48,3 +48,10 @@ unity/*.stackdump
 # Stage editor recovery and temporary files
 unity/Assets/Resources/*.bak*
 unity/Assets/Resources/*.tmp*
+
+# Standalone authoring tool local data
+tool/authoring/
+tool/lab-data/
+tool/integrations/balance-sheet/backups/
+tool/integrations/balance-sheet/credentials/
+*service-account*.json

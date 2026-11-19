@@ -25,6 +25,7 @@ namespace PickupArrow.Editor
             Check("Strict JSON and round trip", JsonContract);
             Check("Pointer release, drag and zoom", Viewport);
             Check("All board edges can reach the center", PanMargins);
+            Check("Long hold guide, release suppression and pan", HoldGuide);
             Check("Bent extraction follows its route", Motion);
             Check("Swept translation and reshape", Edits);
             Check("Seeded generation is valid and solvable", Generation);
@@ -261,18 +262,20 @@ namespace PickupArrow.Editor
             try
             {
                 var settings = host.AddComponent<PickupArrow.Runtime.ArrowMotionSettings>();
-                Expect(Mathf.Abs(settings.DurationSeconds - 0.35f / 1.2f) < 0.000001f, "Default is 1.2x baseline");
-                Expect(settings.AdvanceProgress(0, 0.35f / 1.2f) == 1, "Tail completes at 1.2x duration");
+                Expect(Mathf.Abs(settings.SpeedMultiplier - 1.2f) < 0.000001f, "Default multiplier is 1.2");
                 settings.SpeedMultiplier = 1;
-                float progress = settings.AdvanceProgress(0, 0.175f);
-                Expect(Mathf.Abs(progress - 0.5f) < 0.000001f, "Baseline speed is preserved");
+                float shortProgress = settings.AdvanceProgress(0, 0.25f, 6);
+                float longProgress = settings.AdvanceProgress(0, 0.25f, 18);
+                Expect(Mathf.Abs(shortProgress * 6 - 3) < 0.000001f, "Short arrow moves three cells");
+                Expect(Mathf.Abs(longProgress * 18 - 3) < 0.000001f, "Long arrow moves at the same cell speed");
+                Expect(settings.AdvanceProgress(0, 0.5f, 6) == 1, "Short path completes sooner");
+                Expect(settings.AdvanceProgress(0, 0.5f, 18) < 1, "Long path remains in motion");
+                Expect(!PickupArrow.Runtime.PickupArrowGame.IsLongArrow(9, 10), "Nine cells do not trigger the long-arrow sound");
+                Expect(PickupArrow.Runtime.PickupArrowGame.IsLongArrow(10, 10), "Ten cells trigger the long-arrow sound");
                 settings.SpeedMultiplier = 2;
-                Expect(settings.AdvanceProgress(progress, 0) == progress, "Inspector edit never jumps current position");
-                Expect(settings.AdvanceProgress(progress, 0.0875f) == 1, "New multiplier applies to in-flight arrows");
-                settings.SpeedMultiplier = 0.5f;
-                Expect(Mathf.Abs(settings.DurationSeconds - 0.7f) < 0.000001f, "Lower multiplier slows movement");
+                Expect(Mathf.Abs(settings.AdvanceProgress(0, 0.25f, 12) - 0.5f) < 0.000001f, "Multiplier changes speed");
                 settings.SpeedMultiplier = 0;
-                Expect(settings.DurationSeconds > 0 && !float.IsInfinity(settings.DurationSeconds), "Zero speed remains safe");
+                Expect(settings.AdvanceProgress(0, 1, 0) == 1, "Zero distance completes safely");
             }
             finally { UnityEngine.Object.DestroyImmediate(host); }
 
@@ -298,6 +301,64 @@ namespace PickupArrow.Editor
             Expect(allocated == 0, "Repeated moving-path calculation allocates zero managed bytes");
             ExtractionPath.WriteBody(arrow, 0.5f, buffer);
             Expect(buffer[0] == new Vector2(3, 2.5f) && buffer[buffer.Count - 1] == new Vector2(4.5f,4), "Reusable path preserves bent head and tail geometry");
+        }
+
+        private static void HoldGuide()
+        {
+            var stage = Fixture(); var arrow = stage.Arrows[0];
+            var view = new BoardViewport(); view.Configure(stage.GridSize, new Vector2(720,1280));
+            var gesture = new ArrowPointerGesture(view);
+            Vector2 point = view.ToScreen(arrow.Head);
+            Expect(gesture.Begin(point, arrow, 10), "Arrow press accepted");
+            gesture.Tick(10.999f);
+            Expect(gesture.PreviewArrow == null, "Guide waits a full second");
+            Expect(gesture.End(point, 10.999f), "Short click still fires");
+            gesture.Begin(point, arrow, 20); gesture.Tick(21);
+            Expect(gesture.PreviewArrow == arrow, "One second shows the selected arrow guide");
+            Vector2 origin = view.Origin;
+            gesture.Move(point + new Vector2(60, 40), 21.1f);
+            Expect(view.Panning && view.Origin != origin && gesture.PreviewArrow == arrow,
+                "Dragging pans with the same guide visible");
+            Expect(!gesture.End(point + new Vector2(60, 40), 21.2f) && gesture.PreviewArrow == null,
+                "Release after preview drag only clears the guide");
+            point = view.ToScreen(arrow.Head);
+            gesture.Begin(point, arrow, 30);
+            Expect(!gesture.End(point, 31) && gesture.PreviewArrow == null,
+                "Release at hold threshold never fires, even without a tick");
+            gesture.Begin(point, arrow, 40); gesture.Move(point + Vector2.right * 20, 40.2f); gesture.Tick(42);
+            Expect(gesture.PreviewArrow == null && !gesture.End(point, 42), "Early drag never becomes a hold or click");
+            gesture.Begin(view.PlayRect.center, null, 50); gesture.Tick(52);
+            Expect(gesture.PreviewArrow == null, "Empty board hold has no guide");
+            gesture.Cancel();
+            point = view.ToScreen(arrow.Head);
+            gesture.Begin(point, arrow, 60); gesture.Tick(61); gesture.Cancel();
+            Expect(gesture.PreviewArrow == null && !gesture.End(point, 62), "Focus loss or pinch cancellation cannot fire");
+
+            var host = new GameObject("Guide geometry test", typeof(RectTransform));
+            try
+            {
+                var graphic = host.AddComponent<PickupArrow.Runtime.ArrowGuideGraphic>();
+                foreach (string direction in PathRule.Directions.Keys)
+                {
+                    arrow.Direction = direction; graphic.Configure(arrow, view);
+                    using (var mesh = new UnityEngine.UI.VertexHelper())
+                    {
+                        typeof(PickupArrow.Runtime.ArrowGuideGraphic).GetMethod("OnPopulateMesh",
+                            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly)
+                            .Invoke(graphic, new object[] { mesh });
+                        Expect(mesh.currentVertCount > 0, direction + " has a visible guide");
+                    }
+                }
+                graphic.Configure(null, view);
+                using (var mesh = new UnityEngine.UI.VertexHelper())
+                {
+                    typeof(PickupArrow.Runtime.ArrowGuideGraphic).GetMethod("OnPopulateMesh",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly)
+                        .Invoke(graphic, new object[] { mesh });
+                    Expect(mesh.currentVertCount == 0 && !graphic.raycastTarget, "Canceled guide has no geometry and never intercepts input");
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
         }
 
         private static void NativeRenderer()
@@ -333,6 +394,15 @@ namespace PickupArrow.Editor
                     "Restart reuses arrow objects and resets moving state");
                 renderer.Hide();
                 Expect(!stationary.gameObject.activeInHierarchy, "Home hides native board");
+                renderer.SendMessage("OnDisable");
+                Expect(host.GetComponentsInChildren<Canvas>(true).Length == 0 && renderer.ArrowObjectCount == 0,
+                    "Reload cleanup removes the old canvas and managed arrow state");
+                renderer.LoadStage(stage, view, 1);
+                Expect(renderer.ArrowObjectCount == 4 && host.GetComponentsInChildren<Canvas>(true).Length == 3,
+                    "Restart after reload creates exactly one board with two arrow layers");
+                renderer.SendMessage("OnDisable");
+                renderer.SendMessage("OnDisable");
+                Expect(host.transform.childCount == 0, "Repeated reload cleanup is safe");
             }
             finally { UnityEngine.Object.DestroyImmediate(host); }
             var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(ProjectSetup.MainScene);
@@ -348,7 +418,7 @@ namespace PickupArrow.Editor
         {
             foreach (string variant in new[] { "short", "medium", "long" })
             {
-                var clip = Resources.Load<AudioClip>("Audio/arrow_" + variant);
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/PickupArrow/Sounds/arrow_" + variant + ".wav");
                 Expect(clip != null, "Audio imported: " + variant);
                 Expect(Mathf.Abs(clip.length - 0.35f) <= 1f / 22050f, "Audio matches 350ms motion: " + variant);
             }

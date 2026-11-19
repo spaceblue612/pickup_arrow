@@ -2,27 +2,21 @@
   "name": "pickup-arrow",
   "version": "0.1.0",
   "private": true,
-  "workspaces": [
-    "core",
-    "game",
-    "tool",
-    "server"
-  ],
   "scripts": {
-    "setup": "node core/tooling/setup-workspace.mjs",
-    "postinstall": "node core/tooling/setup-workspace.mjs",
+    "setup": "node ../core/tooling/setup-workspace.mjs",
+    "postinstall": "node ../core/tooling/setup-workspace.mjs",
     "start": "npm run start:tool",
-    "start:lab": "npm run start:lab --workspace pickup-arrow-editor",
-    "start:flow-lab": "npm run start:flow-lab --workspace pickup-arrow-editor",
-    "start:tool": "npm run start --workspace pickup-arrow-editor",
-    "start:game": "npm run setup && npm run start --workspace @pickup-arrow/game",
-    "editor:game": "npm run setup && npm run editor --workspace @pickup-arrow/game",
-    "build": "npm run build --workspace pickup-arrow-editor",
-    "test": "node core/tooling/test-workspace.mjs",
-    "test:core": "npm run test --workspace @pickup-arrow/core",
-    "test:game": "npm run setup && npm run test --workspace @pickup-arrow/game",
-    "test:tool": "npm run test --workspace pickup-arrow-editor",
-    "test:integrations": "npm run test:integrations --workspace pickup-arrow-editor",
-    "test:server": "npm run test --workspace @pickup-arrow/server"
+    "start:lab": "npm --prefix .. run start:lab --workspace pickup-arrow-editor",
+    "start:flow-lab": "npm --prefix .. run start:flow-lab --workspace pickup-arrow-editor",
+    "start:tool": "npm --prefix .. run start --workspace pickup-arrow-editor",
+    "start:game": "npm --prefix .. run setup && npm --prefix .. run start --workspace @pickup-arrow/game",
+    "editor:game": "npm --prefix .. run setup && npm --prefix .. run editor --workspace @pickup-arrow/game",
+    "build": "npm --prefix .. run build --workspace pickup-arrow-editor",
+    "test": "node ../core/tooling/test-workspace.mjs",
+    "test:core": "npm --prefix .. run test --workspace @pickup-arrow/core",
+    "test:game": "npm --prefix .. run setup && npm --prefix .. run test --workspace @pickup-arrow/game",
+    "test:tool": "npm --prefix .. run test --workspace pickup-arrow-editor",
+    "test:integrations": "npm --prefix .. run test:integrations --workspace pickup-arrow-editor",
+    "test:server": "npm --prefix .. run test --workspace @pickup-arrow/server"
   }
 }

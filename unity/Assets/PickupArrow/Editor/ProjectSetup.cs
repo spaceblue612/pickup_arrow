@@ -55,6 +55,9 @@ namespace PickupArrow.Editor
                 var rendererObject = new GameObject("Board Renderer", typeof(ArrowBoardRenderer));
                 rendererObject.transform.SetParent(game.transform, false);
                 gameSettings.FindProperty("boardRenderer").objectReferenceValue = rendererObject.GetComponent<ArrowBoardRenderer>();
+                foreach (string variant in new[] { "short", "medium", "long" })
+                    gameSettings.FindProperty(variant + "Clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(variant == "long" ? "Assets/PickupArrow/Sounds/arrow_loop.wav" : "Assets/PickupArrow/Sounds/arrow_move.wav");
+                gameSettings.FindProperty("blockedClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/PickupArrow/Sounds/arrow_blocked.wav");
                 gameSettings.ApplyModifiedPropertiesWithoutUndo();
                 var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
                 camera.tag = "MainCamera";

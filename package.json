@@ -8,6 +8,20 @@
     "test": "node unity/tooling/unity.mjs test",
     "build": "node unity/tooling/unity.mjs build",
     "build:smoke": "node unity/tooling/unity.mjs build-smoke",
-    "test:player": "node unity/tooling/unity.mjs smoke"
-  }
+    "test:player": "node unity/tooling/unity.mjs smoke",
+    "setup": "node core/tooling/setup-workspace.mjs",
+    "postinstall": "npm run setup",
+    "start:tool": "npm run start --workspace pickup-arrow-editor",
+    "start:lab": "npm run start:lab --workspace pickup-arrow-editor",
+    "start:flow-lab": "npm run start:flow-lab --workspace pickup-arrow-editor",
+    "build:tool": "npm run build --workspace pickup-arrow-editor",
+    "test:tool": "npm run test --workspace pickup-arrow-editor",
+    "test:core": "npm run test --workspace @pickup-arrow/core"
+  },
+  "workspaces": [
+    "tool",
+    "core",
+    "godot/game",
+    "godot/server"
+  ]
 }
