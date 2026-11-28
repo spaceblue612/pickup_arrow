@@ -32,14 +32,20 @@ if (command === "smoke") {
   if (!existsSync(executable)) throw new Error("먼저 npm run build:smoke를 실행해 주세요.");
   const output = process.env.PICKUP_SMOKE_OUTPUT || path.join(logs, "player");
   await mkdir(output, { recursive: true });
-  args = ["-force-glcore", "-screen-width", "540", "-screen-height", "960", "-screen-fullscreen", "0",
+  args = ["-screen-width", "540", "-screen-height", "960", "-screen-fullscreen", "0",
     "--smoke-test", "--smoke-output", output, "-logFile", logfile];
   console.log("실행 파일 검사·화면 저장:", output);
 } else {
   executable = candidates.find(existsSync);
   if (!executable) throw new Error(`Unity ${version}을 찾지 못했습니다. UNITY_EDITOR에 실행 파일을 지정해 주세요.`);
   args = ["-projectPath", project, "-executeMethod", "PickupArrow.Editor." + methods[command], "-logFile", logfile];
-  if (command !== "editor" && command !== "play") args.push("-batchmode", "-nographics", "-quit");
+  if (command === "editor" || command === "play") {
+    // The editor's default OpenGL context can fail on XWayland when entering Play mode.
+    if (process.platform === "linux" && (process.env.WAYLAND_DISPLAY || process.env.XDG_SESSION_TYPE === "wayland"))
+      args.push("-force-vulkan");
+  } else {
+    args.push("-batchmode", "-nographics", "-quit");
+  }
   if (command === "test") args.push("-resultsPath", path.join(logs, "results.json"));
 }
 console.log("Unity", version, "·", command, "· 로그", logfile);

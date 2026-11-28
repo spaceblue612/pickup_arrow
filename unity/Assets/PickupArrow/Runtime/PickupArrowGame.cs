@@ -9,6 +9,7 @@ namespace PickupArrow.Runtime
 {
     public sealed class PickupArrowGame : MonoBehaviour
     {
+        [SerializeField] private bool legacyPrototype;
         [SerializeField] private ArrowMotionSettings arrowMotion;
         [SerializeField] private ArrowBoardRenderer boardRenderer;
         [SerializeField] private bool extractionAudio = true;
@@ -25,6 +26,13 @@ namespace PickupArrow.Runtime
         private List<StageData> stages = new List<StageData>();
         private readonly List<Extraction> extractions = new List<Extraction>();
         private bool home = true;
+        internal enum HillPanel { None, Mailbox, Satchel }
+        internal enum LetterProgress { Waiting, Ready, Sent }
+        internal const string LetterTitle = "오래된 친구에게";
+        internal HillPanel OpenPanel { get; private set; }
+        internal LetterProgress LetterState { get; private set; }
+        internal float DispatchTime { get; private set; }
+        private WindHillLanding windHill;
         private int stageIndex;
         private string error = "", status = "", blockedId = "";
         private float blockedUntil, advanceAt = -1;
@@ -40,6 +48,7 @@ namespace PickupArrow.Runtime
         private Vector2 ViewSize => new Vector2(Screen.width / Scale, Screen.height / Scale);
         public BoardState Board => board;
         public bool IsHome => home;
+        internal bool IsHillLanding => home && !legacyPrototype;
         public string LoadError => error;
         public int ActiveExtractionCount => extractions.Count;
         public int StageIndex => stageIndex;
@@ -59,6 +68,7 @@ namespace PickupArrow.Runtime
         private void OnEnable()
         {
             pointer = new ArrowPointerGesture(viewport);
+            if (!legacyPrototype) windHill = new WindHillLanding();
             Application.targetFrameRate = Application.isMobilePlatform
                 ? Mathf.Max(60, Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value)) : -1;
             Input.simulateMouseWithTouches = true;
@@ -82,8 +92,10 @@ namespace PickupArrow.Runtime
         public void ReloadHome()
         {
             StopExtractionAudio();
-            extractions.Clear(); advanceAt = -1; home = true; homeScroll = 0;
+            extractions.Clear(); advanceAt = -1; home = true;
+            OpenPanel = HillPanel.None;
             if (boardRenderer != null) boardRenderer.Hide();
+            homeScroll = 0;
             homePointer = homeDragged = wasPinching = false; CancelBoardPointer();
             try
             {
@@ -97,8 +109,9 @@ namespace PickupArrow.Runtime
                 }
                 else
                 {
-                    var asset = Resources.Load<TextAsset>("stages");
-                    if (asset == null) throw new FileNotFoundException("Resources/stages.json is missing");
+                    string resource = legacyPrototype ? "stage-prototype" : "stages";
+                    var asset = Resources.Load<TextAsset>(resource);
+                    if (asset == null) throw new FileNotFoundException(resource + ".json is missing from Resources");
                     json = asset.text;
                 }
                 var next = StageCodec.DecodeBundle(json);
@@ -107,15 +120,35 @@ namespace PickupArrow.Runtime
             catch (Exception ex) { stages.Clear(); error = ex.Message; Debug.LogError("Stage catalog: " + error); }
         }
 
+        internal void ShowHillPanel(HillPanel panel)
+        {
+            if (IsHillLanding) OpenPanel = panel;
+        }
+
+        internal bool StartLetterPuzzle() =>
+            IsHillLanding && OpenPanel == HillPanel.Mailbox && LetterState == LetterProgress.Waiting && StartStage(0);
+
+        internal bool SendLetter()
+        {
+            if (legacyPrototype || LetterState != LetterProgress.Ready) return false;
+            if (home ? OpenPanel != HillPanel.Mailbox : board.Phase != BoardPhase.Complete) return false;
+            LetterState = LetterProgress.Sent;
+            DispatchTime = Time.unscaledTime;
+            ReloadHome();
+            return true;
+        }
+
         public bool StartStage(int index)
         {
+            if (!legacyPrototype && LetterState != LetterProgress.Waiting) return false;
             if (index < 0 || index >= stages.Count || !board.Load(stages[index])) return false;
             CancelBoardPointer();
             StopExtractionAudio();
+            OpenPanel = HillPanel.None;
             stageIndex = index; home = false; extractions.Clear(); advanceAt = -1;
-            blockedId = ""; status = "Tap an arrow to pull it out";
+            blockedId = ""; status = legacyPrototype ? "Tap an arrow to pull it out" : "길이 열린 화살을 눌러 꺼내세요.";
             viewport.Configure(board.GridSize, ViewSize); wasPinching = false;
-            boardRenderer.LoadStage(stages[index], viewport, Scale);
+            boardRenderer.LoadStage(stages[index], viewport, Scale, !legacyPrototype);
             return true;
         }
 
@@ -126,7 +159,7 @@ namespace PickupArrow.Runtime
             string result = board.Select(id, true, out _);
             if (result == "blocked")
             {
-                blockedId = id; blockedUntil = Time.unscaledTime + 0.28f; status = "That arrow is blocked";
+                blockedId = id; blockedUntil = Time.unscaledTime + 0.28f; status = legacyPrototype ? "That arrow is blocked" : "앞에 다른 화살이 있어요.";
                 boardRenderer.SetBlocked(id);
                 PlayEffect(blockedClip);
             }
@@ -164,8 +197,17 @@ namespace PickupArrow.Runtime
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape)) { ReloadHome(); return; }
-            if (home) { HandleHomeTouches(); return; }
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (home && !legacyPrototype) ShowHillPanel(HillPanel.None);
+                else ReloadHome();
+                return;
+            }
+            if (home)
+            {
+                if (legacyPrototype) HandleHomeTouches();
+                return;
+            }
             if (viewport.ViewSize != ViewSize) { CancelBoardPointer(); viewport.Configure(board.GridSize, ViewSize); }
             for (int i = extractions.Count - 1; i >= 0; i--)
             {
@@ -184,13 +226,23 @@ namespace PickupArrow.Runtime
                 boardRenderer.CompleteExtraction(extractions[i].Arrow.Id);
                 string result = board.CompleteExtraction(extractions[i].Arrow.Id);
                 extractions.RemoveAt(i);
-                if (result == "stage_cleared") { status = "Stage clear!"; advanceAt = Time.unscaledTime + 0.55f; }
+                if (result == "stage_cleared")
+                {
+                    status = legacyPrototype ? "Stage clear!" : "퍼즐을 풀었어요!";
+                    float delay = legacyPrototype || stageIndex + 1 < stages.Count ? 0.55f : 0;
+                    advanceAt = Time.unscaledTime + delay;
+                }
             }
             if (advanceAt > 0 && Time.unscaledTime >= advanceAt)
             {
                 advanceAt = -1;
                 if (stageIndex + 1 < stages.Count) StartStage(stageIndex + 1);
-                else { board.MarkComplete(); status = "All stages cleared!"; }
+                else
+                {
+                    board.MarkComplete();
+                    if (!legacyPrototype) LetterState = LetterProgress.Ready;
+                    status = legacyPrototype ? "All stages cleared!" : "발송 준비를 마쳤어요.";
+                }
             }
             if (blockedId.Length > 0 && Time.unscaledTime >= blockedUntil)
             { blockedId = ""; boardRenderer.SetBlocked(null); }
@@ -209,7 +261,7 @@ namespace PickupArrow.Runtime
         {
             if (Input.touchCount != 1) { if (Input.touchCount > 1) homePointer = false; return; }
             var touch = Input.GetTouch(0); Vector2 point = TouchPoint(touch);
-            Rect list = new Rect(42, 174, ViewSize.x - 84, Mathf.Max(1, ViewSize.y - 250));
+            Rect list = CatalogRect(ViewSize);
             float maxScroll = Mathf.Max(0, stages.Count * 134f - list.height);
             if (touch.phase == TouchPhase.Began && list.Contains(point))
             { homePointer = true; homeDragged = false; homeStart = homeLast = point; }
@@ -266,13 +318,18 @@ namespace PickupArrow.Runtime
             var size = ViewSize;
             if (home)
             {
-                Fill(new Rect(0, 0, size.x, size.y), Background);
-                DrawHome(size);
+                if (legacyPrototype)
+                {
+                    Fill(new Rect(Vector2.zero, size), Background);
+                    DrawCatalog(size);
+                }
+                else windHill.Draw(size, WindHillLanding.SafeRect(Scale), this);
             }
             else
             {
-                Fill(new Rect(0, 0, size.x, viewport.PlayRect.yMin), Background);
-                Fill(new Rect(0, viewport.PlayRect.yMax, size.x, size.y - viewport.PlayRect.yMax), Background);
+                Color surround = legacyPrototype ? Background : WindHillLanding.Paper;
+                Fill(new Rect(0, 0, size.x, viewport.PlayRect.yMin), surround);
+                Fill(new Rect(0, viewport.PlayRect.yMax, size.x, size.y - viewport.PlayRect.yMax), surround);
                 DrawPlay(size);
                 // UI buttons can consume MouseUp before the board sees it.
                 if (Event.current.rawType == EventType.MouseUp && Event.current.button == 0) CancelBoardPointer();
@@ -284,19 +341,30 @@ namespace PickupArrow.Runtime
         {
             if (titleStyle != null) return;
             titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold };
-            titleStyle.normal.textColor = Color.white;
             textStyle = new GUIStyle(GUI.skin.label) { fontSize = 24, wordWrap = true };
-            textStyle.normal.textColor = new Color32(238, 244, 255, 255);
+            if (legacyPrototype)
+            {
+                titleStyle.normal.textColor = Color.white;
+                textStyle.normal.textColor = new Color32(238, 244, 255, 255);
+            }
+            else
+            {
+                titleStyle.font = textStyle.font = windHill.Font;
+                titleStyle.normal.textColor = textStyle.normal.textColor = WindHillLanding.Ink;
+            }
             smallStyle = new GUIStyle(textStyle) { fontSize = 20 };
             buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
         }
 
-        private void DrawHome(Vector2 size)
+        private static Rect CatalogRect(Vector2 size) =>
+            new Rect(42, 174, size.x - 84, Mathf.Max(1, size.y - 250));
+
+        private void DrawCatalog(Vector2 size)
         {
+            Rect list = CatalogRect(size);
             GUI.Label(new Rect(42, 38, size.x - 84, 55), "PICKUP ARROW", titleStyle);
             GUI.Label(new Rect(42, 103, size.x - 84, 48), "Choose a stage", textStyle);
             if (GUI.Button(new Rect(size.x - 180, 43, 140, 48), "Refresh", buttonStyle)) ReloadHome();
-            Rect list = new Rect(42, 174, size.x - 84, Mathf.Max(1, size.y - 250));
             if (error.Length > 0)
             {
                 GUI.Label(new Rect(42, 180, size.x - 84, size.y - 300), "Could not load stages.\n" + error, textStyle);
@@ -306,6 +374,7 @@ namespace PickupArrow.Runtime
             Event e = Event.current;
             float contentHeight = stages.Count * 134f;
             float maxScroll = Mathf.Max(0, contentHeight - list.height);
+            homeScroll = Mathf.Clamp(homeScroll, 0, maxScroll);
             if (e.type == EventType.ScrollWheel && list.Contains(e.mousePosition)) { homeScroll = Mathf.Clamp(homeScroll + e.delta.y * 35, 0, maxScroll); e.Use(); }
             if (Input.touchCount == 0 && e.type == EventType.MouseDown && e.button == 0 && list.Contains(e.mousePosition))
             { homePointer = true; homeDragged = false; homeStart = homeLast = e.mousePosition; e.Use(); }
@@ -335,34 +404,49 @@ namespace PickupArrow.Runtime
                 Fill(new Rect(0, y, list.width, 120), BoardColor);
                 Fill(new Rect(0, y, 5, 120), ArrowColor);
                 GUI.Label(new Rect(26, y + 14, list.width - 52, 43), stages[i].Id, textStyle);
-                GUI.Label(new Rect(26, y + 65, list.width - 52, 36), $"{stages[i].GridSize.x} x {stages[i].GridSize.y}  /  {stages[i].Arrows.Count} arrows", smallStyle);
+                GUI.Label(new Rect(26, y + 65, list.width - 52, 36),
+                    $"{stages[i].GridSize.x} x {stages[i].GridSize.y}  /  {stages[i].Arrows.Count} arrows", smallStyle);
             }
             GUI.EndGroup();
             if (maxScroll > 0)
             {
                 float thumb = Mathf.Max(30, list.height * list.height / contentHeight);
-                Fill(new Rect(size.x - 24, list.y + (list.height - thumb) * homeScroll / maxScroll, 4, thumb), ArrowColor);
+                Fill(new Rect(list.xMax + 14, list.y + (list.height - thumb) * homeScroll / maxScroll, 4, thumb), ArrowColor);
             }
             GUI.Label(new Rect(42, size.y - 58, size.x - 84, 40), $"{stages.Count} stages  /  Unity edition", smallStyle);
             if (selected >= 0) StartStage(selected);
         }
 
+        private bool PlayButton(Rect rect, string korean, string english) => legacyPrototype ?
+            GUI.Button(rect, english, buttonStyle) : windHill.DrawButton(rect, korean);
+
         private void DrawPlay(Vector2 size)
         {
-            GUI.Label(new Rect(32, 20, size.x - 64, 52), "PICKUP ARROW", titleStyle);
-            GUI.Label(new Rect(32, 78, size.x - 64, 42), $"STAGE {stageIndex + 1} / {stages.Count}     {board.Remaining.Count} left", smallStyle);
-            if (GUI.Button(new Rect(size.x - 280, 80, 116, 48), "Restart", buttonStyle)) { StartStage(stageIndex); return; }
-            if (GUI.Button(new Rect(size.x - 152, 80, 116, 48), "Stages", buttonStyle)) { ReloadHome(); return; }
+            string title = legacyPrototype ? "PICKUP ARROW" : LetterTitle;
+            string progress = legacyPrototype ? $"STAGE {stageIndex + 1} / {stages.Count}     {board.Remaining.Count} left" :
+                $"모든 화살 제거   {stages[stageIndex].Arrows.Count - board.Remaining.Count}/{stages[stageIndex].Arrows.Count}";
+            GUI.Label(new Rect(32, 20, size.x - 64, 52), title, titleStyle);
+            GUI.Label(new Rect(32, 78, size.x - 312, 42), progress, smallStyle);
+            if ((legacyPrototype || LetterState == LetterProgress.Waiting) &&
+                PlayButton(new Rect(size.x - 280, 80, 116, 48), "다시 시작", "Restart"))
+            { StartStage(stageIndex); return; }
+            if (PlayButton(new Rect(size.x - 152, 80, 116, 48), "바람언덕", "Stages")) { ReloadHome(); return; }
             Rect play = viewport.PlayRect;
             GUI.Label(new Rect(32, size.y - 76, size.x - 230, 66), status, smallStyle);
-            if (GUI.Button(new Rect(size.x - 186, size.y - 72, 58, 48), "-", buttonStyle)) viewport.ZoomAt(viewport.Zoom / 1.15f, play.center);
-            if (GUI.Button(new Rect(size.x - 118, size.y - 72, 58, 48), "+", buttonStyle)) viewport.ZoomAt(viewport.Zoom * 1.15f, play.center);
+            if (PlayButton(new Rect(size.x - 186, size.y - 72, 58, 48), "-", "-")) viewport.ZoomAt(viewport.Zoom / 1.15f, play.center);
+            if (PlayButton(new Rect(size.x - 118, size.y - 72, 58, 48), "+", "+")) viewport.ZoomAt(viewport.Zoom * 1.15f, play.center);
             if (board.Phase == BoardPhase.Complete)
             {
-                Rect panel = new Rect(50, size.y / 2 - 105, size.x - 100, 210);
-                Fill(panel, Background);
-                GUI.Label(new Rect(panel.x + 24, panel.y + 22, panel.width - 48, 56), "All stages cleared!", titleStyle);
-                if (GUI.Button(new Rect(panel.x + 24, panel.y + 105, panel.width - 48, 65), "Back to stages", buttonStyle)) ReloadHome();
+                Rect panel = new Rect(size.x / 2 - 310, size.y / 2 - 105, 620, 210);
+                if (legacyPrototype) Fill(panel, Background);
+                else WindHillLanding.Rounded(panel, WindHillLanding.Paper, 24);
+                GUI.Label(new Rect(panel.x + 24, panel.y + 22, panel.width - 48, 56), status, titleStyle);
+                if (PlayButton(new Rect(panel.x + 24, panel.y + 105, panel.width - 48, 65), "편지 보내기", "Back to stages"))
+                {
+                    if (legacyPrototype) ReloadHome();
+                    else SendLetter();
+                    return;
+                }
             }
             Event e = Event.current;
             if (Input.touchCount > 0 || wasPinching) return;

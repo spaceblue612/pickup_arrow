@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 467623837}
   - component: {fileID: 467623836}
   m_Layer: 0
-  m_Name: Pickup Arrow
+  m_Name: Wind Hill Game
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

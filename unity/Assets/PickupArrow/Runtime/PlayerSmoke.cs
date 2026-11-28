@@ -48,9 +48,18 @@ namespace PickupArrow.Runtime
         {
             yield return null;
             var game = FindAnyObjectByType<PickupArrowGame>();
-            if (!Check(game != null && game.IsHome && game.LoadError == "", "Home loads stage catalog")) yield break;
+            if (!Check(game != null && game.IsHillLanding && game.LoadError == "" &&
+                !game.StartLetterPuzzle() && !game.SendLetter(), "Main opens on Wind Hill and an unprepared letter cannot be sent")) yield break;
             yield return Capture("home");
-            if (!Check(game.StartStage(0), "First stage starts")) yield break;
+            game.ShowHillPanel(PickupArrowGame.HillPanel.Satchel);
+            if (!Check(game.OpenPanel == PickupArrowGame.HillPanel.Satchel &&
+                !game.StartLetterPuzzle(), "The apprentice's own letter can be read without starting work")) yield break;
+            yield return Capture("satchel");
+            game.ShowHillPanel(PickupArrowGame.HillPanel.None);
+            game.ShowHillPanel(PickupArrowGame.HillPanel.Mailbox);
+            yield return Capture("first-letter");
+            if (!Check(game.StartLetterPuzzle() && !game.IsHome && game.Board.ActiveStageId == "FIRST-LETTER",
+                "Opening the mailbox letter leads to its authored puzzle")) yield break;
             if (!Check(game.MotionSettings != null && Mathf.Abs(game.MotionSettings.SpeedMultiplier - 1.2f) < 0.001f,
                 "Scene Inspector applies 1.2x arrow movement")) yield break;
             yield return null;
@@ -97,10 +106,28 @@ namespace PickupArrow.Runtime
                 }
                 yield return null;
             }
-            if (!Check(game.Board.Phase == BoardPhase.Complete && game.ActiveExtractionCount == 0, "All stages advance and finish after visual completion")) yield break;
+            if (!Check(game.Board.Phase == BoardPhase.Complete && game.ActiveExtractionCount == 0 &&
+                game.LetterState == PickupArrowGame.LetterProgress.Ready,
+                "Finishing the required puzzle prepares the letter after its animations finish")) yield break;
             yield return Capture("complete");
             game.ReloadHome();
-            if (!Check(game.IsHome && game.LoadError.Length == 0, "Return home and reload catalog")) yield break;
+            if (!Check(game.IsHillLanding && game.LetterState == PickupArrowGame.LetterProgress.Ready && !game.SendLetter(),
+                "A prepared letter survives leaving the puzzle and waits in the mailbox")) yield break;
+            game.ShowHillPanel(PickupArrowGame.HillPanel.Mailbox);
+            if (!Check(!game.StartLetterPuzzle(), "Returning to the mailbox does not reset a prepared letter")) yield break;
+            yield return Capture("letter-ready");
+            if (!Check(game.SendLetter() && game.IsHillLanding && game.OpenPanel == PickupArrowGame.HillPanel.None &&
+                game.LetterState == PickupArrowGame.LetterProgress.Sent, "Sending the letter returns to Wind Hill and records dispatch")) yield break;
+            yield return new WaitForSecondsRealtime(HillWindmill.FlightDuration / 2);
+            yield return Capture("letter-in-flight");
+            yield return new WaitForSecondsRealtime(HillWindmill.FlightDuration / 2 + 0.7f);
+            float timeSinceDispatch = Time.unscaledTime - game.DispatchTime;
+            if (!Check(HillWindmill.DegreesPerSecond(true, 0) == HillWindmill.DegreesPerSecond(false, 0) &&
+                HillWindmill.DegreesPerSecond(true, timeSinceDispatch) > HillWindmill.DegreesPerSecond(false, 0),
+                "The windmill speeds up when the wind returns after dispatch")) yield break;
+            yield return Capture("wind-returns");
+            game.ShowHillPanel(PickupArrowGame.HillPanel.Mailbox);
+            if (!Check(!game.SendLetter() && !game.StartLetterPuzzle(), "A sent letter can be read again and cannot be sent twice")) yield break;
             Finish(failure == null);
         }
         private void Finish(bool ok)

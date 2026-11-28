@@ -19,6 +19,7 @@ namespace PickupArrow.Editor
         {
             assertions = 0; passed.Clear(); failed.Clear();
             Check("Catalog and legacy parity", CatalogParity);
+            Check("Published stages load and clear", PublishedCatalog);
             Check("Blocked and self-blocked rays", Rays);
             Check("State transitions and concurrent extraction", Concurrent);
             Check("Invalid stages and atomic load", Validation);
@@ -33,6 +34,7 @@ namespace PickupArrow.Editor
             Check("Atomic save, backup and invalid bundle protection", FileSave);
             Check("Original audio resources", Audio);
             Check("Inspector motion speed and scene wiring", MotionSettings);
+            Check("Wind Hill scene and archived stage selector", WindHillScene);
             Check("Movement path reuses its buffer without allocations", MotionBuffer);
             Check("Native arrow renderers reuse objects and static geometry", NativeRenderer);
             string path = ResultPath("/tmp/pickup-arrow-unity-tests.json");
@@ -68,7 +70,7 @@ namespace PickupArrow.Editor
         } };
         private static void CatalogParity()
         {
-            string text = File.ReadAllText("Assets/Resources/stages.json");
+            string text = File.ReadAllText("Assets/PickupArrow/Editor/Fixtures/legacy-stages.json");
             var stages = StageCodec.DecodeBundle(text);
             var oracle = StageCodec.Array(StageCodec.Object(Json.Parse(File.ReadAllText("Assets/PickupArrow/Editor/Fixtures/legacy-analysis.json")))["stages"]);
             Expect(stages.Count == oracle.Count, "Stage count preserved");
@@ -83,13 +85,24 @@ namespace PickupArrow.Editor
                 Expect(analysis.ChoiceCounts.SequenceEqual(StageCodec.Array(expected["choice_counts"]).Select(StageCodec.Integer)), stage.Id + " choice counts");
                 foreach (var pair in StageCodec.Object(expected["blockers_by_arrow"]))
                     Expect(analysis.Blockers[pair.Key].SequenceEqual(StageCodec.Array(pair.Value).Select(StageCodec.Text)), stage.Id + " blockers: " + pair.Key);
-                var board = new BoardState(); Expect(board.Load(stage), "Catalog stage loads");
+            }
+        }
+
+        private static void PublishedCatalog()
+        {
+            var stages = StageCodec.DecodeBundle(File.ReadAllText("Assets/Resources/stages.json"));
+            foreach (var stage in stages)
+            {
+                var analysis = DependencyAnalyzer.Analyze(stage);
+                Expect(analysis.HasCompleteSolution, stage.Id + " has a complete solution");
+                var board = new BoardState();
+                Expect(board.Load(stage), "Catalog stage loads");
                 foreach (string id in analysis.Solution)
                 {
                     Expect(board.Select(id, false, out _) == "extraction_requested", "Solution arrow selectable: " + id);
                     board.CompleteExtraction(id);
                 }
-                if (analysis.HasCompleteSolution) Expect(board.Phase == BoardPhase.Cleared, "Solution clears " + stage.Id);
+                Expect(board.Phase == BoardPhase.Cleared, "Solution clears " + stage.Id);
             }
             Expect(StageCodec.DecodeBundle(StageCodec.EncodeBundle(stages)).Count == stages.Count, "Catalog round trip");
         }
@@ -290,6 +303,32 @@ namespace PickupArrow.Editor
             }
             finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
         }
+        private static void WindHillScene()
+        {
+            const string legacyPath = "Assets/PickupArrow/Legacy/StagePrototype.unity";
+            foreach (string path in new[] { ProjectSetup.MainScene, legacyPath })
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(path);
+                try
+                {
+                    var game = scene.GetRootGameObjects().SelectMany(g =>
+                        g.GetComponentsInChildren<PickupArrow.Runtime.PickupArrowGame>(true)).Single();
+                    bool legacy = new SerializedObject(game).FindProperty("legacyPrototype").boolValue;
+                    Expect(legacy == (path == legacyPath), path + " starts on the expected screen");
+                }
+                finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+            }
+            var font = Resources.Load<Font>("WindHill/KoreanUI");
+            Expect(font != null && "바람언덕퍼즐…·".All(font.HasCharacter), "Landing font contains Korean glyphs and letter punctuation");
+            var image = Resources.Load<Texture2D>("WindHill/FloatingHillBackdrop");
+            Expect(image != null && image.height > image.width, "Wind Hill has a portrait landscape");
+            var firstLetter = StageCodec.DecodeBundle(Resources.Load<TextAsset>("stages").text)[0];
+            Expect(firstLetter.Id == "FIRST-LETTER" && firstLetter.GridSize.x <= 9 && firstLetter.Arrows.Count < 12,
+                "First letter has a dedicated introductory board");
+            var prototype = StageCodec.DecodeBundle(Resources.Load<TextAsset>("stage-prototype").text);
+            Expect(prototype.Count == 4 && prototype[0].Id == "STAGE-001", "Legacy scene still has its original catalog");
+        }
+
         private static void MotionBuffer()
         {
             var arrow = Arrow("BENT", "UP", new Vector2Int(3,3), new Vector2Int(3,4), new Vector2Int(4,4), new Vector2Int(5,4));

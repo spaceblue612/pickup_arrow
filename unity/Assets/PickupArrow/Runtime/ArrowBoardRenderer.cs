@@ -14,6 +14,11 @@ namespace PickupArrow.Runtime
         private static readonly Color Blocked = new Color32(255, 107, 107, 255);
         private readonly List<ArrowGraphic> pool = new List<ArrowGraphic>();
         private readonly Dictionary<string, ArrowGraphic> arrows = new Dictionary<string, ArrowGraphic>();
+        private static readonly Color HillNormal = new Color32(44, 86, 65, 255);
+        private static readonly Color HillMoving = new Color32(157, 105, 39, 255);
+        private static readonly Color HillBlocked = new Color32(169, 57, 49, 255);
+        private bool useHillColors;
+        private Color StationaryColor => useHillColors ? HillNormal : Normal;
         private Canvas boardCanvas;
         private CanvasScaler scaler;
         private RawImage paper;
@@ -57,8 +62,9 @@ namespace PickupArrow.Runtime
             var guideRect = RectObject("Arrow Hold Guide", panel);
             Stretch(guideRect); guide = guideRect.gameObject.AddComponent<ArrowGuideGraphic>();
         }
-        public void LoadStage(StageData stage, BoardViewport view, float scale)
+        public void LoadStage(StageData stage, BoardViewport view, float scale, bool hillColors = false)
         {
+            useHillColors = hillColors;
             Initialize(); boardCanvas.gameObject.SetActive(true); viewport = view; blockedCells = stage.BlockedCells;
             arrows.Clear(); blockedArrow = null; SetGuide(null);
             for (int i = 0; i < pool.Count; i++) pool[i].gameObject.SetActive(false);
@@ -72,7 +78,7 @@ namespace PickupArrow.Runtime
                 var graphic = pool[i];
                 graphic.transform.SetParent(stationaryRoot, false);
                 graphic.name = stage.Arrows[i].Id;
-                graphic.Bind(stage.Arrows[i], Normal);
+                graphic.Bind(stage.Arrows[i], StationaryColor);
                 graphic.gameObject.SetActive(true);
                 arrows.Add(stage.Arrows[i].Id, graphic);
             }
@@ -101,15 +107,15 @@ namespace PickupArrow.Runtime
         {
             var next = id == null ? null : GetArrow(id);
             if (next == blockedArrow) return;
-            if (blockedArrow != null && !blockedArrow.IsMoving) blockedArrow.color = Normal;
+            if (blockedArrow != null && !blockedArrow.IsMoving) blockedArrow.color = StationaryColor;
             blockedArrow = next;
-            if (blockedArrow != null && !blockedArrow.IsMoving) blockedArrow.color = Blocked;
+            if (blockedArrow != null && !blockedArrow.IsMoving) blockedArrow.color = useHillColors ? HillBlocked : Blocked;
         }
         public void StartExtraction(string id)
         {
             var graphic = GetArrow(id); if (graphic == null) return;
             graphic.transform.SetParent(movingRoot, false);
-            graphic.StartMoving(Moving);
+            graphic.StartMoving(useHillColors ? HillMoving : Moving);
         }
         public void SetProgress(string id, float cells) { var graphic = GetArrow(id); if (graphic != null) graphic.SetProgress(cells); }
         public void CompleteExtraction(string id) { var graphic = GetArrow(id); if (graphic != null) graphic.gameObject.SetActive(false); }
@@ -131,7 +137,8 @@ namespace PickupArrow.Runtime
                 };
                 paper.texture = paperTexture;
             }
-            Color background = new Color32(38, 52, 81, 255), dot = new Color32(67, 85, 119, 255);
+            Color background = useHillColors ? new Color32(238, 228, 199, 255) : new Color32(38, 52, 81, 255);
+            Color dot = useHillColors ? new Color32(193, 180, 143, 255) : new Color32(67, 85, 119, 255);
             float radius = Mathf.Max(1.5f, cell * 0.025f) / cell * side;
             var pixels = new Color32[side * side];
             for (int y = 0; y < side; y++) for (int x = 0; x < side; x++)
