@@ -5,16 +5,1943 @@
       "id": "FIRST-LETTER",
       "grid_size": [7, 8],
       "arrows": [
-        { "id": "A", "head_cell": [3, 2], "direction": "RIGHT", "cells": [[3, 2], [2, 2], [1, 2]] },
-        { "id": "B", "head_cell": [5, 2], "direction": "UP", "cells": [[5, 2], [5, 3], [6, 3], [7, 3]] },
-        { "id": "C", "head_cell": [2, 5], "direction": "UP", "cells": [[2, 5], [2, 6], [1, 6]] },
-        { "id": "D", "head_cell": [4, 4], "direction": "LEFT", "cells": [[4, 4], [5, 4], [6, 4]] },
-        { "id": "E", "head_cell": [1, 4], "direction": "LEFT", "cells": [[1, 4], [2, 4]] },
-        { "id": "F", "head_cell": [4, 6], "direction": "RIGHT", "cells": [[4, 6], [3, 6], [3, 7], [2, 7]] },
-        { "id": "G", "head_cell": [6, 6], "direction": "DOWN", "cells": [[6, 6], [6, 5], [7, 5]] },
-        { "id": "H", "head_cell": [7, 8], "direction": "RIGHT", "cells": [[7, 8], [6, 8], [5, 8], [5, 7]] },
-        { "id": "I", "head_cell": [7, 1], "direction": "UP", "cells": [[7, 1], [7, 2]] }
-      ]
+        { "id": "A", "head_cell": [3, 2], "direction": "RIGHT", "cells": [ [3, 2], [2, 2], [1, 2] ] },
+        { "id": "B", "head_cell": [5, 2], "direction": "UP", "cells": [ [5, 2], [5, 3], [6, 3], [7, 3] ] },
+        { "id": "C", "head_cell": [2, 5], "direction": "UP", "cells": [ [2, 5], [2, 6], [1, 6] ] },
+        { "id": "D", "head_cell": [4, 4], "direction": "LEFT", "cells": [ [4, 4], [5, 4], [6, 4] ] },
+        { "id": "E", "head_cell": [1, 4], "direction": "LEFT", "cells": [ [1, 4], [2, 4] ] },
+        { "id": "F", "head_cell": [4, 6], "direction": "RIGHT", "cells": [ [4, 6], [3, 6], [3, 7], [2, 7] ] },
+        { "id": "G", "head_cell": [6, 6], "direction": "DOWN", "cells": [ [6, 6], [6, 5], [7, 5] ] },
+        { "id": "H", "head_cell": [7, 8], "direction": "RIGHT", "cells": [ [7, 8], [6, 8], [5, 8], [5, 7] ] },
+        { "id": "I", "head_cell": [7, 1], "direction": "UP", "cells": [ [7, 1], [7, 2] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "A", "red": true, "ink": 1, "kind": "" },
+          { "id": "B", "red": false, "ink": 2, "kind": "" },
+          { "id": "C", "red": true, "ink": 3, "kind": "" },
+          { "id": "D", "red": false, "ink": 1, "kind": "" },
+          { "id": "E", "red": true, "ink": 2, "kind": "" },
+          { "id": "F", "red": false, "ink": 3, "kind": "" },
+          { "id": "G", "red": true, "ink": 1, "kind": "" },
+          { "id": "H", "red": false, "ink": 2, "kind": "" },
+          { "id": "I", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "all",
+            "need": 1
+          }
+        ],
+        "row": 4,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-2",
+      "grid_size": [7, 9],
+      "arrows": [
+        { "id": "a10", "head_cell": [5, 2], "direction": "UP", "cells": [ [5, 2], [5, 3], [5, 4], [6, 4], [6, 3] ] },
+        { "id": "a9", "head_cell": [1, 6], "direction": "LEFT", "cells": [ [1, 6], [2, 6] ] },
+        { "id": "a8", "head_cell": [2, 8], "direction": "LEFT", "cells": [ [2, 8], [3, 8] ] },
+        { "id": "a7", "head_cell": [1, 9], "direction": "LEFT", "cells": [ [1, 9], [2, 9], [3, 9], [4, 9] ] },
+        { "id": "a6", "head_cell": [1, 1], "direction": "UP", "cells": [ [1, 1], [1, 2], [1, 3] ] },
+        { "id": "a5", "head_cell": [2, 5], "direction": "LEFT", "cells": [ [2, 5], [3, 5] ] },
+        { "id": "a4", "head_cell": [4, 8], "direction": "DOWN", "cells": [ [4, 8], [4, 7] ] },
+        { "id": "a3", "head_cell": [5, 5], "direction": "LEFT", "cells": [ [5, 5], [6, 5], [7, 5] ] },
+        { "id": "a2", "head_cell": [6, 9], "direction": "DOWN", "cells": [ [6, 9], [6, 8], [6, 7], [6, 6] ] },
+        { "id": "a1", "head_cell": [6, 2], "direction": "DOWN", "cells": [ [6, 2], [6, 1] ] },
+        { "id": "a0", "head_cell": [7, 3], "direction": "UP", "cells": [ [7, 3], [7, 4] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a10", "red": true, "ink": 2, "kind": "" },
+          { "id": "a9", "red": false, "ink": 3, "kind": "" },
+          { "id": "a8", "red": true, "ink": 1, "kind": "" },
+          { "id": "a7", "red": false, "ink": 2, "kind": "" },
+          { "id": "a6", "red": true, "ink": 3, "kind": "" },
+          { "id": "a5", "red": false, "ink": 1, "kind": "" },
+          { "id": "a4", "red": true, "ink": 2, "kind": "" },
+          { "id": "a3", "red": false, "ink": 3, "kind": "" },
+          { "id": "a2", "red": true, "ink": 1, "kind": "" },
+          { "id": "a1", "red": false, "ink": 2, "kind": "" },
+          { "id": "a0", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "all",
+            "need": 1
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-3",
+      "grid_size": [7, 9],
+      "arrows": [
+        { "id": "a10", "head_cell": [2, 5], "direction": "LEFT", "cells": [ [2, 5], [3, 5] ] },
+        { "id": "a9", "head_cell": [7, 9], "direction": "RIGHT", "cells": [ [7, 9], [6, 9] ] },
+        { "id": "a8", "head_cell": [4, 3], "direction": "UP", "cells": [ [4, 3], [4, 4], [4, 5] ] },
+        { "id": "a7", "head_cell": [5, 4], "direction": "UP", "cells": [ [5, 4], [5, 5], [6, 5] ] },
+        { "id": "a6", "head_cell": [7, 8], "direction": "RIGHT", "cells": [ [7, 8], [6, 8], [5, 8] ] },
+        { "id": "a5", "head_cell": [2, 1], "direction": "LEFT", "cells": [ [2, 1], [3, 1] ] },
+        { "id": "a4", "head_cell": [1, 2], "direction": "UP", "cells": [ [1, 2], [1, 3], [1, 4] ] },
+        { "id": "a3", "head_cell": [4, 8], "direction": "UP", "cells": [ [4, 8], [4, 9], [3, 9], [2, 9] ] },
+        { "id": "a2", "head_cell": [7, 6], "direction": "RIGHT", "cells": [ [7, 6], [6, 6], [6, 7] ] },
+        { "id": "a1", "head_cell": [6, 4], "direction": "LEFT", "cells": [ [6, 4], [7, 4], [7, 3], [7, 2] ] },
+        { "id": "a0", "head_cell": [3, 6], "direction": "RIGHT", "cells": [ [3, 6], [2, 6], [2, 7], [2, 8], [3, 8] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a10", "red": true, "ink": 3, "kind": "" },
+          { "id": "a9", "red": false, "ink": 1, "kind": "" },
+          { "id": "a8", "red": true, "ink": 2, "kind": "" },
+          { "id": "a7", "red": false, "ink": 3, "kind": "" },
+          { "id": "a6", "red": true, "ink": 1, "kind": "" },
+          { "id": "a5", "red": false, "ink": 2, "kind": "" },
+          { "id": "a4", "red": true, "ink": 3, "kind": "" },
+          { "id": "a3", "red": false, "ink": 1, "kind": "" },
+          { "id": "a2", "red": true, "ink": 2, "kind": "" },
+          { "id": "a1", "red": false, "ink": 3, "kind": "" },
+          { "id": "a0", "red": true, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "count",
+            "need": 6
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-4",
+      "grid_size": [7, 9],
+      "arrows": [
+        { "id": "a10", "head_cell": [5, 5], "direction": "RIGHT", "cells": [ [5, 5], [4, 5], [3, 5] ] },
+        { "id": "a9", "head_cell": [3, 2], "direction": "LEFT", "cells": [ [3, 2], [4, 2], [4, 3], [4, 4] ] },
+        { "id": "a8", "head_cell": [5, 6], "direction": "RIGHT", "cells": [ [5, 6], [4, 6] ] },
+        { "id": "a7", "head_cell": [3, 9], "direction": "DOWN", "cells": [ [3, 9], [3, 8] ] },
+        { "id": "a6", "head_cell": [5, 1], "direction": "LEFT", "cells": [ [5, 1], [6, 1], [6, 2] ] },
+        { "id": "a5", "head_cell": [5, 8], "direction": "UP", "cells": [ [5, 8], [5, 9] ] },
+        { "id": "a4", "head_cell": [1, 4], "direction": "UP", "cells": [ [1, 4], [1, 5], [1, 6], [1, 7], [1, 8] ] },
+        { "id": "a3", "head_cell": [7, 3], "direction": "RIGHT", "cells": [ [7, 3], [6, 3] ] },
+        { "id": "a2", "head_cell": [2, 4], "direction": "LEFT", "cells": [ [2, 4], [3, 4] ] },
+        { "id": "a1", "head_cell": [4, 7], "direction": "RIGHT", "cells": [ [4, 7], [3, 7] ] },
+        { "id": "a0", "head_cell": [2, 9], "direction": "RIGHT", "cells": [ [2, 9], [1, 9] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a10", "red": true, "ink": 1, "kind": "" },
+          { "id": "a9", "red": false, "ink": 2, "kind": "" },
+          { "id": "a8", "red": true, "ink": 3, "kind": "" },
+          { "id": "a7", "red": false, "ink": 1, "kind": "" },
+          { "id": "a6", "red": true, "ink": 2, "kind": "" },
+          { "id": "a5", "red": false, "ink": 3, "kind": "" },
+          { "id": "a4", "red": true, "ink": 1, "kind": "" },
+          { "id": "a3", "red": false, "ink": 2, "kind": "" },
+          { "id": "a2", "red": true, "ink": 3, "kind": "" },
+          { "id": "a1", "red": false, "ink": 1, "kind": "" },
+          { "id": "a0", "red": true, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "ink",
+            "need": 5
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-5",
+      "grid_size": [7, 9],
+      "arrows": [
+        { "id": "a10", "head_cell": [2, 6], "direction": "DOWN", "cells": [ [2, 6], [2, 5] ] },
+        { "id": "a9", "head_cell": [1, 6], "direction": "DOWN", "cells": [ [1, 6], [1, 5] ] },
+        { "id": "a8", "head_cell": [7, 6], "direction": "DOWN", "cells": [ [7, 6], [7, 5], [7, 4] ] },
+        { "id": "a7", "head_cell": [4, 7], "direction": "LEFT", "cells": [ [4, 7], [5, 7] ] },
+        { "id": "a6", "head_cell": [2, 4], "direction": "DOWN", "cells": [ [2, 4], [2, 3], [3, 3] ] },
+        { "id": "a5", "head_cell": [7, 2], "direction": "DOWN", "cells": [ [7, 2], [7, 1] ] },
+        { "id": "a4", "head_cell": [4, 9], "direction": "LEFT", "cells": [ [4, 9], [5, 9] ] },
+        { "id": "a3", "head_cell": [1, 1], "direction": "LEFT", "cells": [ [1, 1], [2, 1], [3, 1], [4, 1], [5, 1] ] },
+        { "id": "a2", "head_cell": [3, 2], "direction": "LEFT", "cells": [ [3, 2], [4, 2], [5, 2] ] },
+        { "id": "a1", "head_cell": [3, 5], "direction": "UP", "cells": [ [3, 5], [3, 6] ] },
+        { "id": "a0", "head_cell": [4, 5], "direction": "LEFT", "cells": [ [4, 5], [5, 5] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a10", "red": true, "ink": 2, "kind": "" },
+          { "id": "a9", "red": false, "ink": 3, "kind": "" },
+          { "id": "a8", "red": true, "ink": 1, "kind": "" },
+          { "id": "a7", "red": false, "ink": 2, "kind": "" },
+          { "id": "a6", "red": true, "ink": 3, "kind": "" },
+          { "id": "a5", "red": false, "ink": 1, "kind": "" },
+          { "id": "a4", "red": true, "ink": 2, "kind": "" },
+          { "id": "a3", "red": false, "ink": 3, "kind": "" },
+          { "id": "a2", "red": true, "ink": 1, "kind": "" },
+          { "id": "a1", "red": false, "ink": 2, "kind": "" },
+          { "id": "a0", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "red",
+            "need": 4
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-6",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [6, 4], "direction": "LEFT", "cells": [ [6, 4], [7, 4] ] },
+        { "id": "a14", "head_cell": [3, 3], "direction": "LEFT", "cells": [ [3, 3], [4, 3] ] },
+        { "id": "a13", "head_cell": [2, 10], "direction": "DOWN", "cells": [ [2, 10], [2, 9], [1, 9], [1, 10] ] },
+        { "id": "a12", "head_cell": [2, 5], "direction": "LEFT", "cells": [ [2, 5], [3, 5], [4, 5] ] },
+        { "id": "a11", "head_cell": [4, 9], "direction": "LEFT", "cells": [ [4, 9], [5, 9] ] },
+        { "id": "a10", "head_cell": [3, 10], "direction": "LEFT", "cells": [ [3, 10], [4, 10], [5, 10] ] },
+        { "id": "a9", "head_cell": [7, 10], "direction": "DOWN", "cells": [ [7, 10], [7, 9] ] },
+        { "id": "a8", "head_cell": [6, 8], "direction": "DOWN", "cells": [ [6, 8], [6, 7] ] },
+        { "id": "a7", "head_cell": [6, 1], "direction": "RIGHT", "cells": [ [6, 1], [5, 1] ] },
+        { "id": "a6", "head_cell": [8, 9], "direction": "DOWN", "cells": [ [8, 9], [8, 8] ] },
+        { "id": "a5", "head_cell": [6, 6], "direction": "DOWN", "cells": [ [6, 6], [6, 5] ] },
+        { "id": "a4", "head_cell": [2, 8], "direction": "DOWN", "cells": [ [2, 8], [2, 7], [3, 7], [4, 7], [5, 7] ] },
+        { "id": "a3", "head_cell": [8, 5], "direction": "DOWN", "cells": [ [8, 5], [8, 4], [8, 3], [7, 3], [6, 3] ] },
+        { "id": "a2", "head_cell": [3, 6], "direction": "LEFT", "cells": [ [3, 6], [4, 6], [5, 6], [5, 5] ] },
+        { "id": "a1", "head_cell": [1, 2], "direction": "LEFT", "cells": [ [1, 2], [2, 2], [3, 2], [4, 2], [4, 1] ] },
+        { "id": "a0", "head_cell": [7, 2], "direction": "RIGHT", "cells": [ [7, 2], [6, 2] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 3, "kind": "" },
+          { "id": "a14", "red": false, "ink": 1, "kind": "" },
+          { "id": "a13", "red": true, "ink": 2, "kind": "" },
+          { "id": "a12", "red": false, "ink": 3, "kind": "" },
+          { "id": "a11", "red": true, "ink": 1, "kind": "" },
+          { "id": "a10", "red": false, "ink": 2, "kind": "" },
+          { "id": "a9", "red": true, "ink": 3, "kind": "" },
+          { "id": "a8", "red": false, "ink": 1, "kind": "" },
+          { "id": "a7", "red": true, "ink": 2, "kind": "" },
+          { "id": "a6", "red": false, "ink": 3, "kind": "" },
+          { "id": "a5", "red": true, "ink": 1, "kind": "" },
+          { "id": "a4", "red": false, "ink": 2, "kind": "" },
+          { "id": "a3", "red": true, "ink": 3, "kind": "" },
+          { "id": "a2", "red": false, "ink": 1, "kind": "" },
+          { "id": "a1", "red": true, "ink": 2, "kind": "" },
+          { "id": "a0", "red": false, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "ink",
+            "need": 10
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-7",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [5, 9], "direction": "DOWN", "cells": [ [5, 9], [5, 8], [5, 7] ] },
+        { "id": "a14", "head_cell": [1, 9], "direction": "DOWN", "cells": [ [1, 9], [1, 8] ] },
+        { "id": "a13", "head_cell": [8, 1], "direction": "UP", "cells": [ [8, 1], [8, 2] ] },
+        { "id": "a12", "head_cell": [3, 1], "direction": "UP", "cells": [ [3, 1], [3, 2], [2, 2] ] },
+        { "id": "a11", "head_cell": [7, 10], "direction": "LEFT", "cells": [ [7, 10], [8, 10], [8, 9], [8, 8] ] },
+        { "id": "a10", "head_cell": [8, 4], "direction": "RIGHT", "cells": [ [8, 4], [7, 4], [7, 3], [8, 3] ] },
+        { "id": "a9", "head_cell": [8, 6], "direction": "DOWN", "cells": [ [8, 6], [8, 5] ] },
+        { "id": "a8", "head_cell": [4, 1], "direction": "UP", "cells": [ [4, 1], [4, 2] ] },
+        { "id": "a7", "head_cell": [7, 9], "direction": "RIGHT", "cells": [ [7, 9], [6, 9], [6, 8] ] },
+        { "id": "a6", "head_cell": [7, 7], "direction": "RIGHT", "cells": [ [7, 7], [6, 7] ] },
+        { "id": "a5", "head_cell": [7, 1], "direction": "RIGHT", "cells": [ [7, 1], [6, 1], [5, 1] ] },
+        { "id": "a4", "head_cell": [2, 9], "direction": "LEFT", "cells": [ [2, 9], [3, 9], [4, 9] ] },
+        { "id": "a3", "head_cell": [1, 7], "direction": "DOWN", "cells": [ [1, 7], [1, 6], [1, 5], [2, 5], [3, 5] ] },
+        { "id": "a2", "head_cell": [6, 5], "direction": "DOWN", "cells": [ [6, 5], [6, 4], [6, 3], [6, 2] ] },
+        { "id": "a1", "head_cell": [4, 8], "direction": "DOWN", "cells": [ [4, 8], [4, 7], [4, 6], [5, 6] ] },
+        { "id": "a0", "head_cell": [3, 4], "direction": "DOWN", "cells": [ [3, 4], [3, 3], [2, 3], [1, 3] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 1, "kind": "" },
+          { "id": "a14", "red": false, "ink": 2, "kind": "" },
+          { "id": "a13", "red": true, "ink": 3, "kind": "" },
+          { "id": "a12", "red": false, "ink": 1, "kind": "" },
+          { "id": "a11", "red": true, "ink": 2, "kind": "" },
+          { "id": "a10", "red": false, "ink": 3, "kind": "" },
+          { "id": "a9", "red": true, "ink": 1, "kind": "" },
+          { "id": "a8", "red": false, "ink": 2, "kind": "" },
+          { "id": "a7", "red": true, "ink": 3, "kind": "" },
+          { "id": "a6", "red": false, "ink": 1, "kind": "" },
+          { "id": "a5", "red": true, "ink": 2, "kind": "" },
+          { "id": "a4", "red": false, "ink": 3, "kind": "" },
+          { "id": "a3", "red": true, "ink": 1, "kind": "" },
+          { "id": "a2", "red": false, "ink": 2, "kind": "" },
+          { "id": "a1", "red": true, "ink": 3, "kind": "" },
+          { "id": "a0", "red": false, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "blue",
+            "need": 4
+          },
+          {
+            "type": "ink",
+            "need": 10
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-8",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [7, 9], "direction": "DOWN", "cells": [ [7, 9], [7, 8] ] },
+        { "id": "a14", "head_cell": [6, 10], "direction": "DOWN", "cells": [ [6, 10], [6, 9] ] },
+        { "id": "a13", "head_cell": [2, 6], "direction": "LEFT", "cells": [ [2, 6], [3, 6], [3, 7] ] },
+        { "id": "a12", "head_cell": [1, 2], "direction": "UP", "cells": [ [1, 2], [1, 3], [2, 3] ] },
+        { "id": "a11", "head_cell": [3, 10], "direction": "DOWN", "cells": [ [3, 10], [3, 9], [2, 9] ] },
+        { "id": "a10", "head_cell": [1, 9], "direction": "DOWN", "cells": [ [1, 9], [1, 8] ] },
+        { "id": "a9", "head_cell": [6, 5], "direction": "RIGHT", "cells": [ [6, 5], [5, 5] ] },
+        { "id": "a8", "head_cell": [8, 1], "direction": "RIGHT", "cells": [ [8, 1], [7, 1], [6, 1] ] },
+        { "id": "a7", "head_cell": [8, 9], "direction": "DOWN", "cells": [ [8, 9], [8, 8] ] },
+        { "id": "a6", "head_cell": [3, 8], "direction": "LEFT", "cells": [ [3, 8], [4, 8], [5, 8] ] },
+        { "id": "a5", "head_cell": [8, 6], "direction": "RIGHT", "cells": [ [8, 6], [7, 6] ] },
+        { "id": "a4", "head_cell": [4, 1], "direction": "LEFT", "cells": [ [4, 1], [5, 1] ] },
+        { "id": "a3", "head_cell": [8, 3], "direction": "DOWN", "cells": [ [8, 3], [8, 2], [7, 2], [6, 2] ] },
+        { "id": "a2", "head_cell": [5, 9], "direction": "UP", "cells": [ [5, 9], [5, 10] ] },
+        { "id": "a1", "head_cell": [4, 3], "direction": "RIGHT", "cells": [ [4, 3], [3, 3] ] },
+        { "id": "a0", "head_cell": [2, 4], "direction": "UP", "cells": [ [2, 4], [2, 5], [3, 5], [4, 5] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 2, "kind": "" },
+          { "id": "a14", "red": false, "ink": 3, "kind": "" },
+          { "id": "a13", "red": true, "ink": 1, "kind": "" },
+          { "id": "a12", "red": false, "ink": 2, "kind": "" },
+          { "id": "a11", "red": true, "ink": 3, "kind": "" },
+          { "id": "a10", "red": false, "ink": 1, "kind": "" },
+          { "id": "a9", "red": true, "ink": 2, "kind": "" },
+          { "id": "a8", "red": false, "ink": 3, "kind": "" },
+          { "id": "a7", "red": true, "ink": 1, "kind": "" },
+          { "id": "a6", "red": false, "ink": 2, "kind": "" },
+          { "id": "a5", "red": true, "ink": 3, "kind": "" },
+          { "id": "a4", "red": false, "ink": 1, "kind": "" },
+          { "id": "a3", "red": true, "ink": 2, "kind": "" },
+          { "id": "a2", "red": false, "ink": 3, "kind": "" },
+          { "id": "a1", "red": true, "ink": 1, "kind": "" },
+          { "id": "a0", "red": false, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "count",
+            "need": 10
+          },
+          {
+            "type": "red",
+            "need": 5
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-9",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [8, 7], "direction": "RIGHT", "cells": [ [8, 7], [7, 7] ] },
+        { "id": "a14", "head_cell": [8, 5], "direction": "RIGHT", "cells": [ [8, 5], [7, 5], [7, 6] ] },
+        { "id": "a13", "head_cell": [5, 4], "direction": "RIGHT", "cells": [ [5, 4], [4, 4], [4, 3] ] },
+        { "id": "a12", "head_cell": [8, 1], "direction": "UP", "cells": [ [8, 1], [8, 2] ] },
+        { "id": "a11", "head_cell": [5, 5], "direction": "RIGHT", "cells": [ [5, 5], [4, 5], [3, 5], [2, 5] ] },
+        { "id": "a10", "head_cell": [1, 6], "direction": "UP", "cells": [ [1, 6], [1, 7] ] },
+        { "id": "a9", "head_cell": [2, 10], "direction": "LEFT", "cells": [ [2, 10], [3, 10], [4, 10] ] },
+        { "id": "a8", "head_cell": [7, 10], "direction": "LEFT", "cells": [ [7, 10], [8, 10] ] },
+        { "id": "a7", "head_cell": [2, 4], "direction": "LEFT", "cells": [ [2, 4], [3, 4] ] },
+        { "id": "a6", "head_cell": [8, 9], "direction": "DOWN", "cells": [ [8, 9], [8, 8] ] },
+        { "id": "a5", "head_cell": [5, 9], "direction": "DOWN", "cells": [ [5, 9], [5, 8], [6, 8], [7, 8] ] },
+        { "id": "a4", "head_cell": [3, 3], "direction": "DOWN", "cells": [ [3, 3], [3, 2], [4, 2], [5, 2], [5, 1] ] },
+        { "id": "a3", "head_cell": [5, 6], "direction": "LEFT", "cells": [ [5, 6], [6, 6], [6, 7] ] },
+        { "id": "a2", "head_cell": [6, 3], "direction": "DOWN", "cells": [ [6, 3], [6, 2], [6, 1], [7, 1] ] },
+        { "id": "a1", "head_cell": [1, 9], "direction": "LEFT", "cells": [ [1, 9], [2, 9] ] },
+        { "id": "a0", "head_cell": [7, 3], "direction": "LEFT", "cells": [ [7, 3], [8, 3] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 3, "kind": "" },
+          { "id": "a14", "red": false, "ink": 1, "kind": "" },
+          { "id": "a13", "red": true, "ink": 2, "kind": "" },
+          { "id": "a12", "red": false, "ink": 3, "kind": "" },
+          { "id": "a11", "red": true, "ink": 1, "kind": "" },
+          { "id": "a10", "red": false, "ink": 2, "kind": "" },
+          { "id": "a9", "red": true, "ink": 3, "kind": "" },
+          { "id": "a8", "red": false, "ink": 1, "kind": "" },
+          { "id": "a7", "red": true, "ink": 2, "kind": "" },
+          { "id": "a6", "red": false, "ink": 3, "kind": "" },
+          { "id": "a5", "red": true, "ink": 1, "kind": "" },
+          { "id": "a4", "red": false, "ink": 2, "kind": "" },
+          { "id": "a3", "red": true, "ink": 3, "kind": "" },
+          { "id": "a2", "red": false, "ink": 1, "kind": "" },
+          { "id": "a1", "red": true, "ink": 2, "kind": "" },
+          { "id": "a0", "red": false, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "red",
+            "need": 5
+          },
+          {
+            "type": "ink",
+            "need": 10
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-10",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [1, 9], "direction": "LEFT", "cells": [ [1, 9], [2, 9] ] },
+        { "id": "a14", "head_cell": [6, 9], "direction": "LEFT", "cells": [ [6, 9], [7, 9], [7, 8], [7, 7] ] },
+        { "id": "a13", "head_cell": [1, 8], "direction": "DOWN", "cells": [ [1, 8], [1, 7], [1, 6] ] },
+        { "id": "a12", "head_cell": [8, 1], "direction": "RIGHT", "cells": [ [8, 1], [7, 1] ] },
+        { "id": "a11", "head_cell": [5, 1], "direction": "UP", "cells": [ [5, 1], [5, 2] ] },
+        { "id": "a10", "head_cell": [8, 2], "direction": "UP", "cells": [ [8, 2], [8, 3], [8, 4] ] },
+        { "id": "a9", "head_cell": [6, 8], "direction": "RIGHT", "cells": [ [6, 8], [5, 8], [4, 8] ] },
+        { "id": "a8", "head_cell": [5, 5], "direction": "DOWN", "cells": [ [5, 5], [5, 4], [4, 4], [4, 5] ] },
+        { "id": "a7", "head_cell": [7, 6], "direction": "DOWN", "cells": [ [7, 6], [7, 5] ] },
+        { "id": "a6", "head_cell": [4, 2], "direction": "UP", "cells": [ [4, 2], [4, 3], [3, 3], [2, 3] ] },
+        { "id": "a5", "head_cell": [8, 6], "direction": "UP", "cells": [ [8, 6], [8, 7] ] },
+        { "id": "a4", "head_cell": [6, 2], "direction": "DOWN", "cells": [ [6, 2], [6, 1] ] },
+        { "id": "a3", "head_cell": [2, 7], "direction": "LEFT", "cells": [ [2, 7], [3, 7], [3, 6], [2, 6], [2, 5] ] },
+        { "id": "a2", "head_cell": [2, 8], "direction": "LEFT", "cells": [ [2, 8], [3, 8] ] },
+        { "id": "a1", "head_cell": [2, 4], "direction": "LEFT", "cells": [ [2, 4], [3, 4], [3, 5] ] },
+        { "id": "a0", "head_cell": [1, 1], "direction": "LEFT", "cells": [ [1, 1], [2, 1], [2, 2], [1, 2] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 1, "kind": "" },
+          { "id": "a14", "red": false, "ink": 2, "kind": "" },
+          { "id": "a13", "red": true, "ink": 3, "kind": "" },
+          { "id": "a12", "red": false, "ink": 1, "kind": "" },
+          { "id": "a11", "red": true, "ink": 2, "kind": "" },
+          { "id": "a10", "red": false, "ink": 3, "kind": "" },
+          { "id": "a9", "red": true, "ink": 1, "kind": "" },
+          { "id": "a8", "red": false, "ink": 2, "kind": "" },
+          { "id": "a7", "red": true, "ink": 3, "kind": "" },
+          { "id": "a6", "red": false, "ink": 1, "kind": "" },
+          { "id": "a5", "red": true, "ink": 2, "kind": "" },
+          { "id": "a4", "red": false, "ink": 3, "kind": "" },
+          { "id": "a3", "red": true, "ink": 1, "kind": "" },
+          { "id": "a2", "red": false, "ink": 2, "kind": "" },
+          { "id": "a1", "red": true, "ink": 3, "kind": "" },
+          { "id": "a0", "red": false, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "all",
+            "need": 1
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-11",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [1, 3], "direction": "LEFT", "cells": [ [1, 3], [2, 3] ] },
+        { "id": "a14", "head_cell": [3, 2], "direction": "UP", "cells": [ [3, 2], [3, 3] ] },
+        { "id": "a13", "head_cell": [3, 10], "direction": "LEFT", "cells": [ [3, 10], [4, 10] ] },
+        { "id": "a12", "head_cell": [4, 1], "direction": "UP", "cells": [ [4, 1], [4, 2], [5, 2], [6, 2] ] },
+        { "id": "a11", "head_cell": [1, 8], "direction": "LEFT", "cells": [ [1, 8], [2, 8], [3, 8] ] },
+        { "id": "a10", "head_cell": [8, 7], "direction": "UP", "cells": [ [8, 7], [8, 8], [7, 8] ] },
+        { "id": "a9", "head_cell": [8, 10], "direction": "RIGHT", "cells": [ [8, 10], [7, 10] ] },
+        { "id": "a8", "head_cell": [1, 1], "direction": "LEFT", "cells": [ [1, 1], [2, 1], [2, 2], [1, 2] ] },
+        { "id": "a7", "head_cell": [3, 4], "direction": "LEFT", "cells": [ [3, 4], [4, 4], [4, 3] ] },
+        { "id": "a6", "head_cell": [7, 7], "direction": "RIGHT", "cells": [ [7, 7], [6, 7], [5, 7], [4, 7], [4, 8] ] },
+        { "id": "a5", "head_cell": [1, 5], "direction": "UP", "cells": [ [1, 5], [1, 6], [1, 7], [2, 7] ] },
+        { "id": "a4", "head_cell": [8, 9], "direction": "RIGHT", "cells": [ [8, 9], [7, 9] ] },
+        { "id": "a3", "head_cell": [5, 10], "direction": "LEFT", "cells": [ [5, 10], [6, 10], [6, 9], [6, 8], [5, 8] ] },
+        { "id": "a2", "head_cell": [5, 9], "direction": "RIGHT", "cells": [ [5, 9], [4, 9], [3, 9], [2, 9] ] },
+        { "id": "a1", "head_cell": [5, 3], "direction": "LEFT", "cells": [ [5, 3], [6, 3], [7, 3], [7, 2], [7, 1] ] },
+        { "id": "a0", "head_cell": [7, 4], "direction": "RIGHT", "cells": [ [7, 4], [6, 4], [5, 4], [5, 5], [6, 5] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 2, "kind": "" },
+          { "id": "a14", "red": false, "ink": 3, "kind": "" },
+          { "id": "a13", "red": true, "ink": 1, "kind": "" },
+          { "id": "a12", "red": false, "ink": 2, "kind": "" },
+          { "id": "a11", "red": true, "ink": 3, "kind": "ribbon" },
+          { "id": "a10", "red": false, "ink": 1, "kind": "" },
+          { "id": "a9", "red": true, "ink": 2, "kind": "" },
+          { "id": "a8", "red": false, "ink": 3, "kind": "" },
+          { "id": "a7", "red": true, "ink": 1, "kind": "ribbon" },
+          { "id": "a6", "red": false, "ink": 2, "kind": "" },
+          { "id": "a5", "red": true, "ink": 3, "kind": "" },
+          { "id": "a4", "red": false, "ink": 1, "kind": "ribbon" },
+          { "id": "a3", "red": true, "ink": 2, "kind": "" },
+          { "id": "a2", "red": false, "ink": 3, "kind": "" },
+          { "id": "a1", "red": true, "ink": 1, "kind": "" },
+          { "id": "a0", "red": false, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "parcel",
+            "need": 1
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-12",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [1, 7], "direction": "LEFT", "cells": [ [1, 7], [2, 7], [2, 8], [1, 8] ] },
+        { "id": "a14", "head_cell": [1, 2], "direction": "LEFT", "cells": [ [1, 2], [2, 2], [2, 3] ] },
+        { "id": "a13", "head_cell": [4, 6], "direction": "DOWN", "cells": [ [4, 6], [4, 5] ] },
+        { "id": "a12", "head_cell": [8, 2], "direction": "RIGHT", "cells": [ [8, 2], [7, 2], [7, 3], [7, 4] ] },
+        { "id": "a11", "head_cell": [5, 2], "direction": "RIGHT", "cells": [ [5, 2], [4, 2], [4, 3], [4, 4] ] },
+        { "id": "a10", "head_cell": [1, 10], "direction": "LEFT", "cells": [ [1, 10], [2, 10] ] },
+        { "id": "a9", "head_cell": [8, 9], "direction": "UP", "cells": [ [8, 9], [8, 10], [7, 10] ] },
+        { "id": "a8", "head_cell": [3, 1], "direction": "UP", "cells": [ [3, 1], [3, 2] ] },
+        { "id": "a7", "head_cell": [3, 10], "direction": "DOWN", "cells": [ [3, 10], [3, 9], [3, 8] ] },
+        { "id": "a6", "head_cell": [2, 4], "direction": "LEFT", "cells": [ [2, 4], [3, 4], [3, 5], [3, 6], [3, 7] ] },
+        { "id": "a5", "head_cell": [1, 1], "direction": "LEFT", "cells": [ [1, 1], [2, 1] ] },
+        { "id": "a4", "head_cell": [5, 1], "direction": "RIGHT", "cells": [ [5, 1], [4, 1] ] },
+        { "id": "a3", "head_cell": [5, 9], "direction": "LEFT", "cells": [ [5, 9], [6, 9], [7, 9] ] },
+        { "id": "a2", "head_cell": [7, 7], "direction": "RIGHT", "cells": [ [7, 7], [6, 7], [5, 7], [5, 6] ] },
+        { "id": "a1", "head_cell": [6, 4], "direction": "RIGHT", "cells": [ [6, 4], [5, 4], [5, 3], [6, 3] ] },
+        { "id": "a0", "head_cell": [7, 8], "direction": "RIGHT", "cells": [ [7, 8], [6, 8] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 3, "kind": "" },
+          { "id": "a14", "red": false, "ink": 1, "kind": "" },
+          { "id": "a13", "red": true, "ink": 2, "kind": "" },
+          { "id": "a12", "red": false, "ink": 3, "kind": "" },
+          { "id": "a11", "red": true, "ink": 1, "kind": "ribbon" },
+          { "id": "a10", "red": false, "ink": 2, "kind": "" },
+          { "id": "a9", "red": true, "ink": 3, "kind": "" },
+          { "id": "a8", "red": false, "ink": 1, "kind": "" },
+          { "id": "a7", "red": true, "ink": 2, "kind": "ribbon" },
+          { "id": "a6", "red": false, "ink": 3, "kind": "" },
+          { "id": "a5", "red": true, "ink": 1, "kind": "" },
+          { "id": "a4", "red": false, "ink": 2, "kind": "ribbon" },
+          { "id": "a3", "red": true, "ink": 3, "kind": "" },
+          { "id": "a2", "red": false, "ink": 1, "kind": "" },
+          { "id": "a1", "red": true, "ink": 2, "kind": "" },
+          { "id": "a0", "red": false, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "parcel",
+            "need": 1
+          },
+          {
+            "type": "count",
+            "need": 10
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-13",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [4, 2], "direction": "UP", "cells": [ [4, 2], [4, 3] ] },
+        { "id": "a14", "head_cell": [4, 5], "direction": "RIGHT", "cells": [ [4, 5], [3, 5], [2, 5], [2, 6], [3, 6] ] },
+        { "id": "a13", "head_cell": [2, 8], "direction": "LEFT", "cells": [ [2, 8], [3, 8] ] },
+        { "id": "a12", "head_cell": [7, 1], "direction": "UP", "cells": [ [7, 1], [7, 2] ] },
+        { "id": "a11", "head_cell": [8, 8], "direction": "RIGHT", "cells": [ [8, 8], [7, 8] ] },
+        { "id": "a10", "head_cell": [2, 2], "direction": "LEFT", "cells": [ [2, 2], [3, 2], [3, 3] ] },
+        { "id": "a9", "head_cell": [8, 1], "direction": "UP", "cells": [ [8, 1], [8, 2], [8, 3] ] },
+        { "id": "a8", "head_cell": [8, 7], "direction": "DOWN", "cells": [ [8, 7], [8, 6], [7, 6], [7, 7] ] },
+        { "id": "a7", "head_cell": [4, 7], "direction": "LEFT", "cells": [ [4, 7], [5, 7], [5, 6], [6, 6] ] },
+        { "id": "a6", "head_cell": [2, 4], "direction": "LEFT", "cells": [ [2, 4], [3, 4] ] },
+        { "id": "a5", "head_cell": [2, 1], "direction": "RIGHT", "cells": [ [2, 1], [1, 1] ] },
+        { "id": "a4", "head_cell": [7, 10], "direction": "RIGHT", "cells": [ [7, 10], [6, 10] ] },
+        { "id": "a3", "head_cell": [7, 3], "direction": "RIGHT", "cells": [ [7, 3], [6, 3], [6, 2], [5, 2] ] },
+        { "id": "a2", "head_cell": [1, 9], "direction": "LEFT", "cells": [ [1, 9], [2, 9], [2, 10], [3, 10] ] },
+        { "id": "a1", "head_cell": [3, 9], "direction": "LEFT", "cells": [ [3, 9], [4, 9] ] },
+        { "id": "a0", "head_cell": [5, 4], "direction": "LEFT", "cells": [ [5, 4], [6, 4], [7, 4], [8, 4] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 1, "kind": "" },
+          { "id": "a14", "red": false, "ink": 2, "kind": "" },
+          { "id": "a13", "red": true, "ink": 3, "kind": "" },
+          { "id": "a12", "red": false, "ink": 1, "kind": "" },
+          { "id": "a11", "red": true, "ink": 2, "kind": "ribbon" },
+          { "id": "a10", "red": false, "ink": 3, "kind": "" },
+          { "id": "a9", "red": true, "ink": 1, "kind": "" },
+          { "id": "a8", "red": false, "ink": 2, "kind": "" },
+          { "id": "a7", "red": true, "ink": 3, "kind": "ribbon" },
+          { "id": "a6", "red": false, "ink": 1, "kind": "" },
+          { "id": "a5", "red": true, "ink": 2, "kind": "" },
+          { "id": "a4", "red": false, "ink": 3, "kind": "ribbon" },
+          { "id": "a3", "red": true, "ink": 1, "kind": "" },
+          { "id": "a2", "red": false, "ink": 2, "kind": "" },
+          { "id": "a1", "red": true, "ink": 3, "kind": "" },
+          { "id": "a0", "red": false, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "parcel",
+            "need": 1
+          },
+          {
+            "type": "ink",
+            "need": 10
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-14",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [4, 3], "direction": "UP", "cells": [ [4, 3], [4, 4] ] },
+        { "id": "a14", "head_cell": [7, 2], "direction": "RIGHT", "cells": [ [7, 2], [6, 2] ] },
+        { "id": "a13", "head_cell": [7, 3], "direction": "UP", "cells": [ [7, 3], [7, 4], [7, 5], [8, 5] ] },
+        { "id": "a12", "head_cell": [1, 6], "direction": "LEFT", "cells": [ [1, 6], [2, 6], [3, 6] ] },
+        { "id": "a11", "head_cell": [1, 10], "direction": "LEFT", "cells": [ [1, 10], [2, 10] ] },
+        { "id": "a10", "head_cell": [1, 4], "direction": "LEFT", "cells": [ [1, 4], [2, 4], [2, 5] ] },
+        { "id": "a9", "head_cell": [2, 1], "direction": "UP", "cells": [ [2, 1], [2, 2] ] },
+        { "id": "a8", "head_cell": [1, 8], "direction": "DOWN", "cells": [ [1, 8], [1, 7], [2, 7] ] },
+        { "id": "a7", "head_cell": [3, 3], "direction": "UP", "cells": [ [3, 3], [3, 4] ] },
+        { "id": "a6", "head_cell": [5, 9], "direction": "DOWN", "cells": [ [5, 9], [5, 8], [5, 7], [6, 7] ] },
+        { "id": "a5", "head_cell": [4, 10], "direction": "DOWN", "cells": [ [4, 10], [4, 9] ] },
+        { "id": "a4", "head_cell": [4, 8], "direction": "DOWN", "cells": [ [4, 8], [4, 7], [4, 6], [4, 5], [3, 5] ] },
+        { "id": "a3", "head_cell": [8, 9], "direction": "RIGHT", "cells": [ [8, 9], [7, 9] ] },
+        { "id": "a2", "head_cell": [7, 8], "direction": "LEFT", "cells": [ [7, 8], [8, 8], [8, 7], [8, 6] ] },
+        { "id": "a1", "head_cell": [5, 1], "direction": "UP", "cells": [ [5, 1], [5, 2], [5, 3] ] },
+        { "id": "a0", "head_cell": [6, 6], "direction": "DOWN", "cells": [ [6, 6], [6, 5], [5, 5], [5, 6] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 2, "kind": "" },
+          { "id": "a14", "red": false, "ink": 3, "kind": "" },
+          { "id": "a13", "red": true, "ink": 1, "kind": "" },
+          { "id": "a12", "red": false, "ink": 2, "kind": "" },
+          { "id": "a11", "red": true, "ink": 3, "kind": "ribbon" },
+          { "id": "a10", "red": false, "ink": 1, "kind": "" },
+          { "id": "a9", "red": true, "ink": 2, "kind": "" },
+          { "id": "a8", "red": false, "ink": 3, "kind": "" },
+          { "id": "a7", "red": true, "ink": 1, "kind": "ribbon" },
+          { "id": "a6", "red": false, "ink": 2, "kind": "" },
+          { "id": "a5", "red": true, "ink": 3, "kind": "" },
+          { "id": "a4", "red": false, "ink": 1, "kind": "ribbon" },
+          { "id": "a3", "red": true, "ink": 2, "kind": "" },
+          { "id": "a2", "red": false, "ink": 3, "kind": "" },
+          { "id": "a1", "red": true, "ink": 1, "kind": "" },
+          { "id": "a0", "red": false, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "parcel",
+            "need": 1
+          },
+          {
+            "type": "blue",
+            "need": 4
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-15",
+      "grid_size": [8, 10],
+      "arrows": [
+        { "id": "a15", "head_cell": [1, 6], "direction": "LEFT", "cells": [ [1, 6], [2, 6], [3, 6], [3, 7], [2, 7] ] },
+        { "id": "a14", "head_cell": [8, 10], "direction": "RIGHT", "cells": [ [8, 10], [7, 10] ] },
+        { "id": "a13", "head_cell": [6, 1], "direction": "UP", "cells": [ [6, 1], [6, 2], [7, 2] ] },
+        { "id": "a12", "head_cell": [3, 2], "direction": "UP", "cells": [ [3, 2], [3, 3] ] },
+        { "id": "a11", "head_cell": [1, 8], "direction": "LEFT", "cells": [ [1, 8], [2, 8], [3, 8] ] },
+        { "id": "a10", "head_cell": [1, 3], "direction": "LEFT", "cells": [ [1, 3], [2, 3] ] },
+        { "id": "a9", "head_cell": [8, 1], "direction": "UP", "cells": [ [8, 1], [8, 2] ] },
+        { "id": "a8", "head_cell": [5, 5], "direction": "RIGHT", "cells": [ [5, 5], [4, 5], [3, 5] ] },
+        { "id": "a7", "head_cell": [2, 5], "direction": "RIGHT", "cells": [ [2, 5], [1, 5] ] },
+        { "id": "a6", "head_cell": [7, 9], "direction": "RIGHT", "cells": [ [7, 9], [6, 9], [6, 10], [5, 10] ] },
+        { "id": "a5", "head_cell": [3, 10], "direction": "RIGHT", "cells": [ [3, 10], [2, 10], [2, 9], [1, 9] ] },
+        { "id": "a4", "head_cell": [5, 2], "direction": "UP", "cells": [ [5, 2], [5, 3], [6, 3], [7, 3], [7, 4] ] },
+        { "id": "a3", "head_cell": [1, 2], "direction": "DOWN", "cells": [ [1, 2], [1, 1], [2, 1] ] },
+        { "id": "a2", "head_cell": [5, 6], "direction": "RIGHT", "cells": [ [5, 6], [4, 6] ] },
+        { "id": "a1", "head_cell": [4, 9], "direction": "DOWN", "cells": [ [4, 9], [4, 8], [4, 7] ] },
+        { "id": "a0", "head_cell": [7, 8], "direction": "LEFT", "cells": [ [7, 8], [8, 8] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a15", "red": true, "ink": 3, "kind": "" },
+          { "id": "a14", "red": false, "ink": 1, "kind": "" },
+          { "id": "a13", "red": true, "ink": 2, "kind": "" },
+          { "id": "a12", "red": false, "ink": 3, "kind": "" },
+          { "id": "a11", "red": true, "ink": 1, "kind": "ribbon" },
+          { "id": "a10", "red": false, "ink": 2, "kind": "" },
+          { "id": "a9", "red": true, "ink": 3, "kind": "" },
+          { "id": "a8", "red": false, "ink": 1, "kind": "" },
+          { "id": "a7", "red": true, "ink": 2, "kind": "ribbon" },
+          { "id": "a6", "red": false, "ink": 3, "kind": "" },
+          { "id": "a5", "red": true, "ink": 1, "kind": "" },
+          { "id": "a4", "red": false, "ink": 2, "kind": "ribbon" },
+          { "id": "a3", "red": true, "ink": 3, "kind": "" },
+          { "id": "a2", "red": false, "ink": 1, "kind": "" },
+          { "id": "a1", "red": true, "ink": 2, "kind": "" },
+          { "id": "a0", "red": false, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "parcel",
+            "need": 1
+          },
+          {
+            "type": "red",
+            "need": 5
+          }
+        ],
+        "row": 5,
+        "col": 4
+      }
+    },
+    {
+      "id": "wind-16",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [1, 1], "direction": "UP", "cells": [ [1, 1], [1, 2] ] },
+        { "id": "a19", "head_cell": [4, 3], "direction": "UP", "cells": [ [4, 3], [4, 4], [4, 5] ] },
+        { "id": "a18", "head_cell": [3, 1], "direction": "UP", "cells": [ [3, 1], [3, 2], [3, 3], [2, 3], [2, 2] ] },
+        { "id": "a17", "head_cell": [6, 1], "direction": "LEFT", "cells": [ [6, 1], [7, 1] ] },
+        { "id": "a16", "head_cell": [7, 11], "direction": "RIGHT", "cells": [ [7, 11], [6, 11], [5, 11] ] },
+        { "id": "a15", "head_cell": [9, 1], "direction": "RIGHT", "cells": [ [9, 1], [8, 1] ] },
+        { "id": "a14", "head_cell": [8, 10], "direction": "DOWN", "cells": [ [8, 10], [8, 9] ] },
+        { "id": "a13", "head_cell": [6, 8], "direction": "DOWN", "cells": [ [6, 8], [6, 7], [6, 6] ] },
+        { "id": "a12", "head_cell": [1, 11], "direction": "DOWN", "cells": [ [1, 11], [1, 10], [1, 9], [2, 9] ] },
+        { "id": "a11", "head_cell": [2, 5], "direction": "LEFT", "cells": [ [2, 5], [3, 5], [3, 6], [3, 7], [3, 8] ] },
+        { "id": "a10", "head_cell": [7, 2], "direction": "UP", "cells": [ [7, 2], [7, 3] ] },
+        { "id": "a9", "head_cell": [4, 7], "direction": "UP", "cells": [ [4, 7], [4, 8] ] },
+        { "id": "a8", "head_cell": [8, 5], "direction": "RIGHT", "cells": [ [8, 5], [7, 5], [7, 6], [8, 6], [9, 6] ] },
+        { "id": "a7", "head_cell": [8, 2], "direction": "UP", "cells": [ [8, 2], [8, 3] ] },
+        { "id": "a6", "head_cell": [5, 2], "direction": "UP", "cells": [ [5, 2], [5, 3], [5, 4] ] },
+        { "id": "a5", "head_cell": [4, 9], "direction": "UP", "cells": [ [4, 9], [4, 10], [5, 10], [5, 9], [5, 8] ] },
+        { "id": "a4", "head_cell": [6, 4], "direction": "UP", "cells": [ [6, 4], [6, 5], [5, 5], [5, 6] ] },
+        { "id": "a3", "head_cell": [3, 11], "direction": "DOWN", "cells": [ [3, 11], [3, 10], [3, 9] ] },
+        { "id": "a2", "head_cell": [8, 7], "direction": "UP", "cells": [ [8, 7], [8, 8], [9, 8] ] },
+        { "id": "a1", "head_cell": [2, 6], "direction": "UP", "cells": [ [2, 6], [2, 7], [2, 8], [1, 8] ] },
+        { "id": "a0", "head_cell": [9, 3], "direction": "UP", "cells": [ [9, 3], [9, 4] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 1, "kind": "" },
+          { "id": "a19", "red": false, "ink": 2, "kind": "key" },
+          { "id": "a18", "red": true, "ink": 3, "kind": "" },
+          { "id": "a17", "red": false, "ink": 1, "kind": "" },
+          { "id": "a16", "red": true, "ink": 2, "kind": "" },
+          { "id": "a15", "red": false, "ink": 3, "kind": "" },
+          { "id": "a14", "red": true, "ink": 1, "kind": "" },
+          { "id": "a13", "red": false, "ink": 2, "kind": "lock" },
+          { "id": "a12", "red": true, "ink": 3, "kind": "" },
+          { "id": "a11", "red": false, "ink": 1, "kind": "" },
+          { "id": "a10", "red": true, "ink": 2, "kind": "" },
+          { "id": "a9", "red": false, "ink": 3, "kind": "" },
+          { "id": "a8", "red": true, "ink": 1, "kind": "" },
+          { "id": "a7", "red": false, "ink": 2, "kind": "" },
+          { "id": "a6", "red": true, "ink": 3, "kind": "" },
+          { "id": "a5", "red": false, "ink": 1, "kind": "" },
+          { "id": "a4", "red": true, "ink": 2, "kind": "" },
+          { "id": "a3", "red": false, "ink": 3, "kind": "" },
+          { "id": "a2", "red": true, "ink": 1, "kind": "" },
+          { "id": "a1", "red": false, "ink": 2, "kind": "" },
+          { "id": "a0", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "seal",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-17",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [5, 7], "direction": "RIGHT", "cells": [ [5, 7], [4, 7], [4, 8], [4, 9] ] },
+        { "id": "a19", "head_cell": [9, 1], "direction": "RIGHT", "cells": [ [9, 1], [8, 1], [8, 2], [8, 3], [7, 3] ] },
+        { "id": "a18", "head_cell": [2, 11], "direction": "DOWN", "cells": [ [2, 11], [2, 10], [1, 10] ] },
+        { "id": "a17", "head_cell": [3, 7], "direction": "RIGHT", "cells": [ [3, 7], [2, 7], [2, 8] ] },
+        { "id": "a16", "head_cell": [5, 11], "direction": "DOWN", "cells": [ [5, 11], [5, 10], [4, 10], [4, 11] ] },
+        { "id": "a15", "head_cell": [2, 2], "direction": "LEFT", "cells": [ [2, 2], [3, 2] ] },
+        { "id": "a14", "head_cell": [7, 1], "direction": "RIGHT", "cells": [ [7, 1], [6, 1] ] },
+        { "id": "a13", "head_cell": [1, 9], "direction": "DOWN", "cells": [ [1, 9], [1, 8] ] },
+        { "id": "a12", "head_cell": [4, 2], "direction": "UP", "cells": [ [4, 2], [4, 3] ] },
+        { "id": "a11", "head_cell": [9, 3], "direction": "UP", "cells": [ [9, 3], [9, 4], [9, 5] ] },
+        { "id": "a10", "head_cell": [1, 7], "direction": "DOWN", "cells": [ [1, 7], [1, 6] ] },
+        { "id": "a9", "head_cell": [1, 5], "direction": "LEFT", "cells": [ [1, 5], [2, 5] ] },
+        { "id": "a8", "head_cell": [9, 6], "direction": "RIGHT", "cells": [ [9, 6], [8, 6], [8, 5], [7, 5], [6, 5] ] },
+        { "id": "a7", "head_cell": [2, 9], "direction": "LEFT", "cells": [ [2, 9], [3, 9], [3, 10], [3, 11] ] },
+        { "id": "a6", "head_cell": [4, 6], "direction": "LEFT", "cells": [ [4, 6], [5, 6] ] },
+        { "id": "a5", "head_cell": [9, 10], "direction": "DOWN", "cells": [ [9, 10], [9, 9] ] },
+        { "id": "a4", "head_cell": [3, 1], "direction": "RIGHT", "cells": [ [3, 1], [2, 1], [1, 1] ] },
+        { "id": "a3", "head_cell": [3, 4], "direction": "LEFT", "cells": [ [3, 4], [4, 4], [5, 4] ] },
+        { "id": "a2", "head_cell": [7, 10], "direction": "DOWN", "cells": [ [7, 10], [7, 9], [7, 8], [8, 8], [9, 8] ] },
+        { "id": "a1", "head_cell": [6, 11], "direction": "DOWN", "cells": [ [6, 11], [6, 10], [6, 9], [6, 8] ] },
+        { "id": "a0", "head_cell": [6, 2], "direction": "UP", "cells": [ [6, 2], [6, 3], [6, 4] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 2, "kind": "" },
+          { "id": "a19", "red": false, "ink": 3, "kind": "key" },
+          { "id": "a18", "red": true, "ink": 1, "kind": "" },
+          { "id": "a17", "red": false, "ink": 2, "kind": "" },
+          { "id": "a16", "red": true, "ink": 3, "kind": "" },
+          { "id": "a15", "red": false, "ink": 1, "kind": "" },
+          { "id": "a14", "red": true, "ink": 2, "kind": "" },
+          { "id": "a13", "red": false, "ink": 3, "kind": "lock" },
+          { "id": "a12", "red": true, "ink": 1, "kind": "" },
+          { "id": "a11", "red": false, "ink": 2, "kind": "" },
+          { "id": "a10", "red": true, "ink": 3, "kind": "" },
+          { "id": "a9", "red": false, "ink": 1, "kind": "" },
+          { "id": "a8", "red": true, "ink": 2, "kind": "" },
+          { "id": "a7", "red": false, "ink": 3, "kind": "" },
+          { "id": "a6", "red": true, "ink": 1, "kind": "" },
+          { "id": "a5", "red": false, "ink": 2, "kind": "" },
+          { "id": "a4", "red": true, "ink": 3, "kind": "" },
+          { "id": "a3", "red": false, "ink": 1, "kind": "" },
+          { "id": "a2", "red": true, "ink": 2, "kind": "" },
+          { "id": "a1", "red": false, "ink": 3, "kind": "" },
+          { "id": "a0", "red": true, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "seal",
+            "need": 1
+          },
+          {
+            "type": "ink",
+            "need": 10
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-18",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [9, 7], "direction": "RIGHT", "cells": [ [9, 7], [8, 7], [7, 7] ] },
+        { "id": "a19", "head_cell": [1, 2], "direction": "LEFT", "cells": [ [1, 2], [2, 2], [3, 2], [4, 2], [4, 1] ] },
+        { "id": "a18", "head_cell": [7, 1], "direction": "UP", "cells": [ [7, 1], [7, 2] ] },
+        { "id": "a17", "head_cell": [4, 11], "direction": "DOWN", "cells": [ [4, 11], [4, 10], [3, 10], [3, 11] ] },
+        { "id": "a16", "head_cell": [2, 3], "direction": "UP", "cells": [ [2, 3], [2, 4] ] },
+        { "id": "a15", "head_cell": [9, 2], "direction": "RIGHT", "cells": [ [9, 2], [8, 2], [8, 3] ] },
+        { "id": "a14", "head_cell": [1, 11], "direction": "LEFT", "cells": [ [1, 11], [2, 11] ] },
+        { "id": "a13", "head_cell": [4, 8], "direction": "DOWN", "cells": [ [4, 8], [4, 7] ] },
+        { "id": "a12", "head_cell": [3, 3], "direction": "UP", "cells": [ [3, 3], [3, 4] ] },
+        { "id": "a11", "head_cell": [9, 11], "direction": "DOWN", "cells": [ [9, 11], [9, 10] ] },
+        { "id": "a10", "head_cell": [9, 4], "direction": "UP", "cells": [ [9, 4], [9, 5] ] },
+        { "id": "a9", "head_cell": [3, 5], "direction": "UP", "cells": [ [3, 5], [3, 6], [3, 7], [3, 8] ] },
+        { "id": "a8", "head_cell": [6, 11], "direction": "DOWN", "cells": [ [6, 11], [6, 10], [7, 10], [7, 11] ] },
+        { "id": "a7", "head_cell": [4, 3], "direction": "UP", "cells": [ [4, 3], [4, 4] ] },
+        { "id": "a6", "head_cell": [1, 3], "direction": "UP", "cells": [ [1, 3], [1, 4] ] },
+        { "id": "a5", "head_cell": [6, 8], "direction": "RIGHT", "cells": [ [6, 8], [5, 8] ] },
+        { "id": "a4", "head_cell": [8, 11], "direction": "DOWN", "cells": [ [8, 11], [8, 10], [8, 9] ] },
+        { "id": "a3", "head_cell": [2, 10], "direction": "DOWN", "cells": [ [2, 10], [2, 9], [2, 8] ] },
+        { "id": "a2", "head_cell": [4, 5], "direction": "LEFT", "cells": [ [4, 5], [5, 5], [5, 6], [4, 6] ] },
+        { "id": "a1", "head_cell": [6, 1], "direction": "UP", "cells": [ [6, 1], [6, 2], [5, 2], [5, 1] ] },
+        { "id": "a0", "head_cell": [8, 4], "direction": "RIGHT", "cells": [ [8, 4], [7, 4] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 3, "kind": "" },
+          { "id": "a19", "red": false, "ink": 1, "kind": "key" },
+          { "id": "a18", "red": true, "ink": 2, "kind": "" },
+          { "id": "a17", "red": false, "ink": 3, "kind": "" },
+          { "id": "a16", "red": true, "ink": 1, "kind": "ribbon" },
+          { "id": "a15", "red": false, "ink": 2, "kind": "" },
+          { "id": "a14", "red": true, "ink": 3, "kind": "" },
+          { "id": "a13", "red": false, "ink": 1, "kind": "lock" },
+          { "id": "a12", "red": true, "ink": 2, "kind": "ribbon" },
+          { "id": "a11", "red": false, "ink": 3, "kind": "" },
+          { "id": "a10", "red": true, "ink": 1, "kind": "" },
+          { "id": "a9", "red": false, "ink": 2, "kind": "ribbon" },
+          { "id": "a8", "red": true, "ink": 3, "kind": "" },
+          { "id": "a7", "red": false, "ink": 1, "kind": "" },
+          { "id": "a6", "red": true, "ink": 2, "kind": "" },
+          { "id": "a5", "red": false, "ink": 3, "kind": "" },
+          { "id": "a4", "red": true, "ink": 1, "kind": "" },
+          { "id": "a3", "red": false, "ink": 2, "kind": "" },
+          { "id": "a2", "red": true, "ink": 3, "kind": "" },
+          { "id": "a1", "red": false, "ink": 1, "kind": "" },
+          { "id": "a0", "red": true, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "seal",
+            "need": 1
+          },
+          {
+            "type": "parcel",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-19",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [9, 6], "direction": "RIGHT", "cells": [ [9, 6], [8, 6] ] },
+        { "id": "a19", "head_cell": [7, 5], "direction": "RIGHT", "cells": [ [7, 5], [6, 5], [6, 6] ] },
+        { "id": "a18", "head_cell": [7, 11], "direction": "RIGHT", "cells": [ [7, 11], [6, 11] ] },
+        { "id": "a17", "head_cell": [5, 3], "direction": "RIGHT", "cells": [ [5, 3], [4, 3] ] },
+        { "id": "a16", "head_cell": [9, 10], "direction": "DOWN", "cells": [ [9, 10], [9, 9] ] },
+        { "id": "a15", "head_cell": [1, 11], "direction": "LEFT", "cells": [ [1, 11], [2, 11], [2, 10], [1, 10] ] },
+        { "id": "a14", "head_cell": [6, 1], "direction": "UP", "cells": [ [6, 1], [6, 2], [5, 2] ] },
+        { "id": "a13", "head_cell": [2, 2], "direction": "UP", "cells": [ [2, 2], [2, 3], [3, 3], [3, 2] ] },
+        { "id": "a12", "head_cell": [1, 1], "direction": "UP", "cells": [ [1, 1], [1, 2] ] },
+        { "id": "a11", "head_cell": [5, 9], "direction": "RIGHT", "cells": [ [5, 9], [4, 9] ] },
+        { "id": "a10", "head_cell": [7, 2], "direction": "LEFT", "cells": [ [7, 2], [8, 2], [9, 2], [9, 1] ] },
+        { "id": "a9", "head_cell": [4, 1], "direction": "RIGHT", "cells": [ [4, 1], [3, 1] ] },
+        { "id": "a8", "head_cell": [1, 4], "direction": "UP", "cells": [ [1, 4], [1, 5] ] },
+        { "id": "a7", "head_cell": [9, 8], "direction": "RIGHT", "cells": [ [9, 8], [8, 8] ] },
+        { "id": "a6", "head_cell": [8, 10], "direction": "RIGHT", "cells": [ [8, 10], [7, 10], [6, 10], [5, 10], [5, 11] ] },
+        { "id": "a5", "head_cell": [3, 10], "direction": "LEFT", "cells": [ [3, 10], [4, 10] ] },
+        { "id": "a4", "head_cell": [8, 7], "direction": "RIGHT", "cells": [ [8, 7], [7, 7], [7, 6] ] },
+        { "id": "a3", "head_cell": [1, 9], "direction": "DOWN", "cells": [ [1, 9], [1, 8], [1, 7], [1, 6] ] },
+        { "id": "a2", "head_cell": [5, 5], "direction": "UP", "cells": [ [5, 5], [5, 6] ] },
+        { "id": "a1", "head_cell": [3, 4], "direction": "RIGHT", "cells": [ [3, 4], [2, 4] ] },
+        { "id": "a0", "head_cell": [5, 7], "direction": "LEFT", "cells": [ [5, 7], [6, 7] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 1, "kind": "" },
+          { "id": "a19", "red": false, "ink": 2, "kind": "" },
+          { "id": "a18", "red": true, "ink": 3, "kind": "" },
+          { "id": "a17", "red": false, "ink": 1, "kind": "" },
+          { "id": "a16", "red": true, "ink": 2, "kind": "" },
+          { "id": "a15", "red": false, "ink": 3, "kind": "" },
+          { "id": "a14", "red": true, "ink": 1, "kind": "" },
+          { "id": "a13", "red": false, "ink": 2, "kind": "" },
+          { "id": "a12", "red": true, "ink": 3, "kind": "" },
+          { "id": "a11", "red": false, "ink": 1, "kind": "" },
+          { "id": "a10", "red": true, "ink": 2, "kind": "" },
+          { "id": "a9", "red": false, "ink": 3, "kind": "" },
+          { "id": "a8", "red": true, "ink": 1, "kind": "" },
+          { "id": "a7", "red": false, "ink": 2, "kind": "" },
+          { "id": "a6", "red": true, "ink": 3, "kind": "" },
+          { "id": "a5", "red": false, "ink": 1, "kind": "" },
+          { "id": "a4", "red": true, "ink": 2, "kind": "" },
+          { "id": "a3", "red": false, "ink": 3, "kind": "" },
+          { "id": "a2", "red": true, "ink": 1, "kind": "" },
+          { "id": "a1", "red": false, "ink": 2, "kind": "" },
+          { "id": "a0", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "picture",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-20",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [1, 5], "direction": "LEFT", "cells": [ [1, 5], [2, 5] ] },
+        { "id": "a19", "head_cell": [9, 7], "direction": "RIGHT", "cells": [ [9, 7], [8, 7] ] },
+        { "id": "a18", "head_cell": [3, 10], "direction": "DOWN", "cells": [ [3, 10], [3, 9] ] },
+        { "id": "a17", "head_cell": [5, 9], "direction": "DOWN", "cells": [ [5, 9], [5, 8] ] },
+        { "id": "a16", "head_cell": [8, 11], "direction": "DOWN", "cells": [ [8, 11], [8, 10], [8, 9], [7, 9], [7, 8] ] },
+        { "id": "a15", "head_cell": [6, 1], "direction": "UP", "cells": [ [6, 1], [6, 2], [7, 2] ] },
+        { "id": "a14", "head_cell": [4, 9], "direction": "DOWN", "cells": [ [4, 9], [4, 8] ] },
+        { "id": "a13", "head_cell": [2, 6], "direction": "LEFT", "cells": [ [2, 6], [3, 6], [3, 7], [3, 8], [2, 8] ] },
+        { "id": "a12", "head_cell": [1, 4], "direction": "LEFT", "cells": [ [1, 4], [2, 4], [2, 3] ] },
+        { "id": "a11", "head_cell": [9, 3], "direction": "RIGHT", "cells": [ [9, 3], [8, 3], [7, 3], [7, 4] ] },
+        { "id": "a10", "head_cell": [2, 11], "direction": "DOWN", "cells": [ [2, 11], [2, 10], [2, 9], [1, 9] ] },
+        { "id": "a9", "head_cell": [8, 5], "direction": "RIGHT", "cells": [ [8, 5], [7, 5] ] },
+        { "id": "a8", "head_cell": [6, 7], "direction": "RIGHT", "cells": [ [6, 7], [5, 7] ] },
+        { "id": "a7", "head_cell": [9, 10], "direction": "DOWN", "cells": [ [9, 10], [9, 9], [9, 8] ] },
+        { "id": "a6", "head_cell": [1, 2], "direction": "LEFT", "cells": [ [1, 2], [2, 2], [2, 1] ] },
+        { "id": "a5", "head_cell": [5, 6], "direction": "LEFT", "cells": [ [5, 6], [6, 6], [7, 6], [8, 6], [9, 6] ] },
+        { "id": "a4", "head_cell": [1, 8], "direction": "DOWN", "cells": [ [1, 8], [1, 7], [2, 7] ] },
+        { "id": "a3", "head_cell": [3, 5], "direction": "LEFT", "cells": [ [3, 5], [4, 5], [5, 5] ] },
+        { "id": "a2", "head_cell": [6, 3], "direction": "RIGHT", "cells": [ [6, 3], [5, 3], [4, 3] ] },
+        { "id": "a1", "head_cell": [7, 11], "direction": "DOWN", "cells": [ [7, 11], [7, 10], [6, 10] ] },
+        { "id": "a0", "head_cell": [9, 2], "direction": "DOWN", "cells": [ [9, 2], [9, 1], [8, 1] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 2, "kind": "" },
+          { "id": "a19", "red": false, "ink": 3, "kind": "" },
+          { "id": "a18", "red": true, "ink": 1, "kind": "" },
+          { "id": "a17", "red": false, "ink": 2, "kind": "" },
+          { "id": "a16", "red": true, "ink": 3, "kind": "" },
+          { "id": "a15", "red": false, "ink": 1, "kind": "" },
+          { "id": "a14", "red": true, "ink": 2, "kind": "" },
+          { "id": "a13", "red": false, "ink": 3, "kind": "" },
+          { "id": "a12", "red": true, "ink": 1, "kind": "" },
+          { "id": "a11", "red": false, "ink": 2, "kind": "" },
+          { "id": "a10", "red": true, "ink": 3, "kind": "" },
+          { "id": "a9", "red": false, "ink": 1, "kind": "" },
+          { "id": "a8", "red": true, "ink": 2, "kind": "" },
+          { "id": "a7", "red": false, "ink": 3, "kind": "" },
+          { "id": "a6", "red": true, "ink": 1, "kind": "" },
+          { "id": "a5", "red": false, "ink": 2, "kind": "" },
+          { "id": "a4", "red": true, "ink": 3, "kind": "" },
+          { "id": "a3", "red": false, "ink": 1, "kind": "" },
+          { "id": "a2", "red": true, "ink": 2, "kind": "" },
+          { "id": "a1", "red": false, "ink": 3, "kind": "" },
+          { "id": "a0", "red": true, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "picture",
+            "need": 1
+          },
+          {
+            "type": "ink",
+            "need": 10
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-21",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [4, 10], "direction": "RIGHT", "cells": [ [4, 10], [3, 10] ] },
+        { "id": "a19", "head_cell": [8, 6], "direction": "RIGHT", "cells": [ [8, 6], [7, 6] ] },
+        { "id": "a18", "head_cell": [1, 9], "direction": "LEFT", "cells": [ [1, 9], [2, 9] ] },
+        { "id": "a17", "head_cell": [5, 4], "direction": "RIGHT", "cells": [ [5, 4], [4, 4] ] },
+        { "id": "a16", "head_cell": [2, 7], "direction": "LEFT", "cells": [ [2, 7], [3, 7] ] },
+        { "id": "a15", "head_cell": [2, 10], "direction": "RIGHT", "cells": [ [2, 10], [1, 10] ] },
+        { "id": "a14", "head_cell": [9, 7], "direction": "UP", "cells": [ [9, 7], [9, 8] ] },
+        { "id": "a13", "head_cell": [8, 5], "direction": "RIGHT", "cells": [ [8, 5], [7, 5] ] },
+        { "id": "a12", "head_cell": [1, 1], "direction": "UP", "cells": [ [1, 1], [1, 2] ] },
+        { "id": "a11", "head_cell": [6, 8], "direction": "RIGHT", "cells": [ [6, 8], [5, 8] ] },
+        { "id": "a10", "head_cell": [4, 7], "direction": "DOWN", "cells": [ [4, 7], [4, 6], [4, 5] ] },
+        { "id": "a9", "head_cell": [3, 9], "direction": "DOWN", "cells": [ [3, 9], [3, 8], [2, 8] ] },
+        { "id": "a8", "head_cell": [1, 5], "direction": "LEFT", "cells": [ [1, 5], [2, 5], [3, 5] ] },
+        { "id": "a7", "head_cell": [6, 5], "direction": "RIGHT", "cells": [ [6, 5], [5, 5] ] },
+        { "id": "a6", "head_cell": [3, 4], "direction": "DOWN", "cells": [ [3, 4], [3, 3] ] },
+        { "id": "a5", "head_cell": [8, 9], "direction": "LEFT", "cells": [ [8, 9], [9, 9] ] },
+        { "id": "a4", "head_cell": [8, 2], "direction": "RIGHT", "cells": [ [8, 2], [7, 2] ] },
+        { "id": "a3", "head_cell": [4, 3], "direction": "LEFT", "cells": [ [4, 3], [5, 3], [5, 2] ] },
+        { "id": "a2", "head_cell": [2, 4], "direction": "RIGHT", "cells": [ [2, 4], [1, 4] ] },
+        { "id": "a1", "head_cell": [3, 2], "direction": "DOWN", "cells": [ [3, 2], [3, 1] ] },
+        { "id": "a0", "head_cell": [6, 11], "direction": "LEFT", "cells": [ [6, 11], [7, 11] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 3, "kind": "" },
+          { "id": "a19", "red": false, "ink": 1, "kind": "" },
+          { "id": "a18", "red": true, "ink": 2, "kind": "" },
+          { "id": "a17", "red": false, "ink": 3, "kind": "" },
+          { "id": "a16", "red": true, "ink": 1, "kind": "" },
+          { "id": "a15", "red": false, "ink": 2, "kind": "" },
+          { "id": "a14", "red": true, "ink": 3, "kind": "" },
+          { "id": "a13", "red": false, "ink": 1, "kind": "" },
+          { "id": "a12", "red": true, "ink": 2, "kind": "" },
+          { "id": "a11", "red": false, "ink": 3, "kind": "" },
+          { "id": "a10", "red": true, "ink": 1, "kind": "" },
+          { "id": "a9", "red": false, "ink": 2, "kind": "" },
+          { "id": "a8", "red": true, "ink": 3, "kind": "" },
+          { "id": "a7", "red": false, "ink": 1, "kind": "" },
+          { "id": "a6", "red": true, "ink": 2, "kind": "" },
+          { "id": "a5", "red": false, "ink": 3, "kind": "" },
+          { "id": "a4", "red": true, "ink": 1, "kind": "" },
+          { "id": "a3", "red": false, "ink": 2, "kind": "" },
+          { "id": "a2", "red": true, "ink": 3, "kind": "" },
+          { "id": "a1", "red": false, "ink": 1, "kind": "" },
+          { "id": "a0", "red": true, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "exit",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-22",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [8, 11], "direction": "RIGHT", "cells": [ [8, 11], [7, 11] ] },
+        { "id": "a19", "head_cell": [9, 7], "direction": "RIGHT", "cells": [ [9, 7], [8, 7], [7, 7], [6, 7] ] },
+        { "id": "a18", "head_cell": [9, 8], "direction": "RIGHT", "cells": [ [9, 8], [8, 8] ] },
+        { "id": "a17", "head_cell": [8, 10], "direction": "RIGHT", "cells": [ [8, 10], [7, 10] ] },
+        { "id": "a16", "head_cell": [4, 8], "direction": "DOWN", "cells": [ [4, 8], [4, 7] ] },
+        { "id": "a15", "head_cell": [3, 3], "direction": "LEFT", "cells": [ [3, 3], [4, 3], [4, 2] ] },
+        { "id": "a14", "head_cell": [3, 4], "direction": "LEFT", "cells": [ [3, 4], [4, 4] ] },
+        { "id": "a13", "head_cell": [8, 9], "direction": "RIGHT", "cells": [ [8, 9], [7, 9], [6, 9], [6, 10], [6, 11] ] },
+        { "id": "a12", "head_cell": [1, 10], "direction": "LEFT", "cells": [ [1, 10], [2, 10], [2, 11] ] },
+        { "id": "a11", "head_cell": [1, 2], "direction": "LEFT", "cells": [ [1, 2], [2, 2], [2, 1] ] },
+        { "id": "a10", "head_cell": [1, 9], "direction": "LEFT", "cells": [ [1, 9], [2, 9] ] },
+        { "id": "a9", "head_cell": [4, 1], "direction": "LEFT", "cells": [ [4, 1], [5, 1] ] },
+        { "id": "a8", "head_cell": [8, 1], "direction": "RIGHT", "cells": [ [8, 1], [7, 1] ] },
+        { "id": "a7", "head_cell": [6, 2], "direction": "UP", "cells": [ [6, 2], [6, 3], [6, 4] ] },
+        { "id": "a6", "head_cell": [9, 6], "direction": "DOWN", "cells": [ [9, 6], [9, 5] ] },
+        { "id": "a5", "head_cell": [5, 8], "direction": "DOWN", "cells": [ [5, 8], [5, 7] ] },
+        { "id": "a4", "head_cell": [8, 5], "direction": "RIGHT", "cells": [ [8, 5], [7, 5], [6, 5] ] },
+        { "id": "a3", "head_cell": [5, 4], "direction": "UP", "cells": [ [5, 4], [5, 5], [5, 6], [4, 6], [4, 5] ] },
+        { "id": "a2", "head_cell": [9, 4], "direction": "DOWN", "cells": [ [9, 4], [9, 3], [9, 2], [8, 2], [7, 2] ] },
+        { "id": "a1", "head_cell": [2, 6], "direction": "RIGHT", "cells": [ [2, 6], [1, 6], [1, 5] ] },
+        { "id": "a0", "head_cell": [3, 11], "direction": "DOWN", "cells": [ [3, 11], [3, 10], [3, 9], [3, 8], [3, 7] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 1, "kind": "" },
+          { "id": "a19", "red": false, "ink": 2, "kind": "" },
+          { "id": "a18", "red": true, "ink": 3, "kind": "" },
+          { "id": "a17", "red": false, "ink": 1, "kind": "" },
+          { "id": "a16", "red": true, "ink": 2, "kind": "" },
+          { "id": "a15", "red": false, "ink": 3, "kind": "" },
+          { "id": "a14", "red": true, "ink": 1, "kind": "" },
+          { "id": "a13", "red": false, "ink": 2, "kind": "" },
+          { "id": "a12", "red": true, "ink": 3, "kind": "" },
+          { "id": "a11", "red": false, "ink": 1, "kind": "" },
+          { "id": "a10", "red": true, "ink": 2, "kind": "" },
+          { "id": "a9", "red": false, "ink": 3, "kind": "" },
+          { "id": "a8", "red": true, "ink": 1, "kind": "" },
+          { "id": "a7", "red": false, "ink": 2, "kind": "" },
+          { "id": "a6", "red": true, "ink": 3, "kind": "" },
+          { "id": "a5", "red": false, "ink": 1, "kind": "" },
+          { "id": "a4", "red": true, "ink": 2, "kind": "" },
+          { "id": "a3", "red": false, "ink": 3, "kind": "" },
+          { "id": "a2", "red": true, "ink": 1, "kind": "" },
+          { "id": "a1", "red": false, "ink": 2, "kind": "" },
+          { "id": "a0", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "exit",
+            "need": 1
+          },
+          {
+            "type": "red",
+            "need": 5
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-23",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [9, 8], "direction": "RIGHT", "cells": [ [9, 8], [8, 8] ] },
+        { "id": "a19", "head_cell": [8, 7], "direction": "RIGHT", "cells": [ [8, 7], [7, 7] ] },
+        { "id": "a18", "head_cell": [4, 11], "direction": "DOWN", "cells": [ [4, 11], [4, 10] ] },
+        { "id": "a17", "head_cell": [7, 8], "direction": "RIGHT", "cells": [ [7, 8], [6, 8] ] },
+        { "id": "a16", "head_cell": [8, 10], "direction": "DOWN", "cells": [ [8, 10], [8, 9] ] },
+        { "id": "a15", "head_cell": [1, 1], "direction": "LEFT", "cells": [ [1, 1], [2, 1] ] },
+        { "id": "a14", "head_cell": [9, 10], "direction": "DOWN", "cells": [ [9, 10], [9, 9] ] },
+        { "id": "a13", "head_cell": [7, 10], "direction": "RIGHT", "cells": [ [7, 10], [6, 10] ] },
+        { "id": "a12", "head_cell": [2, 3], "direction": "UP", "cells": [ [2, 3], [2, 4], [1, 4] ] },
+        { "id": "a11", "head_cell": [1, 8], "direction": "LEFT", "cells": [ [1, 8], [2, 8], [2, 9] ] },
+        { "id": "a10", "head_cell": [8, 4], "direction": "DOWN", "cells": [ [8, 4], [8, 3], [7, 3], [7, 2] ] },
+        { "id": "a9", "head_cell": [1, 2], "direction": "UP", "cells": [ [1, 2], [1, 3] ] },
+        { "id": "a8", "head_cell": [3, 11], "direction": "DOWN", "cells": [ [3, 11], [3, 10], [3, 9], [3, 8], [3, 7] ] },
+        { "id": "a7", "head_cell": [2, 6], "direction": "UP", "cells": [ [2, 6], [2, 7], [1, 7] ] },
+        { "id": "a6", "head_cell": [7, 11], "direction": "RIGHT", "cells": [ [7, 11], [6, 11] ] },
+        { "id": "a5", "head_cell": [9, 6], "direction": "DOWN", "cells": [ [9, 6], [9, 5] ] },
+        { "id": "a4", "head_cell": [1, 9], "direction": "UP", "cells": [ [1, 9], [1, 10], [1, 11], [2, 11] ] },
+        { "id": "a3", "head_cell": [3, 1], "direction": "LEFT", "cells": [ [3, 1], [4, 1], [5, 1] ] },
+        { "id": "a2", "head_cell": [4, 7], "direction": "UP", "cells": [ [4, 7], [4, 8], [5, 8], [5, 9], [5, 10] ] },
+        { "id": "a1", "head_cell": [6, 1], "direction": "LEFT", "cells": [ [6, 1], [7, 1], [8, 1] ] },
+        { "id": "a0", "head_cell": [3, 3], "direction": "UP", "cells": [ [3, 3], [3, 4], [3, 5] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 2, "kind": "" },
+          { "id": "a19", "red": false, "ink": 3, "kind": "key" },
+          { "id": "a18", "red": true, "ink": 1, "kind": "" },
+          { "id": "a17", "red": false, "ink": 2, "kind": "" },
+          { "id": "a16", "red": true, "ink": 3, "kind": "" },
+          { "id": "a15", "red": false, "ink": 1, "kind": "" },
+          { "id": "a14", "red": true, "ink": 2, "kind": "" },
+          { "id": "a13", "red": false, "ink": 3, "kind": "lock" },
+          { "id": "a12", "red": true, "ink": 1, "kind": "" },
+          { "id": "a11", "red": false, "ink": 2, "kind": "" },
+          { "id": "a10", "red": true, "ink": 3, "kind": "" },
+          { "id": "a9", "red": false, "ink": 1, "kind": "" },
+          { "id": "a8", "red": true, "ink": 2, "kind": "" },
+          { "id": "a7", "red": false, "ink": 3, "kind": "" },
+          { "id": "a6", "red": true, "ink": 1, "kind": "" },
+          { "id": "a5", "red": false, "ink": 2, "kind": "" },
+          { "id": "a4", "red": true, "ink": 3, "kind": "" },
+          { "id": "a3", "red": false, "ink": 1, "kind": "" },
+          { "id": "a2", "red": true, "ink": 2, "kind": "" },
+          { "id": "a1", "red": false, "ink": 3, "kind": "" },
+          { "id": "a0", "red": true, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "picture",
+            "need": 1
+          },
+          {
+            "type": "seal",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-24",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [1, 11], "direction": "DOWN", "cells": [ [1, 11], [1, 10], [1, 9] ] },
+        { "id": "a19", "head_cell": [2, 2], "direction": "UP", "cells": [ [2, 2], [2, 3], [2, 4], [1, 4], [1, 5] ] },
+        { "id": "a18", "head_cell": [1, 8], "direction": "LEFT", "cells": [ [1, 8], [2, 8] ] },
+        { "id": "a17", "head_cell": [8, 1], "direction": "RIGHT", "cells": [ [8, 1], [7, 1], [6, 1] ] },
+        { "id": "a16", "head_cell": [9, 11], "direction": "RIGHT", "cells": [ [9, 11], [8, 11] ] },
+        { "id": "a15", "head_cell": [7, 10], "direction": "DOWN", "cells": [ [7, 10], [7, 9] ] },
+        { "id": "a14", "head_cell": [7, 7], "direction": "DOWN", "cells": [ [7, 7], [7, 6], [8, 6] ] },
+        { "id": "a13", "head_cell": [5, 6], "direction": "RIGHT", "cells": [ [5, 6], [4, 6] ] },
+        { "id": "a12", "head_cell": [7, 2], "direction": "RIGHT", "cells": [ [7, 2], [6, 2] ] },
+        { "id": "a11", "head_cell": [6, 4], "direction": "LEFT", "cells": [ [6, 4], [7, 4] ] },
+        { "id": "a10", "head_cell": [6, 8], "direction": "UP", "cells": [ [6, 8], [6, 9] ] },
+        { "id": "a9", "head_cell": [9, 10], "direction": "DOWN", "cells": [ [9, 10], [9, 9] ] },
+        { "id": "a8", "head_cell": [9, 7], "direction": "UP", "cells": [ [9, 7], [9, 8] ] },
+        { "id": "a7", "head_cell": [6, 10], "direction": "UP", "cells": [ [6, 10], [6, 11] ] },
+        { "id": "a6", "head_cell": [4, 1], "direction": "UP", "cells": [ [4, 1], [4, 2] ] },
+        { "id": "a5", "head_cell": [4, 10], "direction": "RIGHT", "cells": [ [4, 10], [3, 10], [3, 11] ] },
+        { "id": "a4", "head_cell": [4, 5], "direction": "RIGHT", "cells": [ [4, 5], [3, 5], [3, 6] ] },
+        { "id": "a3", "head_cell": [3, 9], "direction": "RIGHT", "cells": [ [3, 9], [2, 9], [2, 10] ] },
+        { "id": "a2", "head_cell": [1, 3], "direction": "DOWN", "cells": [ [1, 3], [1, 2], [1, 1] ] },
+        { "id": "a1", "head_cell": [8, 3], "direction": "RIGHT", "cells": [ [8, 3], [7, 3] ] },
+        { "id": "a0", "head_cell": [2, 7], "direction": "LEFT", "cells": [ [2, 7], [3, 7] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 3, "kind": "" },
+          { "id": "a19", "red": false, "ink": 1, "kind": "" },
+          { "id": "a18", "red": true, "ink": 2, "kind": "" },
+          { "id": "a17", "red": false, "ink": 3, "kind": "" },
+          { "id": "a16", "red": true, "ink": 1, "kind": "ribbon" },
+          { "id": "a15", "red": false, "ink": 2, "kind": "" },
+          { "id": "a14", "red": true, "ink": 3, "kind": "" },
+          { "id": "a13", "red": false, "ink": 1, "kind": "" },
+          { "id": "a12", "red": true, "ink": 2, "kind": "ribbon" },
+          { "id": "a11", "red": false, "ink": 3, "kind": "" },
+          { "id": "a10", "red": true, "ink": 1, "kind": "" },
+          { "id": "a9", "red": false, "ink": 2, "kind": "ribbon" },
+          { "id": "a8", "red": true, "ink": 3, "kind": "" },
+          { "id": "a7", "red": false, "ink": 1, "kind": "" },
+          { "id": "a6", "red": true, "ink": 2, "kind": "" },
+          { "id": "a5", "red": false, "ink": 3, "kind": "" },
+          { "id": "a4", "red": true, "ink": 1, "kind": "" },
+          { "id": "a3", "red": false, "ink": 2, "kind": "" },
+          { "id": "a2", "red": true, "ink": 3, "kind": "" },
+          { "id": "a1", "red": false, "ink": 1, "kind": "" },
+          { "id": "a0", "red": true, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "exit",
+            "need": 1
+          },
+          {
+            "type": "parcel",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-25",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [9, 10], "direction": "RIGHT", "cells": [ [9, 10], [8, 10], [8, 11] ] },
+        { "id": "a19", "head_cell": [9, 6], "direction": "RIGHT", "cells": [ [9, 6], [8, 6] ] },
+        { "id": "a18", "head_cell": [9, 9], "direction": "DOWN", "cells": [ [9, 9], [9, 8], [8, 8] ] },
+        { "id": "a17", "head_cell": [4, 2], "direction": "UP", "cells": [ [4, 2], [4, 3], [4, 4], [4, 5], [3, 5] ] },
+        { "id": "a16", "head_cell": [1, 7], "direction": "LEFT", "cells": [ [1, 7], [2, 7], [2, 8] ] },
+        { "id": "a15", "head_cell": [9, 3], "direction": "RIGHT", "cells": [ [9, 3], [8, 3], [8, 2] ] },
+        { "id": "a14", "head_cell": [8, 7], "direction": "RIGHT", "cells": [ [8, 7], [7, 7], [6, 7], [6, 8] ] },
+        { "id": "a13", "head_cell": [2, 11], "direction": "LEFT", "cells": [ [2, 11], [3, 11] ] },
+        { "id": "a12", "head_cell": [3, 2], "direction": "UP", "cells": [ [3, 2], [3, 3], [2, 3], [2, 2] ] },
+        { "id": "a11", "head_cell": [3, 8], "direction": "LEFT", "cells": [ [3, 8], [4, 8] ] },
+        { "id": "a10", "head_cell": [1, 10], "direction": "DOWN", "cells": [ [1, 10], [1, 9], [2, 9] ] },
+        { "id": "a9", "head_cell": [7, 6], "direction": "RIGHT", "cells": [ [7, 6], [6, 6], [6, 5], [6, 4] ] },
+        { "id": "a8", "head_cell": [1, 1], "direction": "LEFT", "cells": [ [1, 1], [2, 1] ] },
+        { "id": "a7", "head_cell": [4, 9], "direction": "LEFT", "cells": [ [4, 9], [5, 9], [6, 9], [7, 9] ] },
+        { "id": "a6", "head_cell": [4, 11], "direction": "LEFT", "cells": [ [4, 11], [5, 11], [6, 11], [7, 11], [7, 10] ] },
+        { "id": "a5", "head_cell": [1, 6], "direction": "DOWN", "cells": [ [1, 6], [1, 5] ] },
+        { "id": "a4", "head_cell": [4, 7], "direction": "LEFT", "cells": [ [4, 7], [5, 7], [5, 6], [4, 6], [3, 6] ] },
+        { "id": "a3", "head_cell": [5, 3], "direction": "DOWN", "cells": [ [5, 3], [5, 2], [5, 1] ] },
+        { "id": "a2", "head_cell": [9, 2], "direction": "DOWN", "cells": [ [9, 2], [9, 1], [8, 1] ] },
+        { "id": "a1", "head_cell": [6, 3], "direction": "DOWN", "cells": [ [6, 3], [6, 2], [6, 1] ] },
+        { "id": "a0", "head_cell": [8, 4], "direction": "RIGHT", "cells": [ [8, 4], [7, 4] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 1, "kind": "" },
+          { "id": "a19", "red": false, "ink": 2, "kind": "key" },
+          { "id": "a18", "red": true, "ink": 3, "kind": "" },
+          { "id": "a17", "red": false, "ink": 1, "kind": "" },
+          { "id": "a16", "red": true, "ink": 2, "kind": "" },
+          { "id": "a15", "red": false, "ink": 3, "kind": "" },
+          { "id": "a14", "red": true, "ink": 1, "kind": "" },
+          { "id": "a13", "red": false, "ink": 2, "kind": "lock" },
+          { "id": "a12", "red": true, "ink": 3, "kind": "" },
+          { "id": "a11", "red": false, "ink": 1, "kind": "" },
+          { "id": "a10", "red": true, "ink": 2, "kind": "" },
+          { "id": "a9", "red": false, "ink": 3, "kind": "" },
+          { "id": "a8", "red": true, "ink": 1, "kind": "" },
+          { "id": "a7", "red": false, "ink": 2, "kind": "" },
+          { "id": "a6", "red": true, "ink": 3, "kind": "" },
+          { "id": "a5", "red": false, "ink": 1, "kind": "" },
+          { "id": "a4", "red": true, "ink": 2, "kind": "" },
+          { "id": "a3", "red": false, "ink": 3, "kind": "" },
+          { "id": "a2", "red": true, "ink": 1, "kind": "" },
+          { "id": "a1", "red": false, "ink": 2, "kind": "" },
+          { "id": "a0", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "exit",
+            "need": 1
+          },
+          {
+            "type": "seal",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-26",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [3, 1], "direction": "UP", "cells": [ [3, 1], [3, 2] ] },
+        { "id": "a19", "head_cell": [9, 7], "direction": "RIGHT", "cells": [ [9, 7], [8, 7] ] },
+        { "id": "a18", "head_cell": [3, 11], "direction": "LEFT", "cells": [ [3, 11], [4, 11] ] },
+        { "id": "a17", "head_cell": [9, 1], "direction": "RIGHT", "cells": [ [9, 1], [8, 1], [7, 1] ] },
+        { "id": "a16", "head_cell": [7, 4], "direction": "RIGHT", "cells": [ [7, 4], [6, 4] ] },
+        { "id": "a15", "head_cell": [1, 2], "direction": "LEFT", "cells": [ [1, 2], [2, 2], [2, 3], [2, 4] ] },
+        { "id": "a14", "head_cell": [1, 10], "direction": "DOWN", "cells": [ [1, 10], [1, 9] ] },
+        { "id": "a13", "head_cell": [7, 8], "direction": "RIGHT", "cells": [ [7, 8], [6, 8], [5, 8] ] },
+        { "id": "a12", "head_cell": [3, 10], "direction": "LEFT", "cells": [ [3, 10], [4, 10], [5, 10] ] },
+        { "id": "a11", "head_cell": [9, 3], "direction": "RIGHT", "cells": [ [9, 3], [8, 3], [7, 3] ] },
+        { "id": "a10", "head_cell": [1, 8], "direction": "DOWN", "cells": [ [1, 8], [1, 7] ] },
+        { "id": "a9", "head_cell": [9, 10], "direction": "RIGHT", "cells": [ [9, 10], [8, 10], [8, 9], [7, 9] ] },
+        { "id": "a8", "head_cell": [9, 11], "direction": "RIGHT", "cells": [ [9, 11], [8, 11], [7, 11], [6, 11] ] },
+        { "id": "a7", "head_cell": [6, 9], "direction": "RIGHT", "cells": [ [6, 9], [5, 9], [4, 9], [4, 8] ] },
+        { "id": "a6", "head_cell": [3, 3], "direction": "UP", "cells": [ [3, 3], [3, 4], [3, 5] ] },
+        { "id": "a5", "head_cell": [2, 8], "direction": "DOWN", "cells": [ [2, 8], [2, 7] ] },
+        { "id": "a4", "head_cell": [6, 2], "direction": "RIGHT", "cells": [ [6, 2], [5, 2], [4, 2], [4, 1] ] },
+        { "id": "a3", "head_cell": [1, 5], "direction": "LEFT", "cells": [ [1, 5], [2, 5], [2, 6], [1, 6] ] },
+        { "id": "a2", "head_cell": [7, 10], "direction": "RIGHT", "cells": [ [7, 10], [6, 10] ] },
+        { "id": "a1", "head_cell": [7, 7], "direction": "DOWN", "cells": [ [7, 7], [7, 6], [8, 6] ] },
+        { "id": "a0", "head_cell": [6, 3], "direction": "RIGHT", "cells": [ [6, 3], [5, 3], [5, 4], [5, 5], [4, 5] ] }
+      ],
+      "mission": {
+        "limit": 12,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 2, "kind": "" },
+          { "id": "a19", "red": false, "ink": 3, "kind": "" },
+          { "id": "a18", "red": true, "ink": 1, "kind": "" },
+          { "id": "a17", "red": false, "ink": 2, "kind": "" },
+          { "id": "a16", "red": true, "ink": 3, "kind": "" },
+          { "id": "a15", "red": false, "ink": 1, "kind": "" },
+          { "id": "a14", "red": true, "ink": 2, "kind": "" },
+          { "id": "a13", "red": false, "ink": 3, "kind": "" },
+          { "id": "a12", "red": true, "ink": 1, "kind": "" },
+          { "id": "a11", "red": false, "ink": 2, "kind": "" },
+          { "id": "a10", "red": true, "ink": 3, "kind": "" },
+          { "id": "a9", "red": false, "ink": 1, "kind": "" },
+          { "id": "a8", "red": true, "ink": 2, "kind": "" },
+          { "id": "a7", "red": false, "ink": 3, "kind": "" },
+          { "id": "a6", "red": true, "ink": 1, "kind": "" },
+          { "id": "a5", "red": false, "ink": 2, "kind": "" },
+          { "id": "a4", "red": true, "ink": 3, "kind": "" },
+          { "id": "a3", "red": false, "ink": 1, "kind": "" },
+          { "id": "a2", "red": true, "ink": 2, "kind": "" },
+          { "id": "a1", "red": false, "ink": 3, "kind": "" },
+          { "id": "a0", "red": true, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "ink",
+            "need": 10
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-27",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [6, 2], "direction": "RIGHT", "cells": [ [6, 2], [5, 2] ] },
+        { "id": "a19", "head_cell": [2, 11], "direction": "DOWN", "cells": [ [2, 11], [2, 10] ] },
+        { "id": "a18", "head_cell": [4, 7], "direction": "RIGHT", "cells": [ [4, 7], [3, 7] ] },
+        { "id": "a17", "head_cell": [9, 8], "direction": "RIGHT", "cells": [ [9, 8], [8, 8] ] },
+        { "id": "a16", "head_cell": [5, 11], "direction": "DOWN", "cells": [ [5, 11], [5, 10], [5, 9] ] },
+        { "id": "a15", "head_cell": [1, 1], "direction": "UP", "cells": [ [1, 1], [1, 2], [1, 3], [1, 4], [2, 4] ] },
+        { "id": "a14", "head_cell": [9, 1], "direction": "RIGHT", "cells": [ [9, 1], [8, 1], [7, 1], [6, 1], [5, 1] ] },
+        { "id": "a13", "head_cell": [4, 9], "direction": "DOWN", "cells": [ [4, 9], [4, 8] ] },
+        { "id": "a12", "head_cell": [9, 3], "direction": "RIGHT", "cells": [ [9, 3], [8, 3], [7, 3], [7, 4] ] },
+        { "id": "a11", "head_cell": [5, 4], "direction": "UP", "cells": [ [5, 4], [5, 5] ] },
+        { "id": "a10", "head_cell": [3, 1], "direction": "RIGHT", "cells": [ [3, 1], [2, 1], [2, 2], [2, 3] ] },
+        { "id": "a9", "head_cell": [2, 8], "direction": "LEFT", "cells": [ [2, 8], [3, 8], [3, 9], [3, 10], [3, 11] ] },
+        { "id": "a8", "head_cell": [6, 10], "direction": "LEFT", "cells": [ [6, 10], [7, 10], [8, 10], [9, 10] ] },
+        { "id": "a7", "head_cell": [6, 8], "direction": "RIGHT", "cells": [ [6, 8], [5, 8] ] },
+        { "id": "a6", "head_cell": [2, 7], "direction": "RIGHT", "cells": [ [2, 7], [1, 7] ] },
+        { "id": "a5", "head_cell": [5, 6], "direction": "LEFT", "cells": [ [5, 6], [6, 6], [7, 6] ] },
+        { "id": "a4", "head_cell": [4, 4], "direction": "UP", "cells": [ [4, 4], [4, 5], [3, 5], [3, 4], [3, 3] ] },
+        { "id": "a3", "head_cell": [9, 5], "direction": "RIGHT", "cells": [ [9, 5], [8, 5] ] },
+        { "id": "a2", "head_cell": [1, 9], "direction": "LEFT", "cells": [ [1, 9], [2, 9] ] },
+        { "id": "a1", "head_cell": [9, 11], "direction": "RIGHT", "cells": [ [9, 11], [8, 11], [7, 11] ] },
+        { "id": "a0", "head_cell": [6, 3], "direction": "UP", "cells": [ [6, 3], [6, 4] ] }
+      ],
+      "mission": {
+        "limit": 13,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 3, "kind": "" },
+          { "id": "a19", "red": false, "ink": 1, "kind": "" },
+          { "id": "a18", "red": true, "ink": 2, "kind": "" },
+          { "id": "a17", "red": false, "ink": 3, "kind": "" },
+          { "id": "a16", "red": true, "ink": 1, "kind": "" },
+          { "id": "a15", "red": false, "ink": 2, "kind": "" },
+          { "id": "a14", "red": true, "ink": 3, "kind": "" },
+          { "id": "a13", "red": false, "ink": 1, "kind": "" },
+          { "id": "a12", "red": true, "ink": 2, "kind": "" },
+          { "id": "a11", "red": false, "ink": 3, "kind": "" },
+          { "id": "a10", "red": true, "ink": 1, "kind": "" },
+          { "id": "a9", "red": false, "ink": 2, "kind": "" },
+          { "id": "a8", "red": true, "ink": 3, "kind": "" },
+          { "id": "a7", "red": false, "ink": 1, "kind": "" },
+          { "id": "a6", "red": true, "ink": 2, "kind": "" },
+          { "id": "a5", "red": false, "ink": 3, "kind": "" },
+          { "id": "a4", "red": true, "ink": 1, "kind": "" },
+          { "id": "a3", "red": false, "ink": 2, "kind": "" },
+          { "id": "a2", "red": true, "ink": 3, "kind": "" },
+          { "id": "a1", "red": false, "ink": 1, "kind": "" },
+          { "id": "a0", "red": true, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "red",
+            "need": 5
+          },
+          {
+            "type": "count",
+            "need": 10
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-28",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [7, 2], "direction": "UP", "cells": [ [7, 2], [7, 3], [8, 3] ] },
+        { "id": "a19", "head_cell": [3, 8], "direction": "LEFT", "cells": [ [3, 8], [4, 8] ] },
+        { "id": "a18", "head_cell": [1, 7], "direction": "LEFT", "cells": [ [1, 7], [2, 7], [3, 7] ] },
+        { "id": "a17", "head_cell": [1, 5], "direction": "LEFT", "cells": [ [1, 5], [2, 5] ] },
+        { "id": "a16", "head_cell": [8, 10], "direction": "DOWN", "cells": [ [8, 10], [8, 9], [8, 8] ] },
+        { "id": "a15", "head_cell": [7, 5], "direction": "UP", "cells": [ [7, 5], [7, 6] ] },
+        { "id": "a14", "head_cell": [6, 7], "direction": "DOWN", "cells": [ [6, 7], [6, 6] ] },
+        { "id": "a13", "head_cell": [1, 10], "direction": "LEFT", "cells": [ [1, 10], [2, 10] ] },
+        { "id": "a12", "head_cell": [9, 10], "direction": "DOWN", "cells": [ [9, 10], [9, 9], [9, 8] ] },
+        { "id": "a11", "head_cell": [6, 1], "direction": "RIGHT", "cells": [ [6, 1], [5, 1] ] },
+        { "id": "a10", "head_cell": [4, 5], "direction": "LEFT", "cells": [ [4, 5], [5, 5], [6, 5] ] },
+        { "id": "a9", "head_cell": [1, 4], "direction": "DOWN", "cells": [ [1, 4], [1, 3], [2, 3] ] },
+        { "id": "a8", "head_cell": [1, 2], "direction": "DOWN", "cells": [ [1, 2], [1, 1] ] },
+        { "id": "a7", "head_cell": [5, 10], "direction": "DOWN", "cells": [ [5, 10], [5, 9], [5, 8], [5, 7], [4, 7] ] },
+        { "id": "a6", "head_cell": [6, 2], "direction": "RIGHT", "cells": [ [6, 2], [5, 2], [4, 2], [3, 2] ] },
+        { "id": "a5", "head_cell": [8, 5], "direction": "UP", "cells": [ [8, 5], [8, 6], [9, 6] ] },
+        { "id": "a4", "head_cell": [7, 7], "direction": "UP", "cells": [ [7, 7], [7, 8], [7, 9] ] },
+        { "id": "a3", "head_cell": [9, 4], "direction": "DOWN", "cells": [ [9, 4], [9, 3] ] },
+        { "id": "a2", "head_cell": [2, 1], "direction": "UP", "cells": [ [2, 1], [2, 2] ] },
+        { "id": "a1", "head_cell": [2, 11], "direction": "LEFT", "cells": [ [2, 11], [3, 11], [4, 11] ] },
+        { "id": "a0", "head_cell": [5, 4], "direction": "RIGHT", "cells": [ [5, 4], [4, 4], [3, 4] ] }
+      ],
+      "mission": {
+        "limit": 15,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 1, "kind": "" },
+          { "id": "a19", "red": false, "ink": 2, "kind": "" },
+          { "id": "a18", "red": true, "ink": 3, "kind": "" },
+          { "id": "a17", "red": false, "ink": 1, "kind": "" },
+          { "id": "a16", "red": true, "ink": 2, "kind": "ribbon" },
+          { "id": "a15", "red": false, "ink": 3, "kind": "" },
+          { "id": "a14", "red": true, "ink": 1, "kind": "" },
+          { "id": "a13", "red": false, "ink": 2, "kind": "" },
+          { "id": "a12", "red": true, "ink": 3, "kind": "ribbon" },
+          { "id": "a11", "red": false, "ink": 1, "kind": "" },
+          { "id": "a10", "red": true, "ink": 2, "kind": "" },
+          { "id": "a9", "red": false, "ink": 3, "kind": "ribbon" },
+          { "id": "a8", "red": true, "ink": 1, "kind": "" },
+          { "id": "a7", "red": false, "ink": 2, "kind": "" },
+          { "id": "a6", "red": true, "ink": 3, "kind": "" },
+          { "id": "a5", "red": false, "ink": 1, "kind": "" },
+          { "id": "a4", "red": true, "ink": 2, "kind": "" },
+          { "id": "a3", "red": false, "ink": 3, "kind": "" },
+          { "id": "a2", "red": true, "ink": 1, "kind": "" },
+          { "id": "a1", "red": false, "ink": 2, "kind": "" },
+          { "id": "a0", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "parcel",
+            "need": 1
+          },
+          {
+            "type": "ink",
+            "need": 10
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-29",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [2, 5], "direction": "LEFT", "cells": [ [2, 5], [3, 5] ] },
+        { "id": "a19", "head_cell": [3, 4], "direction": "LEFT", "cells": [ [3, 4], [4, 4] ] },
+        { "id": "a18", "head_cell": [9, 11], "direction": "RIGHT", "cells": [ [9, 11], [8, 11], [8, 10], [8, 9] ] },
+        { "id": "a17", "head_cell": [7, 11], "direction": "DOWN", "cells": [ [7, 11], [7, 10] ] },
+        { "id": "a16", "head_cell": [3, 6], "direction": "LEFT", "cells": [ [3, 6], [4, 6], [4, 5] ] },
+        { "id": "a15", "head_cell": [6, 11], "direction": "DOWN", "cells": [ [6, 11], [6, 10] ] },
+        { "id": "a14", "head_cell": [1, 2], "direction": "UP", "cells": [ [1, 2], [1, 3] ] },
+        { "id": "a13", "head_cell": [2, 1], "direction": "LEFT", "cells": [ [2, 1], [3, 1] ] },
+        { "id": "a12", "head_cell": [8, 8], "direction": "DOWN", "cells": [ [8, 8], [8, 7], [8, 6] ] },
+        { "id": "a11", "head_cell": [4, 1], "direction": "UP", "cells": [ [4, 1], [4, 2] ] },
+        { "id": "a10", "head_cell": [9, 1], "direction": "UP", "cells": [ [9, 1], [9, 2], [8, 2], [8, 3], [8, 4] ] },
+        { "id": "a9", "head_cell": [3, 2], "direction": "RIGHT", "cells": [ [3, 2], [2, 2] ] },
+        { "id": "a8", "head_cell": [9, 5], "direction": "UP", "cells": [ [9, 5], [9, 6] ] },
+        { "id": "a7", "head_cell": [1, 10], "direction": "UP", "cells": [ [1, 10], [1, 11], [2, 11], [3, 11], [4, 11] ] },
+        { "id": "a6", "head_cell": [4, 10], "direction": "DOWN", "cells": [ [4, 10], [4, 9], [4, 8] ] },
+        { "id": "a5", "head_cell": [7, 7], "direction": "RIGHT", "cells": [ [7, 7], [6, 7], [6, 8], [6, 9], [7, 9] ] },
+        { "id": "a4", "head_cell": [9, 8], "direction": "UP", "cells": [ [9, 8], [9, 9] ] },
+        { "id": "a3", "head_cell": [6, 1], "direction": "LEFT", "cells": [ [6, 1], [7, 1], [8, 1] ] },
+        { "id": "a2", "head_cell": [6, 3], "direction": "RIGHT", "cells": [ [6, 3], [5, 3] ] },
+        { "id": "a1", "head_cell": [3, 9], "direction": "RIGHT", "cells": [ [3, 9], [2, 9], [2, 8], [3, 8] ] },
+        { "id": "a0", "head_cell": [5, 4], "direction": "UP", "cells": [ [5, 4], [5, 5], [5, 6], [5, 7], [5, 8] ] }
+      ],
+      "mission": {
+        "limit": 17,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 2, "kind": "" },
+          { "id": "a19", "red": false, "ink": 3, "kind": "" },
+          { "id": "a18", "red": true, "ink": 1, "kind": "" },
+          { "id": "a17", "red": false, "ink": 2, "kind": "" },
+          { "id": "a16", "red": true, "ink": 3, "kind": "" },
+          { "id": "a15", "red": false, "ink": 1, "kind": "" },
+          { "id": "a14", "red": true, "ink": 2, "kind": "" },
+          { "id": "a13", "red": false, "ink": 3, "kind": "" },
+          { "id": "a12", "red": true, "ink": 1, "kind": "" },
+          { "id": "a11", "red": false, "ink": 2, "kind": "" },
+          { "id": "a10", "red": true, "ink": 3, "kind": "" },
+          { "id": "a9", "red": false, "ink": 1, "kind": "" },
+          { "id": "a8", "red": true, "ink": 2, "kind": "" },
+          { "id": "a7", "red": false, "ink": 3, "kind": "" },
+          { "id": "a6", "red": true, "ink": 1, "kind": "" },
+          { "id": "a5", "red": false, "ink": 2, "kind": "" },
+          { "id": "a4", "red": true, "ink": 3, "kind": "" },
+          { "id": "a3", "red": false, "ink": 1, "kind": "" },
+          { "id": "a2", "red": true, "ink": 2, "kind": "" },
+          { "id": "a1", "red": false, "ink": 3, "kind": "" },
+          { "id": "a0", "red": true, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "picture",
+            "need": 1
+          },
+          {
+            "type": "red",
+            "need": 5
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-30",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [1, 8], "direction": "DOWN", "cells": [ [1, 8], [1, 7], [1, 6] ] },
+        { "id": "a19", "head_cell": [2, 2], "direction": "LEFT", "cells": [ [2, 2], [3, 2] ] },
+        { "id": "a18", "head_cell": [6, 11], "direction": "DOWN", "cells": [ [6, 11], [6, 10] ] },
+        { "id": "a17", "head_cell": [7, 1], "direction": "UP", "cells": [ [7, 1], [7, 2] ] },
+        { "id": "a16", "head_cell": [4, 3], "direction": "UP", "cells": [ [4, 3], [4, 4] ] },
+        { "id": "a15", "head_cell": [8, 5], "direction": "RIGHT", "cells": [ [8, 5], [7, 5] ] },
+        { "id": "a14", "head_cell": [1, 1], "direction": "LEFT", "cells": [ [1, 1], [2, 1] ] },
+        { "id": "a13", "head_cell": [8, 10], "direction": "DOWN", "cells": [ [8, 10], [8, 9] ] },
+        { "id": "a12", "head_cell": [3, 10], "direction": "DOWN", "cells": [ [3, 10], [3, 9], [2, 9] ] },
+        { "id": "a11", "head_cell": [8, 1], "direction": "UP", "cells": [ [8, 1], [8, 2] ] },
+        { "id": "a10", "head_cell": [2, 11], "direction": "DOWN", "cells": [ [2, 11], [2, 10] ] },
+        { "id": "a9", "head_cell": [9, 6], "direction": "UP", "cells": [ [9, 6], [9, 7], [9, 8] ] },
+        { "id": "a8", "head_cell": [1, 4], "direction": "DOWN", "cells": [ [1, 4], [1, 3] ] },
+        { "id": "a7", "head_cell": [7, 4], "direction": "RIGHT", "cells": [ [7, 4], [6, 4], [5, 4] ] },
+        { "id": "a6", "head_cell": [4, 5], "direction": "UP", "cells": [ [4, 5], [4, 6], [3, 6] ] },
+        { "id": "a5", "head_cell": [9, 9], "direction": "UP", "cells": [ [9, 9], [9, 10] ] },
+        { "id": "a4", "head_cell": [7, 10], "direction": "DOWN", "cells": [ [7, 10], [7, 9], [7, 8], [8, 8] ] },
+        { "id": "a3", "head_cell": [5, 8], "direction": "RIGHT", "cells": [ [5, 8], [4, 8] ] },
+        { "id": "a2", "head_cell": [7, 3], "direction": "RIGHT", "cells": [ [7, 3], [6, 3], [5, 3] ] },
+        { "id": "a1", "head_cell": [6, 9], "direction": "RIGHT", "cells": [ [6, 9], [5, 9] ] },
+        { "id": "a0", "head_cell": [3, 8], "direction": "RIGHT", "cells": [ [3, 8], [2, 8], [2, 7] ] }
+      ],
+      "mission": {
+        "limit": 19,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 3, "kind": "" },
+          { "id": "a19", "red": false, "ink": 1, "kind": "" },
+          { "id": "a18", "red": true, "ink": 2, "kind": "" },
+          { "id": "a17", "red": false, "ink": 3, "kind": "" },
+          { "id": "a16", "red": true, "ink": 1, "kind": "" },
+          { "id": "a15", "red": false, "ink": 2, "kind": "" },
+          { "id": "a14", "red": true, "ink": 3, "kind": "" },
+          { "id": "a13", "red": false, "ink": 1, "kind": "" },
+          { "id": "a12", "red": true, "ink": 2, "kind": "" },
+          { "id": "a11", "red": false, "ink": 3, "kind": "" },
+          { "id": "a10", "red": true, "ink": 1, "kind": "" },
+          { "id": "a9", "red": false, "ink": 2, "kind": "" },
+          { "id": "a8", "red": true, "ink": 3, "kind": "" },
+          { "id": "a7", "red": false, "ink": 1, "kind": "" },
+          { "id": "a6", "red": true, "ink": 2, "kind": "" },
+          { "id": "a5", "red": false, "ink": 3, "kind": "" },
+          { "id": "a4", "red": true, "ink": 1, "kind": "" },
+          { "id": "a3", "red": false, "ink": 2, "kind": "" },
+          { "id": "a2", "red": true, "ink": 3, "kind": "" },
+          { "id": "a1", "red": false, "ink": 1, "kind": "" },
+          { "id": "a0", "red": true, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "exit",
+            "need": 1
+          },
+          {
+            "type": "ink",
+            "need": 10
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-31",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [9, 2], "direction": "RIGHT", "cells": [ [9, 2], [8, 2], [8, 3] ] },
+        { "id": "a19", "head_cell": [1, 1], "direction": "LEFT", "cells": [ [1, 1], [2, 1] ] },
+        { "id": "a18", "head_cell": [2, 11], "direction": "LEFT", "cells": [ [2, 11], [3, 11] ] },
+        { "id": "a17", "head_cell": [7, 3], "direction": "RIGHT", "cells": [ [7, 3], [6, 3], [5, 3] ] },
+        { "id": "a16", "head_cell": [6, 10], "direction": "LEFT", "cells": [ [6, 10], [7, 10] ] },
+        { "id": "a15", "head_cell": [1, 9], "direction": "DOWN", "cells": [ [1, 9], [1, 8], [1, 7] ] },
+        { "id": "a14", "head_cell": [3, 9], "direction": "DOWN", "cells": [ [3, 9], [3, 8] ] },
+        { "id": "a13", "head_cell": [2, 9], "direction": "DOWN", "cells": [ [2, 9], [2, 8] ] },
+        { "id": "a12", "head_cell": [3, 3], "direction": "UP", "cells": [ [3, 3], [3, 4] ] },
+        { "id": "a11", "head_cell": [4, 2], "direction": "UP", "cells": [ [4, 2], [4, 3] ] },
+        { "id": "a10", "head_cell": [9, 7], "direction": "RIGHT", "cells": [ [9, 7], [8, 7], [8, 8] ] },
+        { "id": "a9", "head_cell": [9, 10], "direction": "DOWN", "cells": [ [9, 10], [9, 9] ] },
+        { "id": "a8", "head_cell": [9, 4], "direction": "RIGHT", "cells": [ [9, 4], [8, 4], [8, 5], [8, 6], [9, 6] ] },
+        { "id": "a7", "head_cell": [8, 9], "direction": "RIGHT", "cells": [ [8, 9], [7, 9] ] },
+        { "id": "a6", "head_cell": [7, 11], "direction": "RIGHT", "cells": [ [7, 11], [6, 11] ] },
+        { "id": "a5", "head_cell": [1, 5], "direction": "DOWN", "cells": [ [1, 5], [1, 4] ] },
+        { "id": "a4", "head_cell": [7, 8], "direction": "RIGHT", "cells": [ [7, 8], [6, 8], [6, 7], [7, 7] ] },
+        { "id": "a3", "head_cell": [2, 3], "direction": "UP", "cells": [ [2, 3], [2, 4], [2, 5], [2, 6], [2, 7] ] },
+        { "id": "a2", "head_cell": [5, 1], "direction": "UP", "cells": [ [5, 1], [5, 2], [6, 2] ] },
+        { "id": "a1", "head_cell": [7, 1], "direction": "LEFT", "cells": [ [7, 1], [8, 1], [9, 1] ] },
+        { "id": "a0", "head_cell": [4, 11], "direction": "LEFT", "cells": [ [4, 11], [5, 11] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 1, "kind": "" },
+          { "id": "a19", "red": false, "ink": 2, "kind": "" },
+          { "id": "a18", "red": true, "ink": 3, "kind": "" },
+          { "id": "a17", "red": false, "ink": 1, "kind": "" },
+          { "id": "a16", "red": true, "ink": 2, "kind": "ribbon" },
+          { "id": "a15", "red": false, "ink": 3, "kind": "" },
+          { "id": "a14", "red": true, "ink": 1, "kind": "" },
+          { "id": "a13", "red": false, "ink": 2, "kind": "" },
+          { "id": "a12", "red": true, "ink": 3, "kind": "ribbon" },
+          { "id": "a11", "red": false, "ink": 1, "kind": "" },
+          { "id": "a10", "red": true, "ink": 2, "kind": "" },
+          { "id": "a9", "red": false, "ink": 3, "kind": "ribbon" },
+          { "id": "a8", "red": true, "ink": 1, "kind": "" },
+          { "id": "a7", "red": false, "ink": 2, "kind": "" },
+          { "id": "a6", "red": true, "ink": 3, "kind": "" },
+          { "id": "a5", "red": false, "ink": 1, "kind": "" },
+          { "id": "a4", "red": true, "ink": 2, "kind": "" },
+          { "id": "a3", "red": false, "ink": 3, "kind": "" },
+          { "id": "a2", "red": true, "ink": 1, "kind": "" },
+          { "id": "a1", "red": false, "ink": 2, "kind": "" },
+          { "id": "a0", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "parcel",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-32",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [4, 7], "direction": "LEFT", "cells": [ [4, 7], [5, 7] ] },
+        { "id": "a19", "head_cell": [3, 5], "direction": "LEFT", "cells": [ [3, 5], [4, 5] ] },
+        { "id": "a18", "head_cell": [9, 10], "direction": "DOWN", "cells": [ [9, 10], [9, 9], [9, 8] ] },
+        { "id": "a17", "head_cell": [1, 3], "direction": "LEFT", "cells": [ [1, 3], [2, 3], [3, 3] ] },
+        { "id": "a16", "head_cell": [9, 4], "direction": "RIGHT", "cells": [ [9, 4], [8, 4], [8, 3], [8, 2] ] },
+        { "id": "a15", "head_cell": [6, 7], "direction": "LEFT", "cells": [ [6, 7], [7, 7] ] },
+        { "id": "a14", "head_cell": [3, 4], "direction": "LEFT", "cells": [ [3, 4], [4, 4] ] },
+        { "id": "a13", "head_cell": [4, 1], "direction": "LEFT", "cells": [ [4, 1], [5, 1] ] },
+        { "id": "a12", "head_cell": [7, 9], "direction": "DOWN", "cells": [ [7, 9], [7, 8] ] },
+        { "id": "a11", "head_cell": [2, 2], "direction": "LEFT", "cells": [ [2, 2], [3, 2], [4, 2], [4, 3] ] },
+        { "id": "a10", "head_cell": [7, 5], "direction": "DOWN", "cells": [ [7, 5], [7, 4] ] },
+        { "id": "a9", "head_cell": [6, 4], "direction": "RIGHT", "cells": [ [6, 4], [5, 4] ] },
+        { "id": "a8", "head_cell": [9, 7], "direction": "DOWN", "cells": [ [9, 7], [9, 6] ] },
+        { "id": "a7", "head_cell": [4, 6], "direction": "LEFT", "cells": [ [4, 6], [5, 6], [6, 6] ] },
+        { "id": "a6", "head_cell": [6, 5], "direction": "RIGHT", "cells": [ [6, 5], [5, 5] ] },
+        { "id": "a5", "head_cell": [8, 11], "direction": "DOWN", "cells": [ [8, 11], [8, 10], [8, 9], [8, 8], [8, 7] ] },
+        { "id": "a4", "head_cell": [2, 11], "direction": "RIGHT", "cells": [ [2, 11], [1, 11] ] },
+        { "id": "a3", "head_cell": [2, 10], "direction": "DOWN", "cells": [ [2, 10], [2, 9], [2, 8], [1, 8] ] },
+        { "id": "a2", "head_cell": [9, 1], "direction": "RIGHT", "cells": [ [9, 1], [8, 1], [7, 1], [6, 1], [6, 2] ] },
+        { "id": "a1", "head_cell": [3, 10], "direction": "LEFT", "cells": [ [3, 10], [4, 10], [5, 10], [6, 10] ] },
+        { "id": "a0", "head_cell": [5, 9], "direction": "DOWN", "cells": [ [5, 9], [5, 8] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 2, "kind": "" },
+          { "id": "a19", "red": false, "ink": 3, "kind": "" },
+          { "id": "a18", "red": true, "ink": 1, "kind": "" },
+          { "id": "a17", "red": false, "ink": 2, "kind": "" },
+          { "id": "a16", "red": true, "ink": 3, "kind": "ribbon" },
+          { "id": "a15", "red": false, "ink": 1, "kind": "" },
+          { "id": "a14", "red": true, "ink": 2, "kind": "" },
+          { "id": "a13", "red": false, "ink": 3, "kind": "" },
+          { "id": "a12", "red": true, "ink": 1, "kind": "ribbon" },
+          { "id": "a11", "red": false, "ink": 2, "kind": "" },
+          { "id": "a10", "red": true, "ink": 3, "kind": "" },
+          { "id": "a9", "red": false, "ink": 1, "kind": "ribbon" },
+          { "id": "a8", "red": true, "ink": 2, "kind": "" },
+          { "id": "a7", "red": false, "ink": 3, "kind": "" },
+          { "id": "a6", "red": true, "ink": 1, "kind": "" },
+          { "id": "a5", "red": false, "ink": 2, "kind": "" },
+          { "id": "a4", "red": true, "ink": 3, "kind": "" },
+          { "id": "a3", "red": false, "ink": 1, "kind": "" },
+          { "id": "a2", "red": true, "ink": 2, "kind": "" },
+          { "id": "a1", "red": false, "ink": 3, "kind": "" },
+          { "id": "a0", "red": true, "ink": 1, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "parcel",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-33",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [1, 4], "direction": "LEFT", "cells": [ [1, 4], [2, 4] ] },
+        { "id": "a19", "head_cell": [2, 1], "direction": "LEFT", "cells": [ [2, 1], [3, 1], [4, 1] ] },
+        { "id": "a18", "head_cell": [4, 2], "direction": "UP", "cells": [ [4, 2], [4, 3] ] },
+        { "id": "a17", "head_cell": [4, 11], "direction": "DOWN", "cells": [ [4, 11], [4, 10], [4, 9] ] },
+        { "id": "a16", "head_cell": [1, 5], "direction": "UP", "cells": [ [1, 5], [1, 6] ] },
+        { "id": "a15", "head_cell": [5, 2], "direction": "UP", "cells": [ [5, 2], [5, 3] ] },
+        { "id": "a14", "head_cell": [2, 5], "direction": "UP", "cells": [ [2, 5], [2, 6], [2, 7] ] },
+        { "id": "a13", "head_cell": [7, 11], "direction": "DOWN", "cells": [ [7, 11], [7, 10] ] },
+        { "id": "a12", "head_cell": [9, 10], "direction": "RIGHT", "cells": [ [9, 10], [8, 10], [8, 9] ] },
+        { "id": "a11", "head_cell": [6, 9], "direction": "DOWN", "cells": [ [6, 9], [6, 8], [7, 8], [8, 8] ] },
+        { "id": "a10", "head_cell": [9, 4], "direction": "RIGHT", "cells": [ [9, 4], [8, 4], [7, 4] ] },
+        { "id": "a9", "head_cell": [3, 2], "direction": "UP", "cells": [ [3, 2], [3, 3] ] },
+        { "id": "a8", "head_cell": [4, 6], "direction": "LEFT", "cells": [ [4, 6], [5, 6], [6, 6], [6, 7] ] },
+        { "id": "a7", "head_cell": [9, 8], "direction": "DOWN", "cells": [ [9, 8], [9, 7] ] },
+        { "id": "a6", "head_cell": [8, 2], "direction": "DOWN", "cells": [ [8, 2], [8, 1], [7, 1], [7, 2] ] },
+        { "id": "a5", "head_cell": [5, 9], "direction": "DOWN", "cells": [ [5, 9], [5, 8] ] },
+        { "id": "a4", "head_cell": [3, 4], "direction": "LEFT", "cells": [ [3, 4], [4, 4], [4, 5] ] },
+        { "id": "a3", "head_cell": [1, 8], "direction": "LEFT", "cells": [ [1, 8], [2, 8], [3, 8], [4, 8], [4, 7] ] },
+        { "id": "a2", "head_cell": [9, 3], "direction": "DOWN", "cells": [ [9, 3], [9, 2] ] },
+        { "id": "a1", "head_cell": [2, 10], "direction": "RIGHT", "cells": [ [2, 10], [1, 10], [1, 11] ] },
+        { "id": "a0", "head_cell": [6, 3], "direction": "LEFT", "cells": [ [6, 3], [7, 3] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 3, "kind": "" },
+          { "id": "a19", "red": false, "ink": 1, "kind": "" },
+          { "id": "a18", "red": true, "ink": 2, "kind": "" },
+          { "id": "a17", "red": false, "ink": 3, "kind": "" },
+          { "id": "a16", "red": true, "ink": 1, "kind": "" },
+          { "id": "a15", "red": false, "ink": 2, "kind": "" },
+          { "id": "a14", "red": true, "ink": 3, "kind": "" },
+          { "id": "a13", "red": false, "ink": 1, "kind": "" },
+          { "id": "a12", "red": true, "ink": 2, "kind": "" },
+          { "id": "a11", "red": false, "ink": 3, "kind": "" },
+          { "id": "a10", "red": true, "ink": 1, "kind": "" },
+          { "id": "a9", "red": false, "ink": 2, "kind": "" },
+          { "id": "a8", "red": true, "ink": 3, "kind": "" },
+          { "id": "a7", "red": false, "ink": 1, "kind": "" },
+          { "id": "a6", "red": true, "ink": 2, "kind": "" },
+          { "id": "a5", "red": false, "ink": 3, "kind": "" },
+          { "id": "a4", "red": true, "ink": 1, "kind": "" },
+          { "id": "a3", "red": false, "ink": 2, "kind": "" },
+          { "id": "a2", "red": true, "ink": 3, "kind": "" },
+          { "id": "a1", "red": false, "ink": 1, "kind": "" },
+          { "id": "a0", "red": true, "ink": 2, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "picture",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
+    },
+    {
+      "id": "wind-34",
+      "grid_size": [9, 11],
+      "arrows": [
+        { "id": "a20", "head_cell": [9, 6], "direction": "RIGHT", "cells": [ [9, 6], [8, 6] ] },
+        { "id": "a19", "head_cell": [6, 1], "direction": "UP", "cells": [ [6, 1], [6, 2] ] },
+        { "id": "a18", "head_cell": [1, 3], "direction": "UP", "cells": [ [1, 3], [1, 4] ] },
+        { "id": "a17", "head_cell": [4, 10], "direction": "DOWN", "cells": [ [4, 10], [4, 9] ] },
+        { "id": "a16", "head_cell": [1, 11], "direction": "DOWN", "cells": [ [1, 11], [1, 10] ] },
+        { "id": "a15", "head_cell": [9, 11], "direction": "DOWN", "cells": [ [9, 11], [9, 10] ] },
+        { "id": "a14", "head_cell": [2, 10], "direction": "LEFT", "cells": [ [2, 10], [3, 10], [3, 11], [2, 11] ] },
+        { "id": "a13", "head_cell": [9, 4], "direction": "RIGHT", "cells": [ [9, 4], [8, 4] ] },
+        { "id": "a12", "head_cell": [6, 6], "direction": "DOWN", "cells": [ [6, 6], [6, 5], [6, 4] ] },
+        { "id": "a11", "head_cell": [1, 6], "direction": "UP", "cells": [ [1, 6], [1, 7] ] },
+        { "id": "a10", "head_cell": [2, 7], "direction": "LEFT", "cells": [ [2, 7], [3, 7], [4, 7] ] },
+        { "id": "a9", "head_cell": [8, 2], "direction": "RIGHT", "cells": [ [8, 2], [7, 2], [7, 1] ] },
+        { "id": "a8", "head_cell": [9, 1], "direction": "RIGHT", "cells": [ [9, 1], [8, 1] ] },
+        { "id": "a7", "head_cell": [3, 8], "direction": "LEFT", "cells": [ [3, 8], [4, 8] ] },
+        { "id": "a6", "head_cell": [5, 11], "direction": "DOWN", "cells": [ [5, 11], [5, 10] ] },
+        { "id": "a5", "head_cell": [5, 8], "direction": "DOWN", "cells": [ [5, 8], [5, 7], [5, 6], [5, 5] ] },
+        { "id": "a4", "head_cell": [2, 9], "direction": "RIGHT", "cells": [ [2, 9], [1, 9] ] },
+        { "id": "a3", "head_cell": [8, 10], "direction": "RIGHT", "cells": [ [8, 10], [7, 10] ] },
+        { "id": "a2", "head_cell": [3, 1], "direction": "LEFT", "cells": [ [3, 1], [4, 1] ] },
+        { "id": "a1", "head_cell": [2, 5], "direction": "DOWN", "cells": [ [2, 5], [2, 4], [2, 3], [3, 3] ] },
+        { "id": "a0", "head_cell": [9, 8], "direction": "DOWN", "cells": [ [9, 8], [9, 7], [8, 7], [7, 7] ] }
+      ],
+      "mission": {
+        "limit": 0,
+        "tags": [
+          { "id": "a20", "red": true, "ink": 1, "kind": "" },
+          { "id": "a19", "red": false, "ink": 2, "kind": "key" },
+          { "id": "a18", "red": true, "ink": 3, "kind": "" },
+          { "id": "a17", "red": false, "ink": 1, "kind": "" },
+          { "id": "a16", "red": true, "ink": 2, "kind": "" },
+          { "id": "a15", "red": false, "ink": 3, "kind": "" },
+          { "id": "a14", "red": true, "ink": 1, "kind": "" },
+          { "id": "a13", "red": false, "ink": 2, "kind": "lock" },
+          { "id": "a12", "red": true, "ink": 3, "kind": "" },
+          { "id": "a11", "red": false, "ink": 1, "kind": "" },
+          { "id": "a10", "red": true, "ink": 2, "kind": "" },
+          { "id": "a9", "red": false, "ink": 3, "kind": "" },
+          { "id": "a8", "red": true, "ink": 1, "kind": "" },
+          { "id": "a7", "red": false, "ink": 2, "kind": "" },
+          { "id": "a6", "red": true, "ink": 3, "kind": "" },
+          { "id": "a5", "red": false, "ink": 1, "kind": "" },
+          { "id": "a4", "red": true, "ink": 2, "kind": "" },
+          { "id": "a3", "red": false, "ink": 3, "kind": "" },
+          { "id": "a2", "red": true, "ink": 1, "kind": "" },
+          { "id": "a1", "red": false, "ink": 2, "kind": "" },
+          { "id": "a0", "red": true, "ink": 3, "kind": "" }
+        ],
+        "goals": [
+          {
+            "type": "seal",
+            "need": 1
+          }
+        ],
+        "row": 6,
+        "col": 5
+      }
     }
   ]
 }
