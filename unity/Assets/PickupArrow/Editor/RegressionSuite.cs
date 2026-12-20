@@ -20,6 +20,7 @@ namespace PickupArrow.Editor
             assertions = 0; passed.Clear(); failed.Clear();
             Check("Catalog and legacy parity", CatalogParity);
             Check("Published stages load and clear", PublishedCatalog);
+            Check("V1 campaign, economy, save recovery and authoring", () => WindChecks.Run(Expect));
             Check("Blocked and self-blocked rays", Rays);
             Check("State transitions and concurrent extraction", Concurrent);
             Check("Invalid stages and atomic load", Validation);
@@ -35,6 +36,10 @@ namespace PickupArrow.Editor
             Check("Original audio resources", Audio);
             Check("Inspector motion speed and scene wiring", MotionSettings);
             Check("Wind Hill scene and archived stage selector", WindHillScene);
+            Check("Office hearts, failure, success and story completion", OfficeModes);
+            Check("Office tab opens the general puzzle and supports return", OfficeNavigation);
+            Check("Reusable UI parts, collection growth and responsive grid", ComposableUi);
+            Check("Storybook artwork is connected to the playable UI", StorybookSkin);
             Check("Movement path reuses its buffer without allocations", MotionBuffer);
             Check("Native arrow renderers reuse objects and static geometry", NativeRenderer);
             string path = ResultPath("/tmp/pickup-arrow-unity-tests.json");
@@ -315,6 +320,19 @@ namespace PickupArrow.Editor
                         g.GetComponentsInChildren<PickupArrow.Runtime.PickupArrowGame>(true)).Single();
                     bool legacy = new SerializedObject(game).FindProperty("legacyPrototype").boolValue;
                     Expect(legacy == (path == legacyPath), path + " starts on the expected screen");
+                    if (!legacy)
+                    {
+                        var layout = game.GetComponent<PickupArrow.Runtime.WindHillLayout>();
+                        Expect(layout != null, "Main scene serializes an editable uGUI layout");
+                        var canvas = layout.GetComponentInChildren<Canvas>(true);
+                        Expect(canvas != null && canvas.sortingOrder > 0, "Layout draws above the arrow board");
+                        Expect(layout.GetComponentsInChildren<UnityEngine.UI.Text>(true).Length > 0 &&
+                            layout.GetComponentsInChildren<UnityEngine.UI.Image>(true).All(image => image.sprite == null ||
+                                AssetDatabase.GetAssetPath(image.sprite).StartsWith("Assets/PickupArrow/", StringComparison.Ordinal)),
+                            "Layout retains editable text and game-owned sprite references");
+                        Expect(layout.GetComponentsInChildren<UnityEngine.UI.Button>(true).Any(button => button.name == "Prepare"),
+                            "Letter preparation is available through uGUI");
+                    }
                 }
                 finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
             }
@@ -327,6 +345,218 @@ namespace PickupArrow.Editor
                 "First letter has a dedicated introductory board");
             var prototype = StageCodec.DecodeBundle(Resources.Load<TextAsset>("stage-prototype").text);
             Expect(prototype.Count == 4 && prototype[0].Id == "STAGE-001", "Legacy scene still has its original catalog");
+        }
+
+        private static void OfficeModes()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(ProjectSetup.MainScene);
+            try
+            {
+                var game = scene.GetRootGameObjects().SelectMany(item => item.GetComponentsInChildren<PickupArrow.Runtime.PickupArrowGame>(true)).Single();
+                game.SendMessage("OnEnable");
+                Expect(game.StartOfficePuzzle() && game.Hearts == 3, "Office starts directly with three hearts");
+                for (int i = 2; i >= 0; i--)
+                {
+                    var blocked = game.Board.Remaining.First(arrow => !PathRule.Evaluate(arrow.Id, game.Board.Remaining, game.Board.GridSize).IsExtractable);
+                    Expect(game.SelectArrow(blocked.Id) == "blocked" && game.Hearts == i, "Each blocked selection costs one heart");
+                }
+                Expect(game.Mode == PickupArrow.Runtime.PickupArrowGame.OfficeMode.Failure, "Zero hearts opens failure");
+                Expect(game.SelectArrow(game.Board.Remaining.First().Id) == "input_ignored", "Failure blocks input");
+                game.ContinueOffice();
+                Expect(game.Hearts == 3 && game.NextStage == 0, "Retry resets hearts without progress");
+                while (game.Board.Remaining.Count > 0)
+                {
+                    var arrow = game.Board.Remaining.First(item => PathRule.Evaluate(item.Id, game.Board.Remaining, game.Board.GridSize).IsExtractable);
+                    game.Board.Select(arrow.Id, true, out _);
+                    game.Board.CompleteExtraction(arrow.Id);
+                }
+                game.CompleteOfficeStage();
+                Expect(game.Mode == PickupArrow.Runtime.PickupArrowGame.OfficeMode.Success && game.NextStage == 1, "Success advances once and waits");
+                game.CompleteOfficeStage();
+                Expect(game.NextStage == 1, "Repeated completion does not advance progress");
+                game.ReturnOffice();
+                Expect(game.IsHome && game.NextStage == 1 && game.StartOfficePuzzle(), "Success returns home and resumes the next unfinished stage");
+                while (game.Board.Remaining.Count > 0)
+                {
+                    var arrow = game.Board.Remaining.First(item => PathRule.Evaluate(item.Id, game.Board.Remaining, game.Board.GridSize).IsExtractable);
+                    game.Board.Select(arrow.Id, true, out _);
+                    game.Board.CompleteExtraction(arrow.Id);
+                }
+                game.CompleteOfficeStage();
+                game.ContinueOffice();
+                while (game.Mode == PickupArrow.Runtime.PickupArrowGame.OfficeMode.Puzzle)
+                {
+                    foreach (string id in DependencyAnalyzer.Analyze(StageCodec.DecodeBundle(Resources.Load<TextAsset>("stages").text)[game.StageIndex]).Solution)
+                    {
+                        game.Board.Select(id, true, out _);
+                        game.Board.CompleteExtraction(id);
+                    }
+                    game.CompleteOfficeStage();
+                    game.ContinueOffice();
+                }
+                Expect(game.Mode == PickupArrow.Runtime.PickupArrowGame.OfficeMode.StoryClear, "Final success opens story event");
+                game.ContinueOffice();
+                Expect(game.IsHome && game.StoryFinished && !game.StartOfficePuzzle(), "Story event returns home with completed progress");
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        private static void OfficeNavigation()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(ProjectSetup.MainScene);
+            try
+            {
+                var game = scene.GetRootGameObjects().SelectMany(item => item.GetComponentsInChildren<PickupArrow.Runtime.PickupArrowGame>(true)).Single();
+                var layout = game.GetComponent<PickupArrow.Runtime.WindHillLayout>();
+                game.SendMessage("OnEnable");
+                layout.SendMessage("OnEnable");
+                var root = layout.transform.Find("Wind Hill UI/Safe Area");
+                Action<string> click = name =>
+                {
+                    layout.GetComponentsInChildren<UnityEngine.UI.Button>(true).Single(button => button.name == name).onClick.Invoke();
+                    layout.SendMessage("LateUpdate");
+                };
+                click("OfficeTab");
+                Expect(root.Find("02 Office").gameObject.activeSelf && !root.Find("01 Hill").gameObject.activeSelf,
+                    "Center tab replaces the hill with a distinct office");
+                Expect(layout.GetComponentsInChildren<UnityEngine.UI.Button>(true).Single(button => button.name == "OfficeTab")
+                    .GetComponentInChildren<UnityEngine.UI.Text>().text == "집무실", "Center tab is named office");
+                var officeTab = root.Find("Navigation/OfficeTab").GetComponent<UnityEngine.UI.Image>();
+                var hillTab = root.Find("Navigation/HillTab").GetComponent<UnityEngine.UI.Image>();
+                var kit = Resources.Load<PickupArrow.Runtime.WindHillUiKit>("WindHill/UI/UiKit");
+                Expect(officeTab.sprite == kit.PanelSprite && hillTab.sprite == kit.PanelSprite && officeTab.pixelsPerUnitMultiplier == hillTab.pixelsPerUnitMultiplier,
+                    "Selecting a tab keeps the same light tile shape instead of switching to the primary button");
+                Expect(officeTab.color == PickupArrow.Runtime.WindHillUiKit.SelectedTab && hillTab.color == Color.white,
+                    "Only the selected tile color changes");
+                click("OfficeStart");
+                Expect(!game.IsHome && game.Board.ActiveStageId == "FIRST-LETTER" && root.Find("03 Puzzle").gameObject.activeSelf,
+                    "Office action opens the authored general puzzle");
+                Expect(!root.Find("Navigation").gameObject.activeSelf, "Home tabs do not cover the puzzle");
+                click("ReturnHill");
+                Expect(game.IsHome && root.Find("02 Office").gameObject.activeSelf, "Puzzle return restores the office");
+                click("OfficeLetter");
+                Expect(root.Find("02 Letter").gameObject.activeSelf, "Office can open the current letter");
+                click("CloseLetter");
+                Expect(root.Find("02 Office").gameObject.activeSelf, "Closing an office letter returns to the office");
+                click("HillTab");
+                Expect(root.Find("01 Hill").gameObject.activeSelf && !root.Find("02 Office").gameObject.activeSelf,
+                    "Hill tab restores the hill independently");
+                click("PlaceTab");
+                Expect(root.Find("05 My Space").gameObject.activeSelf && !root.Find("01 Hill").gameObject.activeSelf &&
+                    !root.Find("02 Office").gameObject.activeSelf, "My Space opens independently from hill and office");
+                var collection = root.Find("05 My Space").GetComponent<PickupArrow.Runtime.WindHillCollectionView>();
+                Expect(collection != null && collection.StoryList.childCount == 2 && collection.ItemGrid.childCount == 3,
+                    "My Space contains placeholder stories and collectibles");
+                click("OfficeTab");
+                Expect(root.Find("02 Office").gameObject.activeSelf && !root.Find("05 My Space").gameObject.activeSelf,
+                    "Office remains accessible after viewing My Space");
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        private static void ComposableUi()
+        {
+            var kit = Resources.Load<PickupArrow.Runtime.WindHillUiKit>("WindHill/UI/UiKit");
+            Expect(kit != null && kit.PanelPrefab.GetComponent<UnityEngine.UI.Image>().type == UnityEngine.UI.Image.Type.Sliced &&
+                kit.ButtonPrefab.GetComponent<UnityEngine.UI.Image>().type == UnityEngine.UI.Image.Type.Sliced,
+                "Panel and button prefab surfaces support sliced sprites independently of text");
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(ProjectSetup.MainScene);
+            try
+            {
+                var layout = scene.GetRootGameObjects().SelectMany(item => item.GetComponentsInChildren<PickupArrow.Runtime.WindHillLayout>(true)).Single();
+                var testCanvas = layout.GetComponentInChildren<Canvas>(true);
+                testCanvas.renderMode = RenderMode.WorldSpace;
+                ((RectTransform)testCanvas.transform).sizeDelta = new Vector2(720, 1280);
+                testCanvas.transform.localScale = Vector3.one;
+                var card = layout.GetComponentsInChildren<PickupArrow.Runtime.WindHillCollectionCard>(true).First();
+                Expect(PrefabUtility.GetCorrespondingObjectFromSource(card) != null, "Collection cards retain prefab connections after saving the scene");
+                var button = layout.GetComponentsInChildren<UnityEngine.UI.Button>(true).First();
+                Expect(PrefabUtility.GetCorrespondingObjectFromSource(button) != null && button.GetComponentInChildren<UnityEngine.UI.Text>() != null,
+                    "Buttons retain separate prefab artwork and text");
+                var art = layout.GetComponentsInChildren<PickupArrow.Runtime.UiArtworkSlot>(true).First();
+                var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.one * .5f);
+                try
+                {
+                    art.SetSprite(sprite);
+                    Expect(art.Artwork.enabled && !art.Placeholder.gameObject.activeSelf, "Assigning artwork replaces its placeholder only");
+                    art.SetSprite(null);
+                    Expect(!art.Artwork.enabled && art.Placeholder.gameObject.activeSelf, "Removing artwork restores the color and placeholder");
+                }
+                finally { UnityEngine.Object.DestroyImmediate(sprite); }
+                var view = layout.GetComponentInChildren<PickupArrow.Runtime.WindHillCollectionView>(true);
+                var entries = Enumerable.Range(1, 12).Select(index => new PickupArrow.Runtime.CollectionPreviewEntry {
+                    Title = "긴 이야기 제목 " + index, Description = "목록 내용이 늘어나도 카드와 텍스트는 독립적으로 배치합니다.", Status = "가상 예시"
+                }).ToArray();
+                view.SetEntries(entries, entries.Take(8));
+                Expect(view.StoryList.childCount == 12 && view.ItemGrid.childCount == 8, "Collection size comes from entries instead of fixed slots");
+                Expect(view.StoryList.GetChild(11).GetComponent<PickupArrow.Runtime.WindHillCollectionCard>().Title == "긴 이야기 제목 12",
+                    "Repeated cards bind their own content in order");
+                var grid = view.ItemGrid.GetComponent<UnityEngine.UI.GridLayoutGroup>();
+                view.ItemGrid.anchorMin = view.ItemGrid.anchorMax = Vector2.zero;
+                view.ItemGrid.sizeDelta = new Vector2(360, 100);
+                view.ItemGrid.GetComponent<PickupArrow.Runtime.ResponsiveCollectionGrid>().Refresh();
+                Expect(grid.constraintCount == 2 && grid.cellSize.x > 0, "Narrow collection uses two columns");
+                view.ItemGrid.sizeDelta = new Vector2(720, 100);
+                view.ItemGrid.GetComponent<PickupArrow.Runtime.ResponsiveCollectionGrid>().Refresh();
+                Expect(grid.constraintCount == 3, "Wider collection uses three columns");
+                var scroll = view.GetComponentInChildren<UnityEngine.UI.ScrollRect>(true);
+                Expect(scroll.vertical && !scroll.horizontal && scroll.content.GetComponent<UnityEngine.UI.ContentSizeFitter>() != null,
+                    "Growing content has a vertical scroll viewport and preferred-height content");
+                view.gameObject.SetActive(true);
+                Canvas.ForceUpdateCanvases();
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                Expect(scroll.content.rect.height > scroll.viewport.rect.height, "Long lists expand beyond the viewport instead of overlapping fixed slots");
+                scroll.verticalNormalizedPosition = 1;
+                float top = scroll.content.anchoredPosition.y;
+                scroll.verticalNormalizedPosition = 0;
+                Expect(scroll.content.anchoredPosition.y > top, "Scroll can reach content below the visible region: " + top + " -> " + scroll.content.anchoredPosition.y);
+                view.ItemGrid.sizeDelta = new Vector2(180, 100);
+                view.ItemGrid.GetComponent<PickupArrow.Runtime.ResponsiveCollectionGrid>().Refresh();
+                Expect(grid.constraintCount == 1, "Very narrow collection uses one column");
+                ((RectTransform)testCanvas.transform).sizeDelta = new Vector2(360, 800);
+                Canvas.ForceUpdateCanvases();
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                Expect(view.ItemGrid.rect.width <= scroll.viewport.rect.width + .1f,
+                    "Shrinking the parent viewport does not retain the old wide minimum");
+                Expect(grid.constraintCount * grid.cellSize.x + (grid.constraintCount - 1) * grid.spacing.x <= view.ItemGrid.rect.width + .1f,
+                    "All grid columns fit inside the resized content width");
+                view.SetEntries(new PickupArrow.Runtime.CollectionPreviewEntry[0], new PickupArrow.Runtime.CollectionPreviewEntry[0]);
+                Expect(view.StoryList.childCount == 0 && view.ItemGrid.childCount == 0, "Empty collections remove stale cards");
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        private static void StorybookSkin()
+        {
+            var kit = Resources.Load<PickupArrow.Runtime.WindHillUiKit>("WindHill/UI/UiKit");
+            Expect(kit.HasSkin && kit.PanelSprite.border.sqrMagnitude > 0 && kit.ButtonSprite.border.sqrMagnitude > 0,
+                "Actual panel and button sprites have nine-slice borders");
+            Expect(kit.StoryCardPrefab.transform.Find("Surface").GetComponent<UnityEngine.UI.LayoutElement>().ignoreLayout,
+                "Decorative card artwork does not impose the source image size on list rows");
+            Expect(kit.TitlePlaqueSprite != null && kit.TitlePlaqueSprite != kit.PanelSprite && kit.TitlePlaquePrefab != null,
+                "Major titles have a separate wooden plaque asset");
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(ProjectSetup.MainScene);
+            try
+            {
+                var layout = scene.GetRootGameObjects().SelectMany(item => item.GetComponentsInChildren<PickupArrow.Runtime.WindHillLayout>(true)).Single();
+                var root = layout.transform.Find("Wind Hill UI/Safe Area");
+                foreach (string path in new[] { "01 Hill/Location", "02 Office/Title", "05 My Space/Title", "02 Letter/Title", "03 Puzzle/Header/Title", "04 Dispatch/Title" })
+                {
+                    var plaque = root.Find(path).GetComponentInChildren<UnityEngine.UI.Image>(true);
+                    Expect(plaque.sprite == kit.TitlePlaqueSprite && plaque.type == UnityEngine.UI.Image.Type.Simple &&
+                        plaque.GetComponent<UnityEngine.UI.AspectRatioFitter>() != null, path + " uses the wooden title plaque without stretching its silhouette");
+                }
+                Expect(root.Find("01 Hill/Background").GetComponent<PickupArrow.Runtime.UiArtworkSlot>().Artwork.sprite == kit.HillBackground &&
+                    root.Find("02 Office/Background").GetComponent<PickupArrow.Runtime.UiArtworkSlot>().Artwork.sprite == kit.OfficeBackground,
+                    "Hill and office scenery are assigned to independent background images");
+                var button = root.Find("02 Office/OfficeStart").GetComponent<UnityEngine.UI.Button>();
+                Expect(((UnityEngine.UI.Image)button.targetGraphic).sprite == kit.ButtonSprite &&
+                    button.GetComponentInChildren<UnityEngine.UI.Text>(true).text == "일반 퍼즐 시작",
+                    "The general puzzle action combines a skinned button and editable text");
+                Expect(root.Find("02 Letter/Portrait").GetComponent<PickupArrow.Runtime.UiArtworkSlot>().Artwork.sprite == kit.PortraitSprite,
+                    "Dialogue portrait is assigned separately from the scenery and text");
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
         }
 
         private static void MotionBuffer()

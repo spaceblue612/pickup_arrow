@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7287ae2498b54cf7ac693e57875259d1, type: 3}
+  m_Name: Wood
+  m_EditorClassIdentifier:
+  displayName: 나무 간판형
+  order: 10
+  developmentOnly: 0
+  headerBar: {fileID: 2800000, guid: b67d0ddd8847447bb8e9f931b85e7d98, type: 3}
+  headerRegion:
+    serializedVersion: 2
+    x: 0
+    y: 0.09806629834254144
+    width: 1
+    height: 0.3411602209944751
+  tabBar: {fileID: 2800000, guid: eafc3d813a83498bbffe50b92affe536, type: 3}
+  region:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 0.445
+  textColor: {r: 1, g: 0.97255, b: 0.87843, a: 0.98431}
+  selectionColor: {r: 0.94118, g: 0.83137, b: 0.63137, a: 1}
+  labelOffsets: {x: 98, y: 98, z: 79}

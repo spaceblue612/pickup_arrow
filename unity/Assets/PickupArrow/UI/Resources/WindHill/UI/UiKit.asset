@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: affdd8ccb8da44a3a4697b08fded4d8f, type: 3}
+  m_Name: UiKit
+  m_EditorClassIdentifier: Assembly-CSharp::PickupArrow.Runtime.WindHillUiKit
+  Font: {fileID: 12800000, guid: 339263c9d8ac7c8b1a472e647cfd12bf, type: 3}
+  TextPrefab: {fileID: 3039536230908835439, guid: 75651df06e5100540b2bc19e838e3657, type: 3}
+  PanelPrefab: {fileID: 7687019823401985387, guid: d6b5637c0b7a50d41bedb963b6dbe90f, type: 3}
+  ButtonPrefab: {fileID: 2087140809132633449, guid: 1d419cad45b25d04e93e4767d24f1bb5, type: 3}
+  ArtworkPrefab: {fileID: 5807529985605067251, guid: d4cf0682c27feba46a83822eb090697c, type: 3}
+  StoryCardPrefab: {fileID: 1735452420254842804, guid: d779559c5d9670f4fbfa0f73d56fde75, type: 3}
+  CollectibleCardPrefab: {fileID: 2936349931882407718, guid: ddb4601650a75e747b077cceea92ce6a, type: 3}
+  HillBackground: {fileID: 21300000, guid: d1d56840849cbe34aa6c847a658425a4, type: 3}
+  OfficeBackground: {fileID: 21300000, guid: df07650ff8b1a1a45914aee0bd9b44b2, type: 3}
+  PanelSprite: {fileID: 21300000, guid: 52818cd2e5e724a4aa931f9151114993, type: 3}
+  ButtonSprite: {fileID: 21300000, guid: e8d903878dda6714799f9d9b447ed79e, type: 3}
+  PortraitSprite: {fileID: 21300000, guid: bc4ec806e26b3574d9d8f5fbadc73a04, type: 3}
+  TitlePlaqueSprite: {fileID: 21300000, guid: 82f2dfd8fb31c1b4fb78b658860b99a4, type: 3}
+  TitlePlaquePrefab: {fileID: 4455130694674938889, guid: a6220792aafe7514ea7bb8ff79130440, type: 3}

@@ -26,6 +26,35 @@ namespace PickupArrow.Runtime
         private List<StageData> stages = new List<StageData>();
         private readonly List<Extraction> extractions = new List<Extraction>();
         private bool home = true;
+        public enum OfficeMode { Story, Puzzle, Success, Failure, StoryClear }
+        public OfficeMode Mode { get; private set; }
+        public int Hearts { get; private set; } = 3;
+        public int NextStage { get; private set; }
+        public int StageCount => stages.Count;
+        public bool StoryFinished => stages.Count > 0 && NextStage >= stages.Count;
+        public bool StartOfficePuzzle() => !StoryFinished && StartStage(NextStage);
+        public void CompleteOfficeStage()
+        {
+            if (Mode != OfficeMode.Puzzle || board.Phase != BoardPhase.Cleared) return;
+            NextStage = stageIndex + 1; Mode = OfficeMode.Success;
+            board.MarkComplete(); boardRenderer.Hide(); CancelBoardPointer();
+            status = "퍼즐을 풀었어요!";
+        }
+        public void ContinueOffice()
+        {
+            if (Mode == OfficeMode.Failure) StartStage(stageIndex);
+            else if (Mode == OfficeMode.Success)
+            {
+                if (StoryFinished) Mode = OfficeMode.StoryClear;
+                else StartOfficePuzzle();
+            }
+            else if (Mode == OfficeMode.StoryClear) ReloadHome();
+        }
+        public void ReturnOffice()
+        {
+            if (Mode == OfficeMode.Success && StoryFinished) Mode = OfficeMode.StoryClear;
+            else ReloadHome();
+        }
         internal enum HillPanel { None, Mailbox, Satchel }
         internal enum LetterProgress { Waiting, Ready, Sent }
         internal const string LetterTitle = "오래된 친구에게";
@@ -52,6 +81,8 @@ namespace PickupArrow.Runtime
         public string LoadError => error;
         public int ActiveExtractionCount => extractions.Count;
         public int StageIndex => stageIndex;
+        internal string PlayStatus => status;
+        internal void ZoomBoard(float factor) => viewport.ZoomAt(viewport.Zoom * factor, viewport.PlayRect.center);
         internal BoardViewport Viewport => viewport;
         internal ArrowMotionSettings MotionSettings => arrowMotion;
         internal ArrowBoardRenderer BoardRenderer => boardRenderer;
@@ -65,10 +96,26 @@ namespace PickupArrow.Runtime
             public float TailRemaining;
         }
 
+        private void Start()
+        {
+            if (legacyPrototype) return;
+            string savePath = Path.Combine(Application.persistentDataPath, "wind-v1.json");
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            if (Environment.GetCommandLineArgs().Contains("--legacy-smoke-test")) return;
+            if (Environment.GetCommandLineArgs().Contains("--smoke-test"))
+                savePath = Path.Combine(Application.temporaryCachePath, "wind-test-" + Guid.NewGuid() + ".json");
+#endif
+            var layout = GetComponent<WindHillLayout>();
+            if (layout != null) layout.enabled = false;
+            foreach (var canvas in GetComponentsInChildren<Canvas>(true)) canvas.gameObject.SetActive(false);
+            enabled = false;
+            gameObject.AddComponent<WindJourney>().Open(shortClip, blockedClip, mediumClip,
+                savePath);
+        }
+
         private void OnEnable()
         {
             pointer = new ArrowPointerGesture(viewport);
-            if (!legacyPrototype) windHill = new WindHillLanding();
             Application.targetFrameRate = Application.isMobilePlatform
                 ? Mathf.Max(60, Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value)) : -1;
             Input.simulateMouseWithTouches = true;
@@ -87,6 +134,7 @@ namespace PickupArrow.Runtime
                 boardRenderer = rendererObject.AddComponent<ArrowBoardRenderer>();
             }
             ReloadHome();
+            if (!legacyPrototype && GetComponent<WindHillLayout>() == null) gameObject.AddComponent<WindHillLayout>();
         }
 
         public void ReloadHome()
@@ -94,6 +142,7 @@ namespace PickupArrow.Runtime
             StopExtractionAudio();
             extractions.Clear(); advanceAt = -1; home = true;
             OpenPanel = HillPanel.None;
+            Mode = OfficeMode.Story;
             if (boardRenderer != null) boardRenderer.Hide();
             homeScroll = 0;
             homePointer = homeDragged = wasPinching = false; CancelBoardPointer();
@@ -126,7 +175,7 @@ namespace PickupArrow.Runtime
         }
 
         internal bool StartLetterPuzzle() =>
-            IsHillLanding && OpenPanel == HillPanel.Mailbox && LetterState == LetterProgress.Waiting && StartStage(0);
+            false; // General puzzles start directly from the office.
 
         internal bool SendLetter()
         {
@@ -140,12 +189,13 @@ namespace PickupArrow.Runtime
 
         public bool StartStage(int index)
         {
-            if (!legacyPrototype && LetterState != LetterProgress.Waiting) return false;
+            if (!legacyPrototype && (index != NextStage || StoryFinished)) return false;
             if (index < 0 || index >= stages.Count || !board.Load(stages[index])) return false;
             CancelBoardPointer();
             StopExtractionAudio();
             OpenPanel = HillPanel.None;
             stageIndex = index; home = false; extractions.Clear(); advanceAt = -1;
+            Mode = OfficeMode.Puzzle; Hearts = 3;
             blockedId = ""; status = legacyPrototype ? "Tap an arrow to pull it out" : "길이 열린 화살을 눌러 꺼내세요.";
             viewport.Configure(board.GridSize, ViewSize); wasPinching = false;
             boardRenderer.LoadStage(stages[index], viewport, Scale, !legacyPrototype);
@@ -154,7 +204,7 @@ namespace PickupArrow.Runtime
 
         public string SelectArrow(string id)
         {
-            if (home) return "input_ignored";
+            if (home || (!legacyPrototype && Mode != OfficeMode.Puzzle)) return "input_ignored";
             var arrow = board.Remaining.FirstOrDefault(a => a.Id == id)?.Clone();
             string result = board.Select(id, true, out _);
             if (result == "blocked")
@@ -162,6 +212,12 @@ namespace PickupArrow.Runtime
                 blockedId = id; blockedUntil = Time.unscaledTime + 0.28f; status = legacyPrototype ? "That arrow is blocked" : "앞에 다른 화살이 있어요.";
                 boardRenderer.SetBlocked(id);
                 PlayEffect(blockedClip);
+                if (!legacyPrototype && --Hearts == 0)
+                {
+                    Mode = OfficeMode.Failure;
+                    CancelBoardPointer(); StopExtractionAudio(); extractions.Clear();
+                    boardRenderer.Hide();
+                }
             }
             if (result == "extraction_requested" && arrow != null)
             {
@@ -200,6 +256,7 @@ namespace PickupArrow.Runtime
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (home && !legacyPrototype) ShowHillPanel(HillPanel.None);
+                else if (!legacyPrototype) ReturnOffice();
                 else ReloadHome();
                 return;
             }
@@ -208,6 +265,7 @@ namespace PickupArrow.Runtime
                 if (legacyPrototype) HandleHomeTouches();
                 return;
             }
+            if (!legacyPrototype && Mode != OfficeMode.Puzzle) return;
             if (viewport.ViewSize != ViewSize) { CancelBoardPointer(); viewport.Configure(board.GridSize, ViewSize); }
             for (int i = extractions.Count - 1; i >= 0; i--)
             {
@@ -228,6 +286,11 @@ namespace PickupArrow.Runtime
                 extractions.RemoveAt(i);
                 if (result == "stage_cleared")
                 {
+                    if (!legacyPrototype)
+                    {
+                        CompleteOfficeStage();
+                        continue;
+                    }
                     status = legacyPrototype ? "Stage clear!" : "퍼즐을 풀었어요!";
                     float delay = legacyPrototype || stageIndex + 1 < stages.Count ? 0.55f : 0;
                     advanceAt = Time.unscaledTime + delay;
@@ -247,6 +310,7 @@ namespace PickupArrow.Runtime
             if (blockedId.Length > 0 && Time.unscaledTime >= blockedUntil)
             { blockedId = ""; boardRenderer.SetBlocked(null); }
             HandleTouches();
+            if (!legacyPrototype) HandleMouse();
             pointer.Tick(Time.unscaledTime);
         }
 
@@ -312,6 +376,7 @@ namespace PickupArrow.Runtime
 
         private void OnGUI()
         {
+            if (!legacyPrototype) return;
             InitializeStyles();
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1));
@@ -335,6 +400,23 @@ namespace PickupArrow.Runtime
                 if (Event.current.rawType == EventType.MouseUp && Event.current.button == 0) CancelBoardPointer();
             }
             GUI.matrix = previous;
+        }
+
+        private void HandleMouse()
+        {
+            if (Input.touchCount > 0 || wasPinching) return;
+            Vector2 point = new Vector2(Input.mousePosition.x / Scale, (Screen.height - Input.mousePosition.y) / Scale);
+            bool overUI = UnityEngine.EventSystems.EventSystem.current != null &&
+                UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+            if (Input.GetMouseButtonDown(0) && !overUI) BeginBoardPointer(point);
+            if (Input.GetMouseButton(0)) pointer.Move(point, Time.unscaledTime);
+            if (Input.GetMouseButtonUp(0))
+            {
+                if (pointer.End(point, Time.unscaledTime) && !overUI) SelectAt(point);
+                CancelBoardPointer();
+            }
+            if (!overUI && viewport.PlayRect.Contains(point) && Input.mouseScrollDelta.y != 0)
+                viewport.ZoomAt(viewport.Zoom * Mathf.Pow(1.15f, Input.mouseScrollDelta.y), point);
         }
 
         private void InitializeStyles()

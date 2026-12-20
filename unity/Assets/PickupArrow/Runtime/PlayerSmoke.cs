@@ -20,13 +20,14 @@ namespace PickupArrow.Runtime
         private static void Launch()
         {
             string[] args = Environment.GetCommandLineArgs();
-            if (!args.Contains("--smoke-test")) return;
+            if (!args.Contains("--smoke-test") && !args.Contains("--legacy-smoke-test")) return;
+            Application.runInBackground = true;
             var runner = new GameObject("Player verification").AddComponent<PlayerSmoke>();
             int index = Array.IndexOf(args, "--smoke-output");
             runner.output = index >= 0 && index + 1 < args.Length ? args[index + 1] : Path.Combine(Application.temporaryCachePath, "pickup-arrow-smoke");
             Directory.CreateDirectory(runner.output);
             Application.logMessageReceived += runner.CaptureError;
-            runner.StartCoroutine(runner.Run());
+            runner.StartCoroutine(args.Contains("--legacy-smoke-test") ? runner.Run() : runner.RunWind());
         }
         private void CaptureError(string condition, string trace, LogType type)
         {
@@ -44,6 +45,22 @@ namespace PickupArrow.Runtime
             ScreenCapture.CaptureScreenshot(path);
             yield return new WaitForSecondsRealtime(0.15f);
         }
+        private IEnumerator RunWind()
+        {
+            yield return null;
+            var ui = FindAnyObjectByType<WindJourney>();
+            if (!Check(ui != null, "V1 starts in Main")) yield break;
+            string[] scenes = { "hill", "office", "puzzle", "recovery", "success", "terrace", "library" };
+            for (int step = 0; step < scenes.Length; step++)
+            {
+                try { ui.SmokeStep(step); }
+                catch (Exception ex) { failure = ex.ToString(); }
+                if (!Check(failure == null, failure ?? scenes[step])) yield break;
+                yield return Capture(scenes[step]);
+            }
+            Finish(failure == null);
+        }
+
         private IEnumerator Run()
         {
             yield return null;
@@ -51,15 +68,49 @@ namespace PickupArrow.Runtime
             if (!Check(game != null && game.IsHillLanding && game.LoadError == "" &&
                 !game.StartLetterPuzzle() && !game.SendLetter(), "Main opens on Wind Hill and an unprepared letter cannot be sent")) yield break;
             yield return Capture("home");
-            game.ShowHillPanel(PickupArrowGame.HillPanel.Satchel);
+            var ui = game.GetComponent<WindHillLayout>();
+            if (!Check(ui != null, "Main uses the color-only uGUI layout")) yield break;
+            ui.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(button => button.name == "MyLetter").onClick.Invoke();
             if (!Check(game.OpenPanel == PickupArrowGame.HillPanel.Satchel &&
                 !game.StartLetterPuzzle(), "The apprentice's own letter can be read without starting work")) yield break;
             yield return Capture("satchel");
-            game.ShowHillPanel(PickupArrowGame.HillPanel.None);
-            game.ShowHillPanel(PickupArrowGame.HillPanel.Mailbox);
+            ui.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(button => button.name == "CloseLetter").onClick.Invoke();
+            ui.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(button => button.name == "PlaceTab").onClick.Invoke();
+            yield return null;
+            var collection = ui.GetComponentInChildren<WindHillCollectionView>();
+            if (!Check(collection != null && collection.gameObject.activeInHierarchy, "My Space opens its collection view")) yield break;
+            var previewEntries = Enumerable.Range(1, 12).Select(index => new CollectionPreviewEntry {
+                Title = "가상 이야기 " + index, Description = "동적 목록 확인", Status = "준비 중"
+            }).ToArray();
+            collection.SetEntries(previewEntries, previewEntries.Take(8));
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var collectionScroll = collection.GetComponentInChildren<UnityEngine.UI.ScrollRect>();
+            if (!Check(collection.StoryList.childCount == 12 && collection.ItemGrid.childCount == 8 &&
+                collectionScroll.content.rect.height > collectionScroll.viewport.rect.height,
+                "Runtime card rebuilding grows the scroll content and removes old entries")) yield break;
+            collectionScroll.verticalNormalizedPosition = 1;
+            float contentTop = collectionScroll.content.anchoredPosition.y;
+            collectionScroll.verticalNormalizedPosition = 0;
+            if (!Check(collectionScroll.content.anchoredPosition.y > contentTop, "Runtime collection can scroll to its final entries")) yield break;
+            ui.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(button => button.name == "OfficeTab").onClick.Invoke();
+            yield return null;
+            if (!Check(ui.transform.Find("Wind Hill UI/Safe Area/02 Office").gameObject.activeSelf &&
+                !ui.transform.Find("Wind Hill UI/Safe Area/01 Hill").gameObject.activeSelf,
+                "The center tab opens a separate office instead of the hill")) yield break;
+            yield return Capture("office");
+            ui.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(button => button.name == "OfficeStart").onClick.Invoke();
+            if (!Check(!game.IsHome && game.Board.ActiveStageId == "FIRST-LETTER", "Office starts the general puzzle")) yield break;
+            ui.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(button => button.name == "ReturnHill").onClick.Invoke();
+            yield return null;
+            if (!Check(game.IsHome && ui.transform.Find("Wind Hill UI/Safe Area/02 Office").gameObject.activeSelf,
+                "Leaving the puzzle returns to the office")) yield break;
+            ui.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(button => button.name == "OfficeLetter").onClick.Invoke();
             yield return Capture("first-letter");
-            if (!Check(game.StartLetterPuzzle() && !game.IsHome && game.Board.ActiveStageId == "FIRST-LETTER",
-                "Opening the mailbox letter leads to its authored puzzle")) yield break;
+            ui.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(button => button.name == "CloseLetter").onClick.Invoke();
+            ui.GetComponentsInChildren<UnityEngine.UI.Button>(true).First(button => button.name == "OfficeStart").onClick.Invoke();
+            if (!Check(!game.IsHome && game.Board.ActiveStageId == "FIRST-LETTER",
+                "Office starts the puzzle without requiring a letter")) yield break;
             if (!Check(game.MotionSettings != null && Mathf.Abs(game.MotionSettings.SpeedMultiplier - 1.2f) < 0.001f,
                 "Scene Inspector applies 1.2x arrow movement")) yield break;
             yield return null;
@@ -106,28 +157,15 @@ namespace PickupArrow.Runtime
                 }
                 yield return null;
             }
-            if (!Check(game.Board.Phase == BoardPhase.Complete && game.ActiveExtractionCount == 0 &&
-                game.LetterState == PickupArrowGame.LetterProgress.Ready,
-                "Finishing the required puzzle prepares the letter after its animations finish")) yield break;
-            yield return Capture("complete");
-            game.ReloadHome();
-            if (!Check(game.IsHillLanding && game.LetterState == PickupArrowGame.LetterProgress.Ready && !game.SendLetter(),
-                "A prepared letter survives leaving the puzzle and waits in the mailbox")) yield break;
-            game.ShowHillPanel(PickupArrowGame.HillPanel.Mailbox);
-            if (!Check(!game.StartLetterPuzzle(), "Returning to the mailbox does not reset a prepared letter")) yield break;
-            yield return Capture("letter-ready");
-            if (!Check(game.SendLetter() && game.IsHillLanding && game.OpenPanel == PickupArrowGame.HillPanel.None &&
-                game.LetterState == PickupArrowGame.LetterProgress.Sent, "Sending the letter returns to Wind Hill and records dispatch")) yield break;
-            yield return new WaitForSecondsRealtime(HillWindmill.FlightDuration / 2);
-            yield return Capture("letter-in-flight");
-            yield return new WaitForSecondsRealtime(HillWindmill.FlightDuration / 2 + 0.7f);
-            float timeSinceDispatch = Time.unscaledTime - game.DispatchTime;
-            if (!Check(HillWindmill.DegreesPerSecond(true, 0) == HillWindmill.DegreesPerSecond(false, 0) &&
-                HillWindmill.DegreesPerSecond(true, timeSinceDispatch) > HillWindmill.DegreesPerSecond(false, 0),
-                "The windmill speeds up when the wind returns after dispatch")) yield break;
-            yield return Capture("wind-returns");
-            game.ShowHillPanel(PickupArrowGame.HillPanel.Mailbox);
-            if (!Check(!game.SendLetter() && !game.StartLetterPuzzle(), "A sent letter can be read again and cannot be sent twice")) yield break;
+            if (!Check(game.Mode == PickupArrowGame.OfficeMode.Success && game.ActiveExtractionCount == 0,
+                "Finishing all animations opens success and waits for player choice")) yield break;
+            yield return Capture("success");
+            game.ContinueOffice();
+            if (!Check(game.Mode == PickupArrowGame.OfficeMode.StoryClear, "Final success opens story completion")) yield break;
+            yield return Capture("story-clear");
+            game.ContinueOffice();
+            if (!Check(game.IsHome && game.StoryFinished, "Story completion returns to office with progress")) yield break;
+            yield return Capture("office-complete");
             Finish(failure == null);
         }
         private void Finish(bool ok)
