@@ -16,3 +16,5 @@ Unity 구현·검증·개발 도구 문서는 `unity/docs/`에 두고 해당 목
 Unity의 Library/, Temp/, Logs/, obj/는 생성 파일이므로 수정하거나 커밋하지 마세요.
 규칙·상태 전환·데이터 검증 변경 시 회귀 검증을 추가하고 Unity 배치 검사를 실행하세요.
 C#은 기존 스타일을 따르며 공용 코드는 복제하지 마세요.
+
+`docs/node-graph/pickup-arrow.vng`는 전용 Vello Node Graph 도구와 MCP를 이용해 처리 로직과 상태 정보를 기록하고 이슈를 관리합니다.
