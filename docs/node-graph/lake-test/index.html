@@ -1,0 +1,23 @@
+﻿<!doctype html><html lang=ko><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바람언덕 · 호숫가</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f0e2;color:#483d2b;font:16px system-ui;display:flex;align-items:center;justify-content:center;min-height:100dvh;gap:4vw}main{height:min(92dvh,172vw);aspect-ratio:9/16;overflow:hidden;position:relative;border-radius:16px;box-shadow:0 8px 28px #584c3333;touch-action:none;cursor:grab;user-select:none}#world{position:absolute;width:1672px;height:941px;background:url(lake.png) center/cover;transform-origin:0 0;pointer-events:none}i{position:absolute;display:block;background-image:url(items.png);background-size:200% 200%;aspect-ratio:1;filter:drop-shadow(2px 3px 2px #37281540)}
+#man{position:absolute;width:293px;left:360px;top:329px;filter:drop-shadow(1px 2px 1px #422b1740)}
+#shadow{background:radial-gradient(ellipse,#43320d8c,transparent 69%);width:244px;height:42px;left:405px;top:743px}
+#bird{width:132px;left:607px;top:667px}#button{width:44px;left:331px;top:581px;background-position:100% 0}#dish{width:103px;left:552px;top:699px;transform:scaleY(.62);transform-origin:center 80%;background-position:0 100%}#boat{width:82px;left:1160px;top:487px;background-position:100% 100%}
+[hidden]{display:none}aside{width:min(330px,94vw)}h1{font:700 32px serif;margin:10px 0}small{color:#768458;font-weight:bold}p{font-size:14px;line-height:1.7}nav,section{display:flex;flex-wrap:wrap;gap:4px}button{font:inherit;font-size:14px;border:1px solid #d4c8a9;border-radius:24px;background:#fffaf0;color:inherit;padding:9px 10px;cursor:pointer}button.active{background:#586837;color:white}label{padding:6px;font-size:14px}input{accent-color:#607441}#zoom{width:100%}hr{border:none;border-top:1px solid #d9ceb8;margin:20px 0}#map{width:100%;aspect-ratio:1672/941;position:relative;background:url(lake.png) center/cover;border-radius:6px;overflow:hidden;cursor:pointer}#box{position:absolute;border:2px solid white;box-shadow:0 0 0 400px #30271566}
+@media(max-width:730px){body{flex-direction:column;padding:10px;gap:12px}main{height:64dvh;max-width:96vw}aside{width:min(96vw,390px)}h1,small{display:none}p{margin:6px}hr{margin:8px 0}}
+</style>
+<main><div id=world><i id=shadow></i><img id=man src="baker.png"><i id=button></i><i id=dish></i><i id=bird></i><i id=boat></i></div></main>
+<aside><small>바람 우체국　·　장소 연출 실험</small><h1>호숫가의 작은 거래</h1><nav></nav><p id=story></p><div id=map><div id=box></div></div><p>풍경을 끌거나 위 그림을 눌러 이동하세요.</p><label>카메라 확대 <output></output></label><input id=zoom type=range min=1 max=2.4 step=.01 value=1><hr><section></section></aside>
+<script>
+const $=s=>document.querySelector(s),view=$('main'),z=$('#zoom'),names=['빵집 주인','제비','단추','접시','종이배'],ids=['man','bird','button','dish','boat'];
+let x=500,y=500,drag,scale;
+function draw(){let k=+z.value;scale=view.clientHeight*k/941;let w=view.clientWidth/scale,h=941/k;x=Math.max(w/2,Math.min(1672-w/2,x));y=Math.max(h/2,Math.min(941-h/2,y));$('#world').style.transform='scale('+scale+') translate('+(w/2-x)+'px,'+(h/2-y)+'px)';$('#box').style.cssText='left:'+(x-w/2)/16.72+'%;top:'+(y-h/2)/9.41+'%;width:'+w/16.72+'%;height:'+h/9.41+'%';$('output').value=k.toFixed(2)+'배'}
+function show(){ids.forEach((id,i)=>$('#'+id).hidden=!$('section').children[i].firstChild.checked);$('#shadow').hidden=$('#man').hidden}
+names.forEach(n=>{let l=document.createElement('label');l.innerHTML='<input type=checkbox>'+n;l.onchange=show;$('section').append(l)})
+let scenes=[['산책',330,470,1,'00001','빈 벤치 너머로 물가가 이어집니다.'],['만남',510,475,1,'11001','빵집 주인과 제비가 같은 자리에 왔습니다.'],['단서',369,591,2.15,'01101','벤치 위에 작은 빨간 단추가 남았습니다.'],['재방문',548,534,1.25,'11011','빵집 주인이 제비를 위해 접시를 꺼냈습니다.'],['선착장',1290,500,1.35,'11011','잔교 옆에 종이배가 떠 있습니다.']];
+scenes.forEach(([title,a,b,k,m,t])=>{let el=document.createElement('button');el.textContent=title;el.onclick=()=>{document.querySelectorAll('button').forEach(o=>o.classList.toggle('active',o===el));x=a;y=b;z.value=k;[...$('section').children].forEach((o,i)=>o.firstChild.checked=m[i]==1);$('#story').textContent=t;show();draw()};$('nav').append(el)})
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);drag=[x,y,e.clientX,e.clientY]};view.onpointermove=e=>{if(drag){x=drag[0]-(e.clientX-drag[2])/scale;y=drag[1]-(e.clientY-drag[3])/scale;draw()}};view.onlostpointercapture=()=>drag=null;$('#map').onclick=e=>{let r=$('#map').getBoundingClientRect();x=(e.clientX-r.left)*1672/r.width;y=(e.clientY-r.top)*941/r.height;draw()};z.oninput=draw;window.onresize=draw;$('nav').children[3].click()
+</script></html>
+
