@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const project = fileURLToPath(new URL("../", import.meta.url));
-const version = "6000.6.8f1";
+const version = (await readFile(path.join(project, "ProjectSettings/ProjectVersion.txt"), "utf8")).match(/m_EditorVersion:\s*(\S+)/)?.[1] || "6000.6.11f1";
 const command = process.argv[2] || "editor";
 const candidates = [
   process.env.UNITY_EDITOR,

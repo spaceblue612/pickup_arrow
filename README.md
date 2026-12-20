@@ -1,6 +1,6 @@
 # Pickup Arrow
 
-현재 개발 프로젝트는 **Unity 6.6 (`6000.6.8f1`)** 기반의 [`unity/`](unity)입니다.
+현재 개발 프로젝트는 **Unity 6.7 (`6000.7.0f1`)** 기반의 [`unity/`](unity)입니다.
 기존 Godot 게임·서버·문서는 [`godot/`](godot/README.md)에 보존했습니다.
 
 ## 실행
