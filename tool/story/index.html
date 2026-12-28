@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"
+    />
+    <title>Arrow Studio · 편지 제작실</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong>✉　편지 제작실</strong><span id="published"></span>
+      <button id="current">게임 수록판 검사</button
+      ><select id="archives" aria-label="저장본"></select
+      ><button id="load">불러오기</button><button id="save">기획 저장</button>
+    </header>
+    <div id="message">
+      <span id="status" role="status"
+        >예시 사연을 편집하거나 새 사연을 요청하세요.</span
+      ><button hidden id="cancel">중지</button>
+    </div>
+    <main>
+      <aside>
+        <h2>01　스토리보드</h2>
+        <textarea id="brief" rows="3" aria-label="사연 요청">
+바람언덕의 우체국에 도착한 사연 세 편을 써줘. 길이와 주요 미션은 이야기마다 다르게 정해줘.</textarea>
+        <div class="line">
+          <small id="model"></small><button id="draft">사연 자동 작성</button>
+        </div>
+        <hr />
+        <div class="line">
+          <select id="themes" aria-label="사연"></select
+          ><button id="add">새 사연</button><button id="remove">제외</button>
+        </div>
+        <p id="total"></p>
+        <input id="title" maxlength="18" aria-label="편지 제목" />
+        <textarea
+          id="body"
+          maxlength="140"
+          rows="3"
+          aria-label="편지 본문"
+        ></textarea>
+        <div class="line">
+          <b>장면과 행동 목적</b><button id="scene">＋ 장면</button>
+        </div>
+        <section id="scenes"></section>
+      </aside>
+      <article>
+        <div class="line">
+          <h2 id="heading">02　난이도 기획</h2>
+          <select id="sections" hidden aria-label="검사한 편지"></select>
+          <button id="reset" hidden>기획으로</button>
+          <button id="generate" class="primary">배치 생성</button>
+          <button id="batch" hidden>전편 생성</button>
+          <button id="replace" hidden>선택 판 재생성</button>
+          <button id="verify" hidden>플레이 검증</button>
+          <button id="publish" hidden>Unity에 추가</button>
+        </div>
+        <div class="line">
+          <p id="summary"></p>
+          <small>― 기획　<b>━ 검증</b>　등급 1~5</small>
+        </div>
+        <canvas id="wave" height="155"></canvas>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>판</th>
+                <th>크기</th>
+                <th>목표</th>
+                <th>기획</th>
+                <th>원본 → 최종</th>
+                <th>제거 감소</th>
+                <th>시간 감소</th>
+                <th>검토</th>
+              </tr>
+            </thead>
+            <tbody id="stages"></tbody>
+          </table>
+        </div>
+        <section id="detail"></section>
+        <dialog id="zoom"><button id="close">닫기</button></dialog>
+        <small
+          >각 방식 48회 · 합법 수만 선택 · 성공 시 중앙값 · 시간과 등급은 모의
+          추정치입니다. 실제 이용자의 기록과 다를 수 있습니다.</small
+        >
+      </article>
+    </main>
+    <script type="module" src="ui.mjs"></script>
+  </body>
+</html>

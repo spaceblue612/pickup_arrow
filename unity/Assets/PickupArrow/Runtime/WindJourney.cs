@@ -81,8 +81,27 @@ namespace PickupArrow.Runtime
             {
                 manager.Load(saveFile);
                 ready = true;
-                if (p.normal.stage>=0 && p.normal.Pending) StartNormal();
+                int start=manager.StudioIndex;
+                if(start>=world.Count)
+                {
+                    guest=Array.FindIndex(world.stories,s=>start>=s.map && start<s.map+s.Length);
+                    location=Story.place;
+                    State.localMap=start-Story.map;
+                    State.step=manager.ThemeStart?0:3;
+                    Talk();
+                }
+                else if(start>=0)
+                {
+                    p.cleared=start;
+                    if(manager.ThemeStart) Read(world.Sent(start),Office);
+                    else StartNormal();
+                }
+                else if (p.normal.stage>=0 && p.normal.Pending) StartNormal();
                 else Walk(0);
+#if UNITY_EDITOR
+                if(manager.StudioFile.Length>0 && ready && fault==null)
+                    File.WriteAllText(Path.ChangeExtension(manager.StudioFile,"loaded"),"true");
+#endif
             }
             catch (Exception ex) { ready=false; Error(ex,Boot); }
         }

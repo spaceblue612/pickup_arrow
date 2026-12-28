@@ -50,7 +50,7 @@ namespace PickupArrow.Runtime
             yield return null;
             var ui = FindAnyObjectByType<WindJourney>();
             if (!Check(ui != null, "V1 starts in Main")) yield break;
-            string[] scenes = { "hill", "office", "puzzle", "recovery", "success", "terrace", "library" };
+            string[] scenes = { "hill", "office", "puzzle", "recovery", "success", "terrace", "library", "settings", "reset-confirm", "reset-first" };
             for (int step = 0; step < scenes.Length; step++)
             {
                 try { ui.SmokeStep(step); }

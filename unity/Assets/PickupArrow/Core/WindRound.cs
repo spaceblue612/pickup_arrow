@@ -23,7 +23,7 @@ namespace PickupArrow.Core
     [Serializable]
     public class WindStoryState
     {
-        public int step, found;
+        public int step, found, localMap;
         public WindAttempt attempt = new WindAttempt();
     }
 
@@ -99,16 +99,25 @@ namespace PickupArrow.Core
         public bool Special => A != player.normal;
         public bool Has(string type) => Rules.goals.Any(g => g.type == type);
         public bool Done => Rules.goals.All(g => Score(g.type) >= g.need);
-        public bool Locked(string id) => Tags[id].kind == "lock" && Left.Any(x => Tags[x.Id].kind == "key");
+        public bool Locked(string id) => activeModules.Any(module => module.Locked(this, id));
+        readonly PuzzleModule[] activeModules;
         public bool Open(string id) => !Locked(id) && PathRule.Evaluate(id, Left, Map.GridSize).IsExtractable;
 
         public WindRound(StageData map, WindMission rules, WindSave save, WindAttempt attempt)
         {
             Map = map;
             Rules = rules;
+            activeModules = rules.goals.Select(goal => PuzzleModule.Get(goal.type)).ToArray();
             A = attempt;
             player = save;
             Tags = rules.tags.ToDictionary(t => t.id);
+            // A resized board may replace all arrow IDs while keeping its stage ID.
+            // Keep the attempt's hearts and purchases without awarding a second opening bonus.
+            if (A.stage >= 0 && A.removed.Any(id => !Tags.ContainsKey(id)))
+            {
+                A.removed.Clear();
+                if (A.moves > 0 && rules.limit > 0) A.moves = Math.Max(A.moves, rules.limit);
+            }
             Left = map.Arrows.Where(a => !A.removed.Contains(a.Id)).ToList();
         }
 
@@ -129,22 +138,8 @@ namespace PickupArrow.Core
             }
             return false;
         }
-        public int Score(string goal)
-        {
-            switch (goal)
-            {
-                case "all": return Left.Count == 0 ? 1 : 0;
-                case "count": return A.removed.Count;
-                case "red": return A.removed.Count(id => Tags[id].red);
-                case "blue": return A.removed.Count(id => !Tags[id].red);
-                case "ink": return A.removed.Sum(id => Tags[id].red ? Tags[id].ink : 0);
-                case "parcel": return Left.Any(x => Tags[x.Id].kind == "ribbon") ? 0 : 1;
-                case "seal": return Left.Any(x => Tags[x.Id].kind == "lock") ? 0 : 1;
-                case "picture": return Left.Any(Covers) ? 0 : 1;
-                case "exit": return PathOpen() ? 1 : 0;
-                default: throw new FormatException(Map.Id + " unknown goal " + goal);
-            }
-        }
+        public int Score(string goal) => PuzzleModule.Get(goal).Score(this);
+
         void Pull(ArrowData arrow)
         {
             Left.Remove(arrow);
@@ -212,12 +207,12 @@ namespace PickupArrow.Core
             }
             return true;
         }
-        public int Award()
+        public int Award(bool endsLetter=false)
         {
             if (Special || !Done || A.stage != player.cleared) return 0;
             player.cleared++;
             player.streak++;
-            int reward = 40 + (player.cleared%5 == 0 ? 100 : 0);
+            int reward = 40 + (endsLetter ? 100 : 0);
             player.gold += reward;
             player.normal = new WindAttempt();
             return reward;

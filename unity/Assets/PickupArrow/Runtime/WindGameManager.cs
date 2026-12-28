@@ -1,5 +1,6 @@
 using PickupArrow.Core;
 using UnityEngine;
+using System.Linq;
 
 namespace PickupArrow.Runtime
 {
@@ -13,6 +14,12 @@ namespace PickupArrow.Runtime
         internal bool PresentationChosen { get; private set; }
 
         WindStorage storage;
+        internal int StudioIndex { get; private set; } = -1;
+        internal bool ThemeStart { get; private set; }
+#if UNITY_EDITOR
+        [System.Serializable] class Launch { public int index; public bool themeStart; }
+        internal string StudioFile { get; private set; }
+#endif
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetInstance() => Instance = null;
@@ -27,8 +34,23 @@ namespace PickupArrow.Runtime
 
         internal void Load(string file)
         {
-            var world = JsonUtility.FromJson<WindWorld>(Resources.Load<TextAsset>("wind-world").text);
-            var catalog = new WindCatalog(Resources.Load<TextAsset>("stages").text);
+            string data=Resources.Load<TextAsset>("studio-service")?.text;
+#if UNITY_EDITOR
+            StudioFile=UnityEditor.SessionState.GetString("PickupArrow.Studio","");
+            if(StudioFile.Length>0)
+            {
+                data=System.IO.File.ReadAllText(StudioFile);
+                var launch=JsonUtility.FromJson<Launch>(data);
+                StudioIndex=launch.index;
+                ThemeStart=launch.themeStart;
+                file=StudioFile+".save";
+            }
+#endif
+            var world = JsonUtility.FromJson<WindWorld>(data??Resources.Load<TextAsset>("wind-world").text);
+            var catalog = new WindCatalog(data??Resources.Load<TextAsset>("stages").text);
+            if(data!=null) world.CheckStudio(catalog);
+            else foreach(var pack in Resources.LoadAll<TextAsset>("LetterPacks").OrderBy(a=>a.name,System.StringComparer.Ordinal))
+                world.Append(pack.text,catalog);
             var nextStorage = new WindStorage(file);
             var progress = nextStorage.Load(world);
             storage = nextStorage;
@@ -38,6 +60,9 @@ namespace PickupArrow.Runtime
         }
 
         internal void Save() => storage.Write(Progress);
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        internal void ResetProgress() => Progress = storage.ResetProgress(World,Progress.mute);
+#endif
 
         internal void SelectPresentation(bool development)
         {

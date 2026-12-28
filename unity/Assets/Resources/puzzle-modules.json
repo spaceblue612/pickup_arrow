@@ -1,0 +1,12 @@
+{ "modules": [
+  {"id":"ink","label":"빨강 잉크","rule":"collect","color":"red","value":"ink"},
+  {"id":"red","label":"빨강 화살","rule":"collect","color":"red","value":"one"},
+  {"id":"blue","label":"파랑 화살","rule":"collect","color":"blue","value":"one"},
+  {"id":"count","label":"화살 수집","rule":"collect","color":"any","value":"one"},
+  {"id":"all","label":"전체 제거","rule":"all"},
+  {"id":"parcel","label":"소포","rule":"parcel"},
+  {"id":"seal","label":"봉인","rule":"seal"},
+  {"id":"picture","label":"그림 공개","rule":"picture"},
+  {"id":"exit","label":"길 열기","rule":"exit"},
+  {"id":"blueInk","label":"파랑 잉크","rule":"collect","color":"blue","value":"ink"}
+]}

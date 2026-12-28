@@ -12,7 +12,39 @@ namespace PickupArrow.Editor
         {
             string json=Resources.Load<TextAsset>("stages").text;
             var book=new WindCatalog(json);
+            var sample = book.Data[0].mission;
+            var original = sample.goals;
+            sample.goals = new[]{new WindGoal{type="blueInk",need=2},new WindGoal{type="count",need=2}};
+            var testSave = new WindSave();
+            var test = book.Round(0,testSave,testSave.normal);
+            var blue = sample.tags.First(t=>!t.red);
+            var red = sample.tags.First(t=>t.red);
+            sample.goals[0].need = blue.ink;
+            test.A.removed.Add(red.id);
+            check(!test.Done && test.Score("blueInk")==0,"Red does not award blue ink");
+            test.A.removed.Add(blue.id);
+            check(test.Done && book.Round(0,testSave,testSave.normal).Done,"Combined modules survive resume");
+            sample.goals = original;
             var world=JsonUtility.FromJson<WindWorld>(Resources.Load<TextAsset>("wind-world").text);
+            world.CheckStudio(book);
+            world.stories[0].mapCount=2;
+            bool overlap=false;
+            try { world.CheckStudio(book); } catch(FormatException) { overlap=true; }
+            check(overlap,"Reject overlapping studio themes");
+            world.stories[0].mapCount=0;
+            world.letters[0].events=new[]{new WindEvent{when="after",stage=book.Maps[world.Count].Id,text="다른 테마"}};
+            bool misplaced=false;
+            try { world.CheckStudio(book); } catch(FormatException) { misplaced=true; }
+            check(misplaced,"Reject cross-theme studio events");
+            world.letters[0].events=null;
+            var service=Resources.Load<TextAsset>("studio-service");
+            if(service)
+            {
+                var actual=new WindCatalog(service.text);
+                var live=JsonUtility.FromJson<WindWorld>(service.text);
+                live.CheckStudio(actual);
+                check(live.Count>0,"Studio service loads");
+            }
             void Invalid(int i, Action<WindMission> edit)
             {
                 var entry=book.Data[i];
@@ -30,6 +62,58 @@ namespace PickupArrow.Editor
             var p=new WindSave();
             world.Prepare(p);
             check(world.Count==30 && book.Maps.Count==34 && world.stories.Length==4,"V1 count");
+            var oldBoard=new WindSave { cleared=25, gold=77, streak=4 };
+            var attempt=oldBoard.normal;
+            attempt.stage=25;
+            attempt.moves=2;
+            attempt.hearts=2;
+            attempt.paid=1;
+            attempt.removed.Add("obsolete-arrow");
+            var resized=book.Round(25,oldBoard,attempt);
+            resized.Begin(25);
+            check(!resized.Done && attempt.removed.Count==0 && attempt.moves==resized.Rules.limit &&
+                attempt.hearts==2 && attempt.paid==1 && attempt.feather==0 && oldBoard.cleared==25 &&
+                oldBoard.gold==77,"resized board keeps progress without stale arrow IDs");
+            check(resized.Tap(resized.Left.First(x=>resized.Open(x.Id)).Id) &&
+                book.Round(25,oldBoard,attempt).Left.Count==resized.Left.Count && attempt.removed.Count>0,
+                "matching board resumes normally");
+            foreach(var map in book.Maps)
+            {
+                check(map.Arrows.Sum(a=>a.Cells.Count)==map.GridSize.x*map.GridSize.y,"full layout "+map.Id);
+                var shapes=map.Arrows.Select(a=>string.Join("/",a.Cells.Select(c=>
+                    (c.x-a.Head.x)+","+(c.y-a.Head.y))));
+                check(shapes.Distinct().Count()==map.Arrows.Count,"distinct paths "+map.Id);
+                var graph=DependencyAnalyzer.Analyze(map);
+                check(graph.InitialExtractableRatio<=.4f && graph.DependencyDepth>=4,"base challenge "+map.Id);
+            }
+            var expanded=JsonUtility.FromJson<WindWorld>(Resources.Load<TextAsset>("wind-world").text);
+            var extendedBook=new WindCatalog(json);
+            var maps=book.Maps.Take(3).Select((map,i)=>{
+                var stage=StageCodec.EncodeStage(map);
+                stage["id"]="added-"+i;
+                stage["mission"]=Json.Parse(JsonUtility.ToJson(book.Data[i].mission));
+                return stage;
+            }).ToArray();
+            var bundleText=Json.Stringify(new System.Collections.Generic.Dictionary<string,object>{
+                ["schema_version"]=1,["stages"]=maps,["letter"]=Json.Parse(JsonUtility.ToJson(new WindLetter {
+                    title="Test",body="Letter",scenes=new[]{"a","b","c"},grades=new[]{1,3,2}
+                }))
+            });
+            expanded.Append(bundleText,extendedBook);
+            check(expanded.Count==33 && expanded.Start(6)==30 && expanded.Sent(32)==6 &&
+                expanded.Sent(33)==7 && expanded.EndsLetter(32) && !expanded.EndsLetter(31),"variable theme length");
+            check(extendedBook.Maps[30].Id=="added-0" && expanded.stories.All(s=>s.map>=33)
+                && extendedBook.Maps[expanded.stories[0].map].Id==book.Maps[world.stories[0].map].Id,"special maps preserved");
+            bool duplicate=false;
+            try { expanded.Append(bundleText,extendedBook); } catch(FormatException) { duplicate=true; }
+            check(duplicate && expanded.Count==33 && extendedBook.Maps.Count==37,"no duplicate pack");
+            foreach(var asset in Resources.LoadAll<TextAsset>("LetterPacks").OrderBy(a=>a.name,StringComparer.Ordinal))
+            {
+                int before=expanded.Count;
+                expanded.Append(asset.text,extendedBook);
+                check(expanded.Count>before && expanded.EndsLetter(expanded.Count-1) &&
+                    extendedBook.Maps.Count==expanded.Count+4,"published story pack "+asset.name);
+            }
             for(int i=0;i<world.Count;i++)
             {
                 var r=book.Round(i,p,p.normal);
@@ -43,7 +127,7 @@ namespace PickupArrow.Editor
                     check(r.Tap(a.Id),"tap "+i);
                     check(!r.Pulled.Skip(1).Any(x=>r.Tags[x.Id].kind=="key" || r.Tags[x.Id].kind=="ribbon"),"manual only");
                 }
-                int amount=r.Award();
+                int amount=r.Award(world.EndsLetter(i));
                 check(amount==(i%5==4?140:40) && r.Award()==0,"unique award");
                 p=JsonUtility.FromJson<WindSave>(JsonUtility.ToJson(p));
             }
@@ -112,6 +196,13 @@ namespace PickupArrow.Editor
                 store.Write(p);
                 File.WriteAllText(path,"{");
                 check(store.Load(world).normal.Pending,"recover backup");
+                store.Write(p);
+                var fresh=store.ResetProgress(world,true);
+                check(fresh.mute && fresh.cleared==0 && fresh.gold==0 && fresh.items.All(x=>x==1) &&
+                    fresh.stories.Count==world.stories.Length && fresh.normal.stage<0,"reset initial inventory and progress");
+                check(JsonUtility.ToJson(store.Load(world))==JsonUtility.ToJson(fresh),"reset persisted");
+                File.WriteAllText(path,"{");
+                check(JsonUtility.ToJson(store.Load(world))==JsonUtility.ToJson(fresh),"reset replaces recovery save");
                 var bundle=Path.Combine(folder,"stages.json");
                 File.WriteAllText(bundle,json);
                 StageFileStore.Save(bundle,book.Maps);

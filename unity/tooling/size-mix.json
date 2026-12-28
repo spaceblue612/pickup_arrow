@@ -1,0 +1,6 @@
+{
+  "weights": [20, 25, 20, 20, 15],
+  "growth": 65,
+  "seed": 20261224,
+  "locked": ["FIRST-LETTER"]
+}

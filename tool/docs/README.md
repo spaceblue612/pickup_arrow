@@ -1,11 +1,14 @@
 # Arrow Studio 문서 목차
 
-Electron 편집기와 배치 실험실 전용 문서를 작업 단위 폴더에서 관리합니다. Godot 게임의 생성·난이도 자료는 [게임 문서](../../godot/game/docs/README.md), 공유 규칙·계약은 [코어 문서](../../core/docs/README.md)에서 확인합니다.
+[통합 제작 설계와 기능별 VNG 색인](studio/README.md)에서 구현할 기능의 규칙을 먼저 확인하세요. Godot 게임의 생성·난이도 자료는 [게임 문서](../../godot/game/docs/README.md), 공유 규칙·계약은 [코어 문서](../../core/docs/README.md)에서 확인합니다.
 
 ## 작업별 진입점
 
 | 작업 | 문서 |
 |---|---|
+| 웹 맵 편집기 | [전체 판 열람, 비교, 시험 플레이와 사본 편집](maps/README.md) |
+| 스테이지 흐름 | [테마별 곡선 편집, 배치 생성과 A/B 비교](maps/README.md#스테이지-흐름) |
+| 편지 제작실 | [사연 작성, 가변 길이, 미션 배치와 검증](story/README.md) |
 | 게임 내보내기 | [전송 대상·버전 고정·드래그 정렬·게시](game-export/README.md) |
 | 실행·설정·개발 | [실행 방법과 현재 기능](development/README.md) |
 | 제작 도구 기본 기획 | [전체 로드맵](stage-editor/stage_editor_roadmap.md), [기능·작업 흐름](stage-editor/stage_editor_design.md), [결정 기록](stage-editor/stage_editor_decisions.md), [첫 구현 기록](stage-editor/stage_editor_first_build.md) |

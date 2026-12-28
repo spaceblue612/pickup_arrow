@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>바람 우체국 · 통합 제작실</title
+  ><link rel="stylesheet" href="/studio.css" />
+  <a class="studio-home" href="/studio">제작실 홈</a>
+  <main>
+    <div id="notice" role="status">제작본을 읽고 있습니다.</div>
+    <nav>
+      <button id="work">01　테마 제작</button
+      ><button id="dev">02　개발 검증</button
+      ><button id="live">03　서비스 이력</button>
+    </nav>
+    <section id="editing">
+      <aside>
+        <h2>테마 목록</h2>
+        <div id="list"></div>
+        <button id="new">＋ 새 테마</button>
+      </aside>
+      <article>
+        <h2 id="heading"></h2>
+        <div class="row">
+          <select id="kind">
+            <option>일반</option>
+            <option>특수</option></select
+          ><input id="title" placeholder="테마 제목" />
+        </div>
+        <textarea id="body" placeholder="이야기 본문"></textarea>
+        <details id="specialStory" hidden>
+          <summary>특수 이야기 · 부탁과 보상</summary>
+          <label>탐색 안내<input id="clue" /></label
+          ><label>부탁<input id="request" /></label>
+          <label>마침말<input id="end" /></label
+          ><label>기념품 이름<input id="gift" /></label>
+        </details>
+        <div id="events"></div>
+        <button id="discard">변경 취소</button>
+        <button id="event">＋ 공개 문구</button
+        ><button class="primary" id="save">이야기 저장</button>
+        <div id="boards">
+          <h2>스테이지</h2>
+          <div id="maps"></div>
+          <div class="row">
+            <input
+              id="width"
+              type="number"
+              value="8"
+              min="7"
+              max="12"
+              aria-label="가로"
+            />
+            ×
+            <input
+              id="height"
+              type="number"
+              value="10"
+              min="8"
+              max="14"
+              aria-label="세로"
+            />
+            강도
+            <input
+              id="strength"
+              type="number"
+              min="1"
+              max="5"
+              value="2"
+              aria-label="배치 강도"
+            /><button id="generate">새 판 생성</button>
+          </div>
+          <h2>참고 맵과 전체 자료</h2>
+          <input id="search" placeholder="테마, 판 ID, 선정 이유 검색" /><select
+            id="library"
+          ></select>
+          <button id="copy">복사해 추가</button
+          ><button id="replace">선택 판에 복사</button>
+          <div id="usage"></div>
+          <div class="row">
+            <select id="type">
+              <option>구조</option>
+              <option>난이도</option>
+              <option>기믹</option>
+              <option>연출</option>
+              <option>풀이</option></select
+            ><input id="reason" placeholder="선정 이유" /><button
+              id="reference"
+            >
+              참고 맵 지정
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section id="testing" hidden>
+      <aside>
+        <h2>이관 후보 범위</h2>
+        <select id="scope">
+          <option>테마 선택</option>
+          <option>개별 판</option>
+        </select>
+        <div id="checks"></div>
+        <select id="single"></select
+        ><input id="versionName" placeholder="새 개발 버전 이름" /><button
+          id="prepare"
+          class="primary"
+        >
+          자동 검증 후 개발본 생성
+        </button>
+      </aside>
+      <article>
+        <h2>독립 개발 버전</h2>
+        <select id="versions"></select>
+        <p id="summary"></p>
+        <div id="actions">
+          <select id="start"></select
+          ><button id="play" class="primary">Unity 실행</button
+          ><button id="approve">플레이 검증 통과 기록</button>
+          <p>
+            Unity에서 플레이를 종료한 뒤 재실행하세요. 테스트가 실패하면
+            제작본을 수정하고 새 개발본을 만드세요.
+          </p>
+          <button id="publish">검증본 서비스 이관</button>
+          <div id="reports"></div>
+        </div>
+      </article>
+    </section>
+    <section id="releases" hidden>
+      <aside>
+        <h2>서비스 버전</h2>
+        <strong id="release"></strong>
+        <p>이전 버전으로 복원</p>
+        <select id="history"></select
+        ><button id="restore">선택 버전 복원</button>
+      </aside>
+      <article>
+        <h2>현재 수록 테마</h2>
+        <div id="service"></div>
+      </article>
+    </section>
+  </main>
+  <script type="module" src="/studio.mjs"></script>
+</html>

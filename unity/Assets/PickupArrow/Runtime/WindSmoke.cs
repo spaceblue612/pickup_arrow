@@ -111,6 +111,29 @@ namespace PickupArrow.Runtime
                     Press("서재");
                     Require(!playing && p.cleared==1);
                     break;
+                case 7:
+                    Press("설정");
+                    Press("효과음 끄기");
+                    Press("게임 진행 초기화");
+                    Press("취소");
+                    Require(p.cleared==1 && p.gold==40 && p.mute);
+                    break;
+                case 8:
+                    Press("돌아가기");
+                    Press("집무실");
+                    Press("설정");
+                    Press("게임 진행 초기화");
+                    break;
+                case 9:
+                    Press("초기화하고 1판으로");
+                    Require(p.cleared==0 && p.gold==0 && p.normal.stage<0 && p.mute && p.items.All(i=>i==1));
+                    Require(page.GetComponentsInChildren<Button>().Any(b=>b.name.StartsWith("1판 ")));
+                    Boot();
+                    Require(p.cleared==0 && p.gold==0 && p.mute);
+                    Press("집무실");
+                    Press("1판");
+                    Require(playing && round.A.stage==0 && round.A.hearts==3 && round.A.removed.Count==0);
+                    break;
             }
         }
     }

@@ -64,10 +64,11 @@ namespace PickupArrow.Runtime
                 ()=>Message(world.places[index],notes[index],ReturnWalk),Paper);
             if ((p.cleaned & (1<<index))==0) Button("낙엽 쓸기",42,990,167,64,()=>Collect(false),Sand,24);
             if ((p.found & (1<<index))==0) Button("?",1055,580,68,68,()=>Collect(true),Paper,34);
-            for (int i=0;i<world.stories.Length;i++)
+            var visibleStories=Enumerable.Range(0,world.stories.Length)
+                .Where(i=>world.stories[i].place==index && world.stories[i].Visible(p)).ToArray();
+            foreach(int i in visibleStories.OrderBy(i=>p.stories[i].step==5).ThenByDescending(i=>i).Take(1))
             {
                 var story=world.stories[i];
-                if (story.place!=index || !story.Visible(p)) continue;
                 int k=i;
                 bool done=p.stories[i].step==5;
                 if (done)
@@ -181,13 +182,21 @@ namespace PickupArrow.Runtime
         }
         void Library()
         {
-            Desk(null,"보낸 편지 "+p.cleared/5+" / "+world.letters.Length);
-            if (p.cleared<5) Label("첫 편지를 보내면 여기에 보관해요.",75,310,570,160);
-            for(int i=0;i<p.cleared/5;i++)
+            LibraryPage(0);
+        }
+        void LibraryPage(int first)
+        {
+            int sent=world.Sent(p.cleared);
+            Desk(null,"보낸 편지 "+sent+" / "+world.letters.Length);
+            if (sent==0) Label("첫 편지를 보내면 여기에 보관해요.",75,310,570,160);
+            int size=sent>6?4:6;
+            for(int i=first;i<Math.Min(first+size,sent);i++)
             {
                 int k=i;
-                Button(world.letters[i].title,67+300*(i%2),264+88*(i/2),285,74,()=>Read(k,Library),Sand,25);
+                Button(world.letters[i].title,67+300*(i%2),264+88*((i-first)/2),285,74,()=>Read(k,()=>LibraryPage(first)),Sand,25);
             }
+            if(first>0) Button("이전",67,440,285,74,()=>LibraryPage(first-size),Sand);
+            if(first+size<sent) Button("다음",367,440,285,74,()=>LibraryPage(first+size),Sand);
             Label("손님들의 답장",80,535,560,68,31,Clay);
             if (!p.stories.Any(s=>s.step==5)) Label("아직 도착한 답장이 없어요.",75,632,570,85,26);
             int row=0;

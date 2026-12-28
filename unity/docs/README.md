@@ -1,6 +1,10 @@
 # Unity 문서
 
+- [통합 제작 도구 연동 설계와 VNG 색인](../../tool/docs/studio/README.md) · 개발 게임 실행은 34, 서비스 이관은 35
+- [Unity 테스트 실행과 수록본 우선순위](../../tool/docs/studio/README.md#데이터-위치와-적용-범위) · 개발 실행은 에디터에서만 지원하며 실행마다 진행을 분리합니다.
+
 - [바람 우체국 V1 실행과 검증](playable-v1.md)
+- [가변 길이 편지 추가와 난이도 검증](../../tool/docs/story/README.md)
 
 - [게임에 적용한 동화풍 UI](storybook-ui/README.md)
 

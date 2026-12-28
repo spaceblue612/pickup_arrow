@@ -1,0 +1,233 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f2f3ee;
+  color: #213b39;
+  font:
+    14px/1.5 "Malgun Gothic",
+    sans-serif;
+}
+header,
+.line,
+#message {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+header {
+  height: 65px;
+  background: #173c3a;
+  padding: 0 24px;
+  color: white;
+}
+strong {
+  font-size: 20px;
+}
+#published {
+  margin-right: auto;
+  color: #cde3db;
+}
+#message {
+  height: 42px;
+  padding: 0 24px;
+  background: #e1ebe3;
+  color: #1d5049;
+  overflow: auto;
+}
+#status {
+  flex: 1;
+}
+#cancel {
+  padding: 3px 12px;
+}
+button,
+input,
+select,
+textarea {
+  background: white;
+  color: #234943;
+  border: 1px solid #cdd8cf;
+  border-radius: 6px;
+  font: inherit;
+  padding: 7px 10px;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  font-weight: 600;
+  white-space: nowrap;
+}
+button:hover {
+  border-color: #2a8171;
+  background: #ecf8f2;
+}
+button.primary,
+#publish {
+  background: #146458;
+  color: white;
+  border-color: #146458;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+main {
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  height: calc(100vh - 107px);
+}
+aside,
+article {
+  background: #fff;
+  border: 1px solid #dce3da;
+  border-radius: 12px;
+  padding: 17px 20px;
+  overflow: auto;
+}
+h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+h2#heading {
+  margin: 0 auto 0 0;
+}
+input,
+textarea {
+  width: 100%;
+  resize: vertical;
+  margin-bottom: 6px;
+}
+#title {
+  font-size: 16px;
+  font-weight: bold;
+}
+.line {
+  justify-content: space-between;
+}
+#themes {
+  flex: 1;
+}
+#archives {
+  max-width: 250px;
+}
+small,
+p {
+  color: #58746f;
+  font-size: 13px;
+}
+b {
+  color: #136d5c;
+}
+p {
+  margin: 9px 0;
+}
+hr {
+  border: 0;
+  border-top: 1px solid #dce3da;
+  margin: 15px 0;
+}
+.scene {
+  margin-top: 10px;
+  background: #f3f6f1;
+  padding: 9px;
+  border-radius: 7px;
+}
+.scene .line {
+  gap: 4px;
+}
+.scene select,
+.scene button,
+.scene input {
+  padding: 5px 3px;
+  font-size: 13px;
+}
+.scene input[type="number"] {
+  width: 49px;
+  margin: 0;
+}
+canvas {
+  width: 100%;
+  display: block;
+}
+#wave {
+  height: 155px;
+}
+.scroll {
+  max-height: 32vh;
+  overflow: auto;
+  border-bottom: 1px solid #e2e6df;
+  margin: 8px 0 14px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+td,
+th {
+  padding: 8px 6px;
+  border-bottom: 1px solid #edf0ea;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: #eff3ed;
+  color: #577068;
+}
+#stages tr {
+  cursor: pointer;
+}
+#stages tr:hover,
+.active {
+  background: #e5f4ed;
+}
+.flag {
+  color: #ab521d;
+  font-weight: bold;
+}
+#detail {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin: 8px 0 12px;
+}
+#detail > div {
+  flex: 1;
+}
+#detail canvas {
+  width: 190px;
+  height: 224px;
+  cursor: zoom-in;
+  background: #f5f5ee;
+  border-radius: 10px;
+}
+#zoom {
+  border: none;
+  border-radius: 12px;
+  background: #f5f5ee;
+  width: min(70vh, 680px);
+}
+#zoom::backdrop {
+  background: #112a2999;
+}
+#zoom canvas {
+  cursor: zoom-out;
+}
+#detail td,
+#detail th {
+  padding: 4px;
+}
+#detail p {
+  margin: 4px 0;
+}
+[hidden] {
+  display: none !important;
+}

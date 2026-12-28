@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>화살 지도 · 맵 편집기</title>
+    <link href="/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <a class="studio-home" href="/studio">제작실 홈</a>
+    <header>
+      <div class="bar">
+        <nav aria-label="판 보기">
+          <button id="all">전체 보기</button
+          ><button id="one">시험 플레이</button
+          ><button id="two">나란히 비교</button>
+        </nav>
+        <form id="jump">
+          <input
+            aria-label="판 번호"
+            type="number"
+            id="number"
+            min="1"
+            required
+            placeholder="판 번호"
+          /><button>이동 ↗</button>
+        </form>
+        <button id="refresh" title="목록 새로 읽기">새로고침</button>
+      </div>
+    </header>
+    <main>
+      <section id="gallery">
+        <div class="line">
+          <h1>전체 스테이지 <small id="count"></small></h1>
+          <select id="source" aria-label="출처"></select
+          ><select id="goal" aria-label="미션"></select>
+          <input
+            id="search"
+            type="search"
+            placeholder="사연, 판 번호 검색"
+            aria-label="검색"
+          />
+        </div>
+        <div id="grid"></div>
+      </section>
+      <section id="work" hidden>
+        <div class="line">
+          <button id="back">← 목록</button>
+          <div class="grow"></div>
+          <label><input type="checkbox" id="hint" /> 열린 화살 강조</label
+          ><label><input type="checkbox" id="combo" /> 실시간 콤보</label
+          ><button id="prevCompare">이전 판과 비교</button
+          ><button id="same">원본과 비교</button>
+        </div>
+        <div id="boards"></div>
+      </section>
+    </main>
+    <dialog id="editor">
+      <form id="conditions">
+        <div class="line">
+          <h2>조건 편집</h2>
+          <button type="button" id="close">닫기</button>
+        </div>
+        <div class="fields">
+          <label>주목표<select id="primary"></select></label
+          ><label
+            >수량<input type="number" min="1" max="999" id="amount" required
+          /></label>
+          <label>보조 목표<select id="second"></select></label
+          ><label
+            >수량<input type="number" min="1" max="999" id="amount2" required
+          /></label>
+        </div>
+        <div class="fields equal">
+          <label
+            >제거 한도<input
+              type="number"
+              id="limit"
+              min="0"
+              max="999"
+              required /></label
+          ><label
+            >목표 행<input id="row" type="number" min="1" required /></label
+          ><label
+            >목표 열<input id="col" type="number" min="1" required
+          /></label>
+        </div>
+        <p>
+          제거 한도 0은 무제한입니다. 그림은 행과 열, 길 열기는 행을 사용합니다.
+        </p>
+        <button class="accent wide" id="apply">현재 배치에 적용</button>
+        <hr />
+        <h3>새 배치</h3>
+        <div class="fields equal">
+          <label
+            >가로<input
+              id="width"
+              type="number"
+              min="7"
+              max="12"
+              required /></label
+          ><label
+            >세로<input
+              id="height"
+              type="number"
+              min="8"
+              max="14"
+              required /></label
+          ><label>배치 강도<select id="target"></select></label>
+        </div>
+        <p>가로 7~12칸 · 세로 8~14칸 · 모든 칸을 화살로 채웁니다.</p>
+        <button class="wide" id="generate">조건을 반영해 새로 생성</button>
+        <div id="problem" role="alert"></div>
+      </form>
+    </dialog>
+    <dialog id="saver">
+      <form id="saveForm">
+        <h2>사본 저장</h2>
+        <input id="copyName" required maxlength="48" aria-label="사본 이름" />
+        <p>게임 원본과 플레이 기록은 변경되지 않습니다.</p>
+        <div class="line">
+          <button id="saveCancel" type="button">취소</button
+          ><button class="accent">저장</button>
+        </div>
+      </form>
+    </dialog>
+    <output id="note" hidden></output>
+    <script type="module" src="/app.mjs"></script>
+  </body>
+</html>

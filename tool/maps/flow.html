@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>스테이지 흐름 · 바람언덕</title>
+    <link rel="stylesheet" href="/flow.css" />
+  </head>
+  <body>
+    <a class="studio-home" href="/studio">제작실 홈</a>
+    <header>
+      <div class="spacer"></div>
+      <span id="save">불러오는 중…</span><button id="undo">↶ 되돌리기</button
+      ><button id="export">구간 내보내기 ↓</button>
+    </header>
+    <main>
+      <div class="line title">
+        <h1>스테이지 흐름</h1>
+        <span id="summary"></span>
+        <div class="spacer"></div>
+        <div class="switch">
+          <button id="A">A안</button><button id="B" class="active">B안</button>
+        </div>
+        <label
+          ><input type="checkbox" id="compare" /><span id="compareLabel"
+            >A안 겹치기</span
+          ></label
+        >
+        <button id="copy">A → B 복사</button>
+      </div>
+      <div id="status" role="status">보드 구조를 분석하고 있습니다.</div>
+      <fieldset id="workspace" disabled>
+        <div class="line scope">
+          <button id="full">전체</button
+          ><select id="theme" aria-label="테마"></select>
+          <input id="from" type="number" min="1" aria-label="처음 판" /> –
+          <input id="to" type="number" min="1" aria-label="마지막 판" /><button
+            id="range"
+          >
+            구간 보기
+          </button>
+          <div class="spacer"></div>
+          <strong id="stats"></strong
+          ><button id="repeatJump" hidden>반복 구간 ›</button
+          ><button id="missJump" hidden>목표 차이 ›</button>
+        </div>
+        <div class="layout">
+          <section class="card graph">
+            <div class="line">
+              <h2>구간 흐름</h2>
+              <div class="spacer"></div>
+              <span class="key">━ 기획</span
+              ><label
+                ><input type="checkbox" checked id="actual" />┄ 현재 보드</label
+              ><span id="otherKey" hidden>··· A안</span>
+            </div>
+            <div id="legend" class="line"></div>
+            <div class="plot">
+              <canvas
+                id="plot"
+                aria-label="스테이지별 지수, 클릭으로 선택하고 위아래로 드래그해 편집"
+              ></canvas
+              ><output id="tooltip" hidden></output>
+            </div>
+            <div class="line miniLabel">
+              <strong>전체 구간</strong
+              ><span>아래에서 드래그해 구간 선택 · 더블클릭으로 전체 보기</span>
+            </div>
+            <canvas id="overview"></canvas>
+            <div class="edit">
+              <div class="line">
+                <h2>곡선 편집</h2>
+                <select id="metric" aria-label="편집 지표"></select>
+                <div class="switch">
+                  <button id="point" class="active">한 점</button
+                  ><button id="brush">이어 그리기</button>
+                </div>
+                <span id="hint"></span>
+              </div>
+              <div class="line">
+                <select id="shape" aria-label="곡선 종류">
+                  <option value="wave">웨이브</option>
+                  <option value="linear">직선</option>
+                  <option value="smooth">완만하게</option>
+                  <option value="steep">가파르게</option>
+                  <option value="stairs">계단식</option>
+                  <option value="random">불규칙</option>
+                </select>
+                <label
+                  >시작값<input
+                    id="low"
+                    value="20"
+                    type="number"
+                    min="0"
+                    max="100"
+                /></label>
+                <label
+                  >끝값<input
+                    id="high"
+                    value="80"
+                    type="number"
+                    min="0"
+                    max="100"
+                /></label>
+                <label id="cycleLabel"
+                  >파동 수<input
+                    id="cycles"
+                    value="2"
+                    type="number"
+                    min="1"
+                    max="100"
+                /></label>
+                <label
+                  >추세<input
+                    id="trend"
+                    value="0"
+                    type="number"
+                    min="-100"
+                    max="100"
+                /></label>
+                <label
+                  >흔들림<input
+                    id="noise"
+                    value="0"
+                    type="number"
+                    min="0"
+                    max="100"
+                /></label>
+                <button class="tint" id="pattern">곡선 그리기</button>
+              </div>
+              <div id="sizeMix" hidden>
+                <div class="line">
+                  <strong>크기별 비중</strong
+                  ><span
+                    >선택 구간에서 튜토리얼과 잠긴 판 제외 · 합계는 자동
+                    환산</span
+                  >
+                </div>
+                <div class="line" id="weightFields"></div>
+                <div class="line">
+                  <label
+                    >후반 증가 강도<input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value="65"
+                      id="growth"
+                  /></label>
+                  <button class="tint" id="mix">비율대로 섞기</button>
+                  <span id="mixCounts"></span>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="card inspect">
+            <div class="line">
+              <h2 id="selected"></h2>
+              <div class="spacer"></div>
+              <button id="prev" aria-label="이전 판">‹</button
+              ><button id="next" aria-label="다음 판">›</button>
+            </div>
+            <div class="line">
+              <strong id="name"></strong><span id="state"></span>
+            </div>
+            <div id="board"></div>
+            <div id="info"></div>
+            <div id="numbers"></div>
+            <div id="report"></div>
+            <button id="retry" hidden>이 판만 다시 생성</button
+            ><button id="play">A · B 보드 비교 플레이 ↗</button>
+          </section>
+        </div>
+        <section class="card grid">
+          <div class="line">
+            <h2>스테이지별 설정</h2>
+            <span>잠근 판은 편집·생성에서 제외됩니다.</span>
+            <div class="spacer"></div>
+            <button id="csv">이탈률 불러오기</button
+            ><input type="file" accept=".csv" id="dropFile" hidden /><button
+              id="pagePrev"
+            >
+              ‹</button
+            ><span id="page"></span><button id="pageNext">›</button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>잠금</th>
+                  <th>번호 · 테마</th>
+                  <th>가로 × 세로</th>
+                  <th>복잡도</th>
+                  <th>미션 부담</th>
+                  <th>진행량</th>
+                  <th>주 미션</th>
+                  <th>보조 미션</th>
+                  <th>제거 한도</th>
+                  <th>상태</th>
+                  <th>검증 등급</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <details>
+            <summary>지표와 계산 기준 · 이탈률 파일 형식</summary>
+            <p>
+              세로축은 0~100입니다. 보드 크기는 56~168칸, 복잡도는 화살 수 대비
+              선행 단계 깊이와 처음에 뽑을 수 있는 화살 비율로 계산합니다. 보드
+              크기를 그리면 가장 가까운 정수 규격을 찾습니다.
+            </p>
+            <p>
+              미션 부담은 기준 해법에서 목표 달성까지 제거한 화살의 비율입니다.
+              전부 제거는 100으로 고정됩니다. 진행량은 같은 해법의 제거 수로
+              40개가 100입니다. 진행량을 직접 수정하면 생성 목표에 포함합니다.
+              제거 한도 0은 무제한입니다.
+            </p>
+            <p>
+              반복도는 직전 최대 5판과 네 지표 및 미션 종류를 비교합니다. 가까운
+              판일수록 두 배씩 가중하고 보조 미션보다 주 미션에 더 큰 비중을
+              둡니다. 85 이상을 표시합니다. 목표 차이는 복잡도·미션 부담·직접
+              지정한 진행량이 생성 결과와 12점을 초과해 차이 날 때 표시합니다.
+            </p>
+            <p>
+              검증 난이도는 목표 중심 모의 플레이 1~5등급을 0~100으로
+              환산합니다. 이탈률은 현재 안의 실제 기록을 CSV로 가져올 때만
+              표시합니다. 첫 줄 stage,dropoff 아래에 전체 판 번호와 백분율을
+              3,12.5처럼 적습니다. 다시 가져오면 해당 안의 기존 기록을
+              교체합니다.
+            </p>
+          </details>
+        </section>
+      </fieldset>
+    </main>
+    <footer>
+      <strong id="progress">준비 중</strong>
+      <div class="spacer"></div>
+      <button id="cancel" hidden>중단</button
+      ><button id="apply">1　기획 적용</button
+      ><button id="generate" class="primary">2　배치 생성</button
+      ><button id="verify">3　구간 검증</button>
+    </footer>
+    <script type="module" src="/flow.mjs"></script>
+  </body>
+</html>

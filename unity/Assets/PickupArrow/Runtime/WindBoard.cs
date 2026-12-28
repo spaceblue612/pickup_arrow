@@ -29,8 +29,9 @@ namespace PickupArrow.Runtime
         }
         void StartSpecial()
         {
-            round=catalog.Round(Story.map,p,State.attempt);
-            round.Begin(Story.map);
+            int index=Story.map+State.localMap;
+            round=catalog.Round(index,p,State.attempt);
+            round.Begin(index);
             Enter();
         }
         void Enter()
@@ -41,8 +42,34 @@ namespace PickupArrow.Runtime
             if (!Save()) return;
             if(round.Done && round.Pulled.Count==0) { Success(); return; }
             if(!round.Done && round.A.Pending) { Pending(); return; }
+            if(round.A.removed.Count==round.Pulled.Count && Reveal(true,OpenBoard)) return;
+            OpenBoard();
+        }
+        void OpenBoard()
+        {
             PaintBoard();
             if(round.Pulled.Count>0) Animate("출발 순풍   ·   "+round.Pulled.Count+"개 제거",.84f);
+        }
+        bool Reveal(bool opening,Action next)
+        {
+            int index=round.A.stage;
+            var letter=round.Special?null:world.letters[world.Sent(index)];
+            var events=round.Special?Story.events:letter.events;
+            if(events==null) return false;
+            bool first=round.Special?State.localMap==0:index==world.Start(world.Sent(index));
+            bool last=round.Special?State.localMap+1==Story.Length:world.EndsLetter(index);
+            var lines=events.Where(e=>opening?
+                (first && e.when=="enter") || (e.when=="before" && e.stage==round.Map.Id):
+                (last && e.when=="finish") || (e.when=="after" && e.stage==round.Map.Id)).ToArray();
+            if(lines.Length==0) return false;
+            int pos=0;
+            void Show()
+            {
+                if(pos==lines.Length) next();
+                else Message(round.Special?Story.title:letter.title,lines[pos++].text,Show);
+            }
+            Show();
+            return true;
         }
         string Goal(WindGoal g)
         {
@@ -51,10 +78,6 @@ namespace PickupArrow.Runtime
             switch(g.type)
             {
                 case "all": name="모두 뽑기"; n=round.A.removed.Count;total=round.Map.Arrows.Count; break;
-                case "ink": name="빨강 잉크"; break;
-                case "count": name="화살"; break;
-                case "red": name="빨강 화살"; break;
-                case "blue": name="파랑 화살"; break;
                 case "seal": name="봉인 풀고 뽑기";break;
                 case "parcel":
                     name="소포 리본";
@@ -62,7 +85,8 @@ namespace PickupArrow.Runtime
                     n=total-round.Left.Count(x=>round.Tags[x.Id].kind=="ribbon");
                     break;
                 case "exit":name="길 잇기";break;
-                default:name="그림 드러내기";break;
+                case "picture":name="그림 드러내기";break;
+                default:name=PuzzleModule.Get(g.type).label;break;
             }
             return name+" "+Math.Min(n,total)+"/"+total;
         }
@@ -73,7 +97,7 @@ namespace PickupArrow.Runtime
             if(round.Has("seal")) return "‘열쇠’를 먼저 뽑고 ‘봉인’을 꺼내세요";
             if(round.Has("parcel")) return "‘끈’ 표시가 있는 화살을 모두 뽑아요";
             if(round.Has("picture")) return "그림 위에 걸친 화살을 모두 걷어 내세요";
-            if(round.Has("ink")) return "빨강 화살의 숫자만큼 잉크가 모여요";
+            if(round.Rules.goals.Any(g => PuzzleModule.Get(g.type).value == "ink")) return "표시된 숫자만큼 해당 색 잉크가 모여요";
             return "앞이 빈 화살을 눌러요. 길게 누르면 길을 봐요";
         }
         void PauseBoard()
@@ -182,7 +206,7 @@ namespace PickupArrow.Runtime
                 var t=round.Tags[a.Id];
                 var pos=Local(a.Cells.Last());
                 string badge=t.kind=="key"?"열쇠":t.kind=="ribbon"?"끈":t.kind=="lock"?(round.Locked(a.Id)?"봉인":"해제"):"";
-                if(round.Has("ink") && t.red) badge+=t.ink;
+                if(round.Rules.goals.Any(g => PuzzleModule.Get(g.type).value == "ink" && PuzzleModule.Get(g.type).Contribution(t) > 0)) badge+=t.ink;
                 else if(round.Has("red") || round.Has("blue")) badge+=t.red?"빨":"파";
                 if(badge=="") continue;
                 float w=Math.Min(s,Math.Max(34,23*badge.Length));

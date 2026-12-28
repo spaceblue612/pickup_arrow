@@ -8,7 +8,14 @@ namespace PickupArrow.Core
     public class WindCatalog
     {
         public readonly List<StageData> Maps;
-        public readonly WindDefinition[] Data;
+        public WindDefinition[] Data { get; private set; }
+        public void Insert(int offset, WindCatalog extra)
+        {
+            var ids=Maps.Select(m=>m.Id).ToHashSet();
+            if(extra.Maps.Any(m=>!ids.Add(m.Id))) throw new FormatException("Duplicate story stage");
+            Maps.InsertRange(offset,extra.Maps);
+            Data=Data.Take(offset).Concat(extra.Data).Concat(Data.Skip(offset)).ToArray();
+        }
         public WindCatalog(string json)
         {
             Maps = StageCodec.DecodeBundle(json);

@@ -1,0 +1,147 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f3f5f1;
+  color: #213e39;
+  font:
+    15px/1.55 "Malgun Gothic",
+    sans-serif;
+}
+header,
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  background: #163f3a;
+  padding: 20px max(4%, (100% - 1150px)/2);
+  color: white;
+  gap: 24px;
+}
+header b {
+  margin-right: auto;
+  font-size: 18px;
+}
+a {
+  color: inherit;
+}
+main {
+  max-width: 1180px;
+  padding: 16px;
+  margin: auto;
+}
+section {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 18px;
+  margin: 18px 0;
+}
+aside,
+article {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px solid #dde4de;
+}
+h2 {
+  font-size: 18px;
+  margin: 24px 0 12px;
+}
+h2:first-child {
+  margin-top: 0;
+}
+input,
+textarea,
+select,
+button {
+  border: 1px solid #c8d7d0;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  font: inherit;
+  color: inherit;
+  margin: 4px 0;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover,
+button.active,
+.primary {
+  background: #11685e;
+  color: white;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+textarea,
+aside button,
+aside select,
+#library,
+#versions,
+#search {
+  width: 100%;
+}
+textarea {
+  min-height: 90px;
+}
+aside button {
+  text-align: left;
+}
+label {
+  display: block;
+  padding: 5px;
+}
+input[type="number"] {
+  width: 70px;
+}
+.row input:not([type="number"]) {
+  flex: 1;
+  min-width: 120px;
+}
+#notice {
+  padding: 13px;
+  background: #e2ede6;
+  margin-bottom: 14px;
+  border-radius: 8px;
+}
+#maps label,
+#service div,
+#reports div {
+  border-bottom: 1px solid #e1e9e3;
+  padding: 12px;
+}
+#maps a {
+  float: right;
+  color: #0c6655;
+}
+p,
+#usage {
+  color: #536962;
+}
+button + button {
+  margin-left: 6px;
+}
+aside button + button {
+  margin-left: 0;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  section {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    max-height: 380px;
+    overflow: auto;
+  }
+}
